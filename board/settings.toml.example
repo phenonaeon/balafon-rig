@@ -1,0 +1,5 @@
+# Copy to settings.toml on the board (NOT into this repo with real values).
+# The ESP32 only joins 2.4 GHz WiFi.
+CIRCUITPY_WIFI_SSID = "your-network"
+CIRCUITPY_WIFI_PASSWORD = "your-wifi-password"
+CIRCUITPY_WEB_API_PASSWORD = "pick-a-password-for-the-file-page"

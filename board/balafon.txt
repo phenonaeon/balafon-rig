@@ -1,0 +1,9 @@
+# This balafon: 12 blades, pentatonic {C D F G A}, lowest blade is A (confirmed 2026-09-23).
+# One note per blade, lowest (blade 1) to highest (blade 12), written the same way as the pieces:
+#   A   = plain letter on the sheet
+#   A,  = one octave down (underlined on the sheet)
+#   C'  = one octave up
+# ASSUMPTION (check by ear): plain sheet letters are blades 2-6, and the underlined A is blade 1.
+# If the sheets turn out to mean the upper octave, shift the octave marks here; the pieces stay unchanged.
+
+blades: A,  C  D  F  G  A  C'  D'  F'  G'  A'  C''

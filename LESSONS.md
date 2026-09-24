@@ -1,0 +1,19 @@
+# Lessons learned (balafon rig sessions)
+
+## Patterns & Rules
+
+### Always search for current state of the art (2026-09-22)
+- **Mistake:** Wrote the balafon rig plan's prior-art section from memory and left "verify" TODOs instead of searching.
+- **Rule:** For any plan, research or prior-art question, run live web searches for the current state of the art *before* writing. Never rely on training memory alone. Cite sources with links and dates.
+
+### Clean up photos before reading them (2026-09-23)
+- **Mistake:** Read a phone photo of a notation grid directly. Moiré from photographing a screen made me misplace a note by one box, and I blamed the photo instead of looking harder.
+- **Rule:** For photos of screens or sheets, first process the image (crop the region, Gaussian blur ~1px to remove moiré, autocontrast, upscale 3×, with PIL), then read it. Check alignment against the grid's structure (the shaded beat boxes, 16 boxes per row). Don't send the user back to re-check what better processing can resolve.
+
+### The instrument is sacred: no screws, nothing permanent (2026-09-22)
+- **Mistake:** Suggested screwing LED pods to the balafon frame.
+- **Rule:** Never suggest screwing, drilling or permanently attaching anything to the user's instrument. Only removable glue, ties, or no contact at all. Removability comes before holding strength.
+
+### Check the live product page, not search snippets (2026-09-22)
+- **Mistake:** Recommended Adafruit #1612 (NeoPixel Mini Button PCB) based on a search snippet. The live category page showed it **out of stock**.
+- **Rule:** Before recommending any part, fetch the vendor's live product or category page and record stock, price, size and part number with the date. Search results are leads, not facts.

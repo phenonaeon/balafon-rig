@@ -1,0 +1,30 @@
+# Kpanlogo: pentatonic balafon, 4/4
+# Source: sheet from drumvictoria.com (Balafon Pattern #1 and #1B)
+# Transcribed 2026-09-23 from a phone photo (cropped, blurred to remove moire, upscaled). All cells verified.
+#
+# Format: one cell = one sixteenth note; "|" separates beats (ignored by the parser, it's just for reading).
+#   .    = rest
+#   A    = plain letter on the sheet
+#   A,   = one octave down (underlined on the sheet)
+#   A'   = one octave up
+# Which blade each note lands on is set in ../balafon.txt.
+# Hand rows: R = right mallet, L = left mallet. Each "line" block is one bar; bars play in order and loop.
+
+title: Kpanlogo
+meter: 4/4
+bpm: 100            # starting tempo (a guess); the dial scales it 40-120%
+cells_per_beat: 4
+
+section: Pattern 1
+R: .  .  .  A  | .  .  A  .  | .  .  A  .  | C  .  .  A
+L: F  .  .  .  | F  .  .  .  | F  .  .  .  | F  .  .  .
+
+R: .  .  .  A  | .  .  A  .  | D  .  A  .  | D  .  G  .
+L: D  .  .  .  | D  .  .  .  | D  .  .  .  | D  .  .  .
+
+section: Pattern 1B
+R: D  .  D  G  | .  .  G  .  | .  .  G  .  | A  .  G  .
+L: A, .  .  .  | F  .  .  .  | F  .  .  .  | F  .  .  .
+
+R: .  .  .  G  | .  .  G  .  | C  .  C  .  | C  A  .  G
+L: D  .  .  .  | D  .  .  .  | D  .  .  .  | D  .  .  .
