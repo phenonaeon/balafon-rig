@@ -1,16 +1,16 @@
 # Turns a parsed piece + a play position into 12 pod colours.
 # No hardware here, so the laptop simulator and tests use the same code as the board.
 
-# "Sticker" colour per note: the Boomwhacker colour convention (C red, D orange, E yellow,
-# F green, G teal, A purple, B pink), which is widely used on colour-coded mallet instruments.
+# "Sticker" colour per note, after the Boomwhackers colour code (C red, D orange, E yellow,
+# F green, G teal, A indigo, B violet). This balafon only has C D F G A.
 NOTE_COLORS = {
     "C": (255, 0, 0),
     "D": (255, 100, 0),
     "E": (255, 220, 0),
     "F": (60, 255, 0),
     "G": (0, 200, 120),
-    "A": (140, 0, 255),
-    "B": (255, 0, 150),
+    "A": (90, 0, 255),
+    "B": (170, 0, 255),
 }
 # Hand colours for the lead-in and the hit. Neither is a sticker colour.
 HAND_COLORS = {"R": (255, 255, 255), "L": (0, 90, 255)}

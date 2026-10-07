@@ -17,3 +17,7 @@
 ### Check the live product page, not search snippets (2026-09-22)
 - **Mistake:** Recommended Adafruit #1612 (NeoPixel Mini Button PCB) based on a search snippet. The live category page showed it **out of stock**.
 - **Rule:** Before recommending any part, fetch the vendor's live product or category page and record stock, price, size and part number with the date. Search results are leads, not facts.
+
+### Look up specs, don't hedge (2026-10-06)
+- **Mistake:** Said "depending on which chip your board has" about the USB-serial chip. That's a published spec: Adafruit's Sparkle Motion Mini pinout page names the CH343.
+- **Rule:** When a fact is a published spec of hardware we've chosen, look it up on the vendor's page and state it. Hedge only when the source really is ambiguous, and say which sources disagree.
