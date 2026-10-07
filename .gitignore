@@ -3,3 +3,6 @@ __pycache__/
 board/.host
 board/.webpass
 firmware/
+.gstack/
+enclosure/*.stl
+enclosure/*.zip

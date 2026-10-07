@@ -1,0 +1,18 @@
+# Enclosure (checked 2026-10-06)
+
+## Board: Adafruit's own snap-on case, terminal-block version (use this one)
+- Product [#6299](https://www.adafruit.com/product/6299): $3.50 for a printed one, **out of stock**, but the STLs are free on the product page:
+  - https://cdn-shop.adafruit.com/product-files/6299/Mini+SparkleMotion+Terminal+Bottom.stl (38.8 × 37.0 × 13.0 mm)
+  - https://cdn-shop.adafruit.com/product-files/6299/Mini+SparkleMotion+Terminal+Top.stl (25.6 × 37.0 × 5.4 mm)
+- Made for the **Mini** Sparkle Motion only. Openings for USB-C, STEMMA QT (dial cable) and the LED wires; press tabs for the reset and GPIO buttons; two M2.5 mounting ears. **Updated July 17, 2026 with an opening in the lid for the terminal screws.**
+- Snap fit, no screws or glue. Adafruit sells it as SLA (resin), so FDM tolerances may need a test print.
+- Older files: the [Cases for Sparkle Motion guide](https://learn.adafruit.com/cases-for-sparkle-motion/3d-printing) has `Mini_CAD_Files.zip` (Feb 2025: STEP, Fusion .f3z, 3MF). That predates the terminal-screw lid, but it's useful for editing.
+- Community remix with terminal cut-outs (Thingiverse): https://www.thingiverse.com/thing:6999578. Probably superseded by Adafruit's July 2026 update.
+
+## Dial
+- Printables "USB Media Dial" by Adafruit (https://www.printables.com/model/887330-usb-media-dial) is built around the same #5880 STEMMA QT encoder, with a knurled knob that diffuses the encoder's own LED (per its listing). Its body also houses a microcontroller we don't need, so it would need adapting or a simpler box. Not yet inspected: Printables is behind a Cloudflare bot check that the automated browser can't pass. Open it yourself to look.
+
+## Mounting reminder
+The M2.5 ears are for screws. **Nothing gets screwed to the balafon.** Put the case beside the instrument, or strap it to a stand with a velcro strap / cable tie.
+
+Downloaded copies live here locally (git-ignored: third-party files).

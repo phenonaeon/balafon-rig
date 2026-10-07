@@ -37,7 +37,8 @@ python -m unittest discover tests
    `balafon.txt` and the `pieces/` folder.
 5. **Wire 3 pods first, board unplugged.** On the pods: **red = 5V (VIN), black = GND, white = data**
    (Adafruit NeoPixel Breakout pinouts). Continuity-check the cut cable first. Connect GND, then 5V,
-   then data: Sparkle 5V → red, GND → black, D32 → white (through a 300–500 Ω resistor if you have one).
+   then data: Sparkle 5V → red, GND → black, D32 → white. The terminals run 5V, D32, D33, GND, and the
+   board already has a 100 Ω resistor on each data output (from Adafruit's schematic).
    Put a 500–1000 µF (≥6.3 V) capacitor across 5V/GND at the first pod.
    The rig runs without the dial; it just plays at the saved speed.
 6. **Dial:** plug the #5880 encoder into the STEMMA QT port. If clockwise makes it slower,
