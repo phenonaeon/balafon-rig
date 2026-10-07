@@ -1,5 +1,15 @@
 # Enclosure (checked 2026-10-06)
 
+## ▶ Print set for the print shop (STL only)
+| File (in this folder, git-ignored) | What | Size (mm) |
+|---|---|---|
+| `Mini_SM_Bottom.stl` | Adafruit's original base, converted here from `Mini SM Bottom.3mf` (in `Mini_CAD_Files.zip`). Closed mesh. | 38.8 × 37.0 × 13.0 |
+| `Mini_SM_Top-cut.stl` | travis's lid with the terminal cut-out (from Printables, CC 4.0). Closed mesh. | 25.6 × 37.0 × 5.4 |
+
+Print notes from travis: no supports, 0.2 mm layers, raft, 15% infill. The lid cut-out is sized for a
+terminal block of 10.9 × 7.5 mm (his note: if yours differs, resize the cut-out box in his 3MF).
+Fallback set: Adafruit's July 2026 `Mini_SparkleMotion_Terminal_Bottom.stl` + `..._Top.stl` (meant for resin printing).
+
 ## Board: Adafruit's own snap-on case, terminal-block version (use this one)
 - Product [#6299](https://www.adafruit.com/product/6299): $3.50 for a printed one, **out of stock**, but the STLs are free on the product page:
   - https://cdn-shop.adafruit.com/product-files/6299/Mini+SparkleMotion+Terminal+Bottom.stl (38.8 × 37.0 × 13.0 mm)
