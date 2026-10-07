@@ -2,6 +2,26 @@
 
 **Goal:** One LED per balafon blade. The LED lights to show where the next mallet stroke lands. Runs on an **Adafruit Mini Sparkle Motion** (ESP32). Decided 2026-09-22; the original brief said a Pi 3. It should be easy to build and able to play existing balafon pieces.
 
+## ▶ RESUME HERE (state as of 2026-10-06)
+
+**Done:** plan; all parts ordered from Adafruit (2026-09-23); v1 software written and tested on the laptop (30 tests, including code.py against fake hardware). Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
+
+**v1 scope (fixed):** the pods play a fixed sequence; the dial only sets speed / picks the piece. **No note detection.**
+
+**Next action when the parts arrive → M1** (steps in README "M1: first power-up"):
+1. Flash CircuitPython 10.x; create `settings.toml` over serial (no USB drive on the ESP32).
+2. `circup --host circuitpython.local --password … install neopixel adafruit_seesaw`.
+3. Upload `board/*` at `http://circuitpython.local/fs/`.
+4. Multimeter the cut JST SH cable, then wire 3 pods to 5V / GND / D32.
+
+**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm` exists on this ESP32 build; real frame rate; Kpanlogo tempo (100 bpm is a guess).
+
+**Open by ear:** plain sheet letters = blades 2–6 and underlined A = blade 1? If not, change only `board/balafon.txt`.
+
+**Then:** M2 durability/muting test of 1 glued pod (removable glue only, NEVER screws) → M3 all 12 → M4 dial → M5 measure the blade pitches → M7 song loading → M8 MIDI importer.
+
+**Working rules (from the user):** always search the live web for the current state of the art and check live vendor pages before recommending parts; clean up photos (crop, blur, upscale) before transcribing them; never attach anything permanently to the instrument.
+
 ---
 
 ## 1. Prior art (maker music community)
