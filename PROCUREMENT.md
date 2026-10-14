@@ -49,3 +49,10 @@ Built from manufacturer part numbers; DigiKey shows live stock/price on upload. 
 - OLED power: Adafruit lists ~20 mA typical → rig ≈ 240 mA → ~5.7 h per 18650. Software dims the OLED after inactivity (also prevents burn-in) and redraws only on change (I2C refresh would otherwise stall LED timing).
 - **Not on DigiKey:** 4 × M2.5 × 6 mm steel pan-head screws (dial encoder posts). Get them at a hardware store, or the uxcell pack Adafruit's guide links. Fallback: Adafruit nylon kit #3299.
 - **Also needed, probably already owned:** a micro-USB cable (the PowerBoost's charge input is micro-USB), a soldering iron (PowerBoost USB-A jack, switch, lead splice).
+
+## H. Control box hardware (2026-10-14, from the modelled clamshell)
+- **Magnets:** 8 (+2 spare) × **6 × 3 mm N52, AXIAL** (poles on the flat faces), e.g. JC Magnetics JCN52-DSC6-3. **Not** DigiKey Radial 8996: that one is diametric N35. Pockets 6.2 × 3.1 mm for CA glue; print a test coupon first; mark polarity.
+- **M2.5 brass heat-set inserts** × 8 (+spares): Sparkle 2, PowerBoost 2, encoder 4. Pocket 3.4 mm × 4.2 mm deep in the model; adjust to the insert you buy.
+- **M2.5 × 6 mm screws** × 8 (+4 for the old dial plan, if still wanted).
+- **Adafruit USB-C plug breakout #5978** ($2.95, in stock): replaces the USB-A jack + #4472 cable. 2 wires from PowerBoost 5Vo/GND. *Drop #4472 from the DigiKey list.*
+- 1 small zip tie (pod-lead strain relief).

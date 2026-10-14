@@ -1,3 +1,4 @@
-OK: no part touches another part or the shell (walls, bosses, tabs)
-encoder shaft sticks 10.7 mm above the lid
-outside 118 x 52 x 46 mm, tray 22 mm + lid 24 mm
+OK: no part touches another part, the tray or the lid; lid and tray don't overlap when closed
+encoder shaft stands 10.7 mm above the lid
+outside 118 x 52 x 46 mm, tray 26 + lid 20 mm
+hardware: 8 x 6x3 N52 axial magnets, 8 x M2.5 heat-set inserts (2 Sparkle, 2 PowerBoost, 4 encoder), 8 x M2.5x6 screws
