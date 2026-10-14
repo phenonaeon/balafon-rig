@@ -25,3 +25,15 @@
 ### Fit checks must include the enclosure itself (2026-10-13)
 - **Mistake:** The box fit check compared parts with each other but not with the shell's own features. A screw boss went straight through the 18650, and the check said "no clashes". It also swallowed boolean errors as "no overlap".
 - **Rule:** Check every part against every other part **and** against the shell (walls, bosses, tabs, posts), using containment of sampled surface points against watertight solids. Never `except: pass` in a check: a check that can't run must fail loudly. After adding a check, prove it with a negative test: reintroduce the known bug and confirm it's caught.
+
+### Product photos can be the back of the board (2026-10-14)
+- **Mistake:** Placed the PowerBoost's micro-USB from a photo of the board's *back* (mirrored), and guessed the Sparkle's USB-C end. Both boards were 180° off, so the charge port faced the battery.
+- **Rule:** Get connector positions from the vendor CAD (find the tall component blocks at the board edges), never from photos. Cross-check with the vendor's pinout text ("on the right edge…").
+
+### Every half must be one piece (2026-10-14)
+- **Mistake:** The lid's alignment lip sat 0.2 mm inside the wall and touched nothing: a floating ring that the fit check (collisions only) couldn't see.
+- **Rule:** Printed parts get a one-body assertion and an overhang scan in their print orientation, alongside the fit check. Negative-test new checks.
+
+### Check signal levels between boards (2026-10-14)
+- **Mistake:** Proposed wiring the PowerBoost's LBO pin straight to the ESP32. LBO idles at battery voltage (up to 4.2 V).
+- **Rule:** For every board-to-board wire, look up both ends' voltage levels in the vendor docs before proposing it.

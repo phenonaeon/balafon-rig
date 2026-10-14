@@ -2,21 +2,21 @@
 
 **Goal:** One LED per balafon blade. The LED lights to show where the next mallet stroke lands. Runs on an **Adafruit Mini Sparkle Motion** (ESP32). Decided 2026-09-22; the original brief said a Pi 3. It should be easy to build and able to play existing balafon pieces.
 
-## ▶ RESUME HERE (state as of 2026-10-06)
+## ▶ RESUME HERE (state as of 2026-10-14)
 
-**Done:** plan; all parts ordered from Adafruit (2026-09-23); v1 software written and tested on the laptop (30 tests, including code.py against fake hardware). Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
+**Done:** plan; v1 software (30 tests); round-1 parts arrived 2026-10-13; **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, libraries + code deployed, serial shows `loaded kpanlogo.txt … playing at 100 %`. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
 
 **v1 scope (fixed):** the pods play a fixed sequence; the dial only sets speed / picks the piece. **No note detection.**
 
-**M1 progress (2026-10-13):** ✅ CircuitPython 10.3.1 flashed (COM8, CH343 on the Windows built-in driver), ✅ WiFi + Web Workflow at 10.0.0.158, ✅ libraries + code deployed, ✅ `loaded kpanlogo.txt … playing at 100 %` on serial. ⏭ Next: wire 3 pods.
+**Hardware design (current):** one **magnetic clamshell control box**, 118 × 52 × 46 mm, holding the 18650 + PowerBoost + Sparkle + encoder + OLED; a 500 mm lead to the 12 glued pods. Model: `enclosure/cad/box_sketch.py` (fit, one-piece and printability checks built in). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts and status: `PROCUREMENT.md` (round 2 not yet ordered).
 
-**Next action when the parts arrive → M1** (steps in README "M1: first power-up"):
-1. Flash CircuitPython 10.x; create `settings.toml` over serial (no USB drive on the ESP32).
-2. `circup --host circuitpython.local --password … install neopixel adafruit_seesaw`.
-3. Upload `board/*` at `http://circuitpython.local/fs/`.
-4. Multimeter the cut JST SH cable, then wire 3 pods to 5V / GND / D32.
+**Next actions:**
+1. **Wire 3 pods** (README "M1" step 5; capacitor goes at the first pod).
+2. **Order round 2** (`digikey_order.csv` + magnets/inserts/screws from PROCUREMENT.md).
+3. When round 2 arrives: measure the real boards against the CAD (port positions, OLED holes/connectors), print a magnet + insert test coupon, then print the box.
+4. Software: OLED status display, LBO low-battery input (via 1N4148 diode), dim-after-idle.
 
-**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm` exists on this ESP32 build; real frame rate; Kpanlogo tempo (100 bpm is a guess).
+**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm` on this ESP32 build; real frame rate; Kpanlogo tempo (100 bpm is a guess); OLED #326 underside parts vs the rail lips.
 
 **Open by ear:** plain sheet letters = blades 2–6 and underlined A = blade 1? If not, change only `board/balafon.txt`.
 

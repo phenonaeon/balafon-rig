@@ -27,8 +27,8 @@ SPLIT = 26.0                     # tray / lid split; above the cell and PowerBoo
 RADIUS = 4.0
 STANDOFF = 6.0                   # board underside above the floor (room for a 4 mm insert)
 
-INSERT_HOLE, INSERT_DEPTH = 3.4, 4.2     # M2.5 heat-set insert pocket
-POST_R = 3.0
+INSERT_HOLE, INSERT_DEPTH = 4.0, 5.2     # M2.5x4 heat-set insert (CNC Kitchen: 4.0 hole, 4.6 OD, 1.6 wall; +1 mm depth)
+POST_R = INSERT_HOLE / 2 + 1.6
 MAG_D, MAG_H = 6.2, 3.1                  # 6x3 magnet, glued fit
 MAG_COL_R = 4.6                          # column around each magnet pocket (1.5 mm wall)
 LIP_T, LIP_H, LIP_GAP = 1.2, 2.0, 0.2    # alignment lip on the lid
@@ -59,26 +59,45 @@ D = trimesh.boolean.difference
 parts = {}
 
 # 18650-size cell (#1781): 18 x 69, along the front
-CELL_X0, CELL_Y, CELL_Z = WALL + 3.0, WALL + 2.0 + 9.0, FLOOR + 9.0 + 0.4
+CELL_X0, CELL_Y, CELL_Z = WALL + 3.0, WALL + 5.5 + 9.0, FLOOR + 9.0 + 0.4   # 5.5 mm off the front wall: room for the corner cone
 cell = trimesh.creation.cylinder(radius=9.0, height=69.0, sections=64)
 parts["18650 cell"] = place(cell, R(np.pi / 2, [0, 1, 0]), T([CELL_X0 + 34.5, CELL_Y, CELL_Z]))
 
-# PowerBoost 1000C (#2465): holes (frame) 2.5 mm at (2.53,2.57),(2.53,20.35); 2.3 mm at (33.9,5.13),(33.9,18.27)
-PB_X, PB_Y = L - WALL - 2.3 - 36.4, WALL + 2.0
-PB_Z = FLOOR + STANDOFF
-parts["PowerBoost 1000C"] = place(load("powerboost.stl", 9000), T([PB_X + 0.28, PB_Y, PB_Z]))
-PB_SCREWS = [(PB_X + 0.28 + 2.53, PB_Y + 2.57), (PB_X + 0.28 + 2.53, PB_Y + 20.35)]
-PB_PINS = [(PB_X + 0.28 + 33.9, PB_Y + 5.13), (PB_X + 0.28 + 33.9, PB_Y + 18.27)]
+def turned(frame_lo, frame_hi, x0, y0, z0):
+    """Matrix that turns a board 180 deg about z and puts its footprint's low corner at (x0, y0)."""
+    cx, cy = (frame_lo[0] + frame_hi[0]) / 2, (frame_lo[1] + frame_hi[1]) / 2
+    w, d = frame_hi[0] - frame_lo[0], frame_hi[1] - frame_lo[1]
+    return T([x0 + w / 2, y0 + d / 2, z0]) @ R(np.pi, [0, 0, 1]) @ T([-cx, -cy, 0])
 
-# Sparkle Motion Mini (#6160): holes 2.5 mm at (2.54,2.54),(2.54,17.15),(27.94,2.67),(27.94,17.08)
+def xy(m, pts):
+    return [tuple(np.round((m @ [x, y, 0, 1])[:2], 3)) for x, y in pts]
+
+# PowerBoost 1000C (#2465). In Adafruit's CAD the micro-USB socket is the 4.3 mm-tall block on the
+# -x edge (y 7-15); the battery JST faces +x. Turned 180 deg so micro-USB faces the end wall.
+# Holes (frame): 2.5 mm at (2.53,2.57),(2.53,20.35); 2.3 mm at (33.9,5.13),(33.9,18.27).
+PB_X, PB_Y = L - WALL - 2.3 - 36.38, WALL + 4.0                  # clear of the front-right corner cone
+PB_Z = FLOOR + STANDOFF
+PB_M = turned((-0.28, 0.0), (36.1, 22.86), PB_X, PB_Y, PB_Z)
+parts["PowerBoost 1000C"] = place(load("powerboost.stl", 9000), PB_M)
+PB_SCREWS = xy(PB_M, [(2.53, 2.57), (2.53, 20.35)])
+PB_PINS = xy(PB_M, [(33.9, 5.13), (33.9, 18.27)])
+PB_USB_Y = xy(PB_M, [(0.0, 11.0)])[0][1]          # micro-USB centre line after turning
+
+# Sparkle Motion Mini (#6160). In Adafruit's CAD the USB-C is on the -x edge (overhangs 1 mm) and the
+# NeoPixel terminals on the +x edge. Turned 180 deg: terminals face the pod-lead end, USB-C faces the
+# PowerBoost. The CAD has no terminal block, so add one (#6314: 12.4 mm total height).
+# Holes 2.5 mm at (2.54,2.54),(2.54,17.15),(27.94,2.67),(27.94,17.08).
 SP_X, SP_Y = WALL + 12.0, W - WALL - 2.0 - 19.75
 SP_Z = FLOOR + STANDOFF
-parts["Sparkle Motion Mini"] = place(load("sparkle.stl", 9000), T([SP_X + 1.05, SP_Y, SP_Z]))
+SP_M = turned((-1.05, 0.0), (30.48, 19.75), SP_X, SP_Y, SP_Z)
+tblock = place(box([23.0, 2.9, 1.6], [30.6, 16.9, 12.4 - 2.55]), SP_M)
+parts["Sparkle Motion Mini"] = trimesh.util.concatenate([place(load("sparkle.stl", 9000), SP_M), tblock])
 # diagonal pair with the most clearance from underside components (5.5 and 4.4 mm; the others are 2.2 and 7.4)
-SP_SCREWS = [(SP_X + 1.05 + 2.54, SP_Y + 17.15), (SP_X + 1.05 + 27.94, SP_Y + 2.67)]
+SP_SCREWS = xy(SP_M, [(2.54, 17.15), (27.94, 2.67)])
+SP_USB = xy(SP_M, [(-1.05, 9.5)])[0]                 # USB-C mouth after turning
 
 # USB-C plug breakout (#5978, 24.1 x 14.3 x 3.1) plugged into the Sparkle's USB-C (right end)
-parts["USB-C plug (5 V link)"] = box([SP_X + 31.9, SP_Y + 2.7, SP_Z + 0.2], [SP_X + 31.9 + 24.1, SP_Y + 2.7 + 14.3, SP_Z + 3.3])
+parts["USB-C plug (5 V link)"] = box([SP_USB[0] + 0.4, SP_USB[1] - 7.15, SP_Z + 0.2], [SP_USB[0] + 0.4 + 24.1, SP_USB[1] + 7.15, SP_Z + 3.3])
 
 # Rotary encoder (#5880): file has the shaft along -z; flip. Holes 2.5 mm, 20.32 mm square.
 ENC_X, ENC_Y = 80.0, (W - 25.4) / 2
@@ -95,8 +114,11 @@ glass = box([OLED_X + 1.3, OLED_Y + 4.0, OLED_PCB_TOP], [OLED_X + 27.9, OLED_Y +
 parts["OLED 0.96in"] = trimesh.util.concatenate([pcb, glass])
 
 # Slide switch (#805) behind a slot in the right end wall
-SW_Y, SW_Z = W / 2 + 9.0, FLOOR + 16.0      # clear of the PowerBoost edge (y <= 27.1)
+SW_Y, SW_Z = W / 2 + 11.0, FLOOR + 16.0     # clear of the PowerBoost edge
 parts["Slide switch"] = box([L - WALL - 3.6, SW_Y - 4.3, SW_Z - 2.0], [L - WALL, SW_Y + 4.3, SW_Z + 2.0])
+
+# 1000 uF capacitor: NOT in the box. It goes across 5V/GND at the first pod (Adafruit best practice),
+# because the back-left corner cone needs the space by the terminals.
 
 LID_PARTS = ("Rotary encoder", "OLED 0.96in")
 
@@ -122,6 +144,16 @@ for (mx, my) in MAGS:                                    # magnet columns, fused
            box([mx - MAG_COL_R if mx < L / 2 else mx, my - MAG_COL_R if my < W / 2 else my, col_z0],
                [mx if mx < L / 2 else mx + MAG_COL_R, my if my < W / 2 else my + MAG_COL_R, col_z1])])
     tray_feats.append(c)
+    # 45 deg cone from the column's underside into the corner, so it prints without supports
+    corner = (WALL + 0.5 if mx < L / 2 else L - WALL - 0.5, WALL + 0.5 if my < W / 2 else W - WALL - 0.5)
+    reach = np.hypot(mx - corner[0], my - corner[1]) + MAG_COL_R
+    disc = cyl(MAG_COL_R, 0.01, mx, my, col_z0)
+    tip = cyl(0.3, 0.01, corner[0], corner[1], col_z0 - reach)
+    tray_feats.append(trimesh.util.concatenate([disc, tip]).convex_hull)
+    # lid side: run the column up to the lid top so it grows straight off the bed when the lid prints
+    lid_feats.append(cyl(MAG_COL_R, H - FLOOR + 0.01 - col_z1, mx, my, col_z1))
+    lid_feats.append(box([mx - MAG_COL_R if mx < L / 2 else mx, my - MAG_COL_R if my < W / 2 else my, col_z1],
+                         [mx if mx < L / 2 else mx + MAG_COL_R, my if my < W / 2 else my + MAG_COL_R, H - FLOOR + 0.01]))
 
 def post(x, y, z_floor, z_top, insert=True, pin=False):
     p = cyl(POST_R, z_top - z_floor, x, y, z_floor)
@@ -146,9 +178,13 @@ for cx in (CELL_X0 + 14.0, CELL_X0 + 50.0):
     tray_feats.append(ring)                               # ring bottom merges into the floor
 
 # switch pocket: rails above and below the switch body, behind the wall slot
-for z0, z1 in ((SW_Z - 4.0, SW_Z - 2.05), (SW_Z + 2.05, SW_Z + 4.0)):
-    tray_feats.append(box([L - WALL - 6.0, SW_Y - 6.0, z0], [L - WALL + 0.01, SW_Y + 6.0, z1]))
-tray_feats.append(box([L - WALL - 6.0, SW_Y - 6.0, FLOOR - 0.01], [L - WALL - 4.0, SW_Y + 6.0, SW_Z - 4.0]))  # rail support
+# solid block from the floor up to the switch's underside (nothing to overhang), and a short
+# 3.8 mm retaining ledge above it with a 45 deg chamfer on top so it prints without supports
+tray_feats.append(box([L - WALL - 6.0, SW_Y - 6.0, FLOOR - 0.01], [L - WALL + 0.01, SW_Y + 6.0, SW_Z - 2.05]))
+ledge = box([L - WALL - 3.8, SW_Y - 6.0, SW_Z + 2.05], [L - WALL + 0.01, SW_Y + 6.0, SW_Z + 4.0])
+chamfer = trimesh.util.concatenate([box([L - WALL - 3.8, SW_Y - 6.0, SW_Z + 4.0 - 0.01], [L - WALL + 0.01, SW_Y + 6.0, SW_Z + 4.0]),
+                                    box([L - WALL - 0.01, SW_Y - 6.0, SW_Z + 7.8], [L - WALL + 0.01, SW_Y + 6.0, SW_Z + 7.81])]).convex_hull
+tray_feats.append(U([ledge, chamfer]))
 
 # zip-tie anchor for the pod lead: a bridge with a 3 x 1.5 mm slot, beside the lead hole
 LEAD_Y, LEAD_Z = 31.0, FLOOR + 8.0
@@ -163,9 +199,12 @@ for (x, y) in ENC_HOLES:
 rail_z0 = OLED_PCB_TOP - 1.6 - 1.2
 for (y0, y1, lip0, lip1) in ((OLED_Y - 2.2, OLED_Y - 0.2, OLED_Y - 2.2, OLED_Y + 1.2),
                               (OLED_Y + 26.9, OLED_Y + 28.9, OLED_Y + 25.5, OLED_Y + 28.9)):
-    lid_feats.append(box([OLED_X, y0, rail_z0], [OLED_X + 29.2, y1, H - FLOOR + 0.01]))       # side wall
+    lid_feats.append(box([OLED_X - 3.0, y0, rail_z0], [OLED_X + 29.2, y1, H - FLOOR + 0.01]))  # side wall (full rail length)
     lid_feats.append(box([OLED_X, lip0, rail_z0], [OLED_X + 29.2, lip1, rail_z0 + 1.2]))     # lip under PCB edge
 lid_feats.append(box([OLED_X + 29.4, OLED_Y - 2.2, rail_z0], [OLED_X + 31.4, OLED_Y + 28.9, H - FLOOR + 0.01]))  # end stop
+for (y0, y1) in ((OLED_Y - 2.2, OLED_Y + 1.2), (OLED_Y + 25.5, OLED_Y + 28.9)):        # entry: rails run on, then a
+    lid_feats.append(box([OLED_X - 3.0, y0, rail_z0], [OLED_X - 0.2, y1, rail_z0 + 1.2]))  # 0.6 mm bump the PCB clicks
+    lid_feats.append(box([OLED_X - 1.4, y0, rail_z0 + 1.2], [OLED_X - 0.2, y1, rail_z0 + 1.8]))  # past (rails flex)
 
 # alignment lip: a ring inside the tray wall, hanging below the split, notched round the magnet columns
 lip_out = place(rounded_box(L - 2 * (WALL + LIP_GAP), W - 2 * (WALL + LIP_GAP), LIP_H, RADIUS - WALL / 2), T([L / 2, W / 2, SPLIT - LIP_H / 2]))
@@ -174,7 +213,14 @@ def col_footprint(mx, my, grow, z0, h):
     return U([cyl(MAG_COL_R + grow, h, mx, my, z0),
               box([(mx - MAG_COL_R - grow) if mx < L / 2 else mx, (my - MAG_COL_R - grow) if my < W / 2 else my, z0],
                   [mx if mx < L / 2 else (mx + MAG_COL_R + grow), my if my < W / 2 else (my + MAG_COL_R + grow), z0 + h])])
-lip = D([lip_out, lip_in] + [col_footprint(mx, my, 0.4, SPLIT - LIP_H - 1, LIP_H + 2) for (mx, my) in MAGS])
+lip = D([lip_out, lip_in] + [col_footprint(mx, my, 0.4, SPLIT - LIP_H - 1, LIP_H + 2) for (mx, my) in MAGS]
+        + [box([L - WALL - 4.4, SW_Y - 6.6, SPLIT - LIP_H - 1], [L, SW_Y + 6.6, SPLIT + 0.01])])   # notch over the switch pocket
+# the lip sits 0.2 mm inside the tray wall, so on its own it touches nothing: a ring just above the
+# split, overlapping the lid wall, ties it on (found by the one-body check)
+BRIDGE_H = 1.6
+br_out = place(rounded_box(L - 2 * (WALL - 0.3), W - 2 * (WALL - 0.3), BRIDGE_H, RADIUS - WALL / 2), T([L / 2, W / 2, SPLIT + BRIDGE_H / 2]))
+br_in = place(rounded_box(L - 2 * (WALL + LIP_GAP + LIP_T), W - 2 * (WALL + LIP_GAP + LIP_T), BRIDGE_H + 1, RADIUS - WALL), T([L / 2, W / 2, SPLIT + BRIDGE_H / 2]))
+lip = U([lip, D([br_out, br_in])])
 
 shell = U([shell] + tray_feats + lid_feats)
 
@@ -182,7 +228,7 @@ cuts = [
     cyl(3.6, 10, SHAFT[0], SHAFT[1], H - 6),                                                   # shaft + collar, 7.2 mm
     box([OLED_X + 3.5, OLED_Y + 5.5, H - 6], [OLED_X + 25.7, OLED_Y + 21.5, H + 1]),           # OLED window
     box([OLED_X + 1.1, OLED_Y + 3.8, OLED_PCB_TOP - 0.01], [OLED_X + 28.1, OLED_Y + 23.2, H - FLOOR + 0.6]),  # glass recess
-    box([L - WALL - 1, PB_Y + 11.43 - 6.0, PB_Z + 1.0], [L + 1, PB_Y + 11.43 + 6.0, PB_Z + 9.0]),  # micro-USB plug + LEDs
+    box([L - WALL - 1, PB_USB_Y - 6.0, PB_Z - 1.0], [L + 1, PB_USB_Y + 6.0, PB_Z + 7.5]),  # micro-USB plug overmold + LEDs
     box([L - WALL - 1, SW_Y - 3.0, SW_Z - 1.5], [L + 1, SW_Y + 3.0, SW_Z + 1.5]),              # switch slot
     place(trimesh.creation.cylinder(radius=2.6, height=10, sections=32), R(np.pi / 2, [0, 1, 0]), T([0, LEAD_Y, LEAD_Z])),  # pod lead
 ]
@@ -204,6 +250,8 @@ magnets = {"magnet %d%s" % (i + 1, s): place(trimesh.creation.cylinder(radius=3.
 # checked raises; nothing is silently skipped.
 for nm, solid in (("tray", tray), ("lid", lid)):
     assert solid.is_watertight, nm + " is not watertight"
+    n_bodies = len(solid.split(only_watertight=False))
+    assert n_bodies == 1, "%s is %d separate pieces; a floating feature would fall off the print" % (nm, n_bodies)
 report = []
 names = list(parts)
 samples = {n: parts[n].sample(5000) for n in names}

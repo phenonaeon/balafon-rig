@@ -10,3 +10,4 @@ Adafruit Industries LLC,5975,2,Spare NeoPixel pods
 Adafruit Industries LLC,3891,1,Silicone 4-wire ribbon 1m 28AWG (500mm control lead)
 Adafruit Industries LLC,1649,1,Heat shrink pack (lead splice + PowerBoost wiring)
 Panasonic Electronic Components,EEU-FR1A102,2,1000uF 10V radial (5V/GND at first pod)
+onsemi,1N4148,2,LBO diode (low-battery pin to Sparkle GPIO; cathode toward LBO)
