@@ -6,3 +6,10 @@ firmware/
 .gstack/
 enclosure/*.stl
 enclosure/*.zip
+enclosure/printyboost/
+enclosure/dial/
+enclosure/pod/*.stl
+enclosure/cad/*.stl
+enclosure/cad/*.3mf
+enclosure/cad/*.glb
+enclosure/cad/*.jpg
