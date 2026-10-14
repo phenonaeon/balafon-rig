@@ -42,3 +42,10 @@ Goal: nothing fried, no parts bottleneck mid-build. ✅ = needed, ◻ = depends 
 - Runtime estimate: 2200 mAh × 3.7 V × 0.85 / 5 V ≈ 1.38 Ah at 5 V → **~6 h at ~220 mA**.
 - **Rejected:** stacking/paralleling loose LiPo cells (Adafruit staff: unsafe, cells unmatched), pouch cell (user: too temperamental).
 - Enclosure: the add-on base under the dial grows to **~82 mm** across to fit the 69 mm cell. Board + PowerBoost (+ optional OLED) go in it too.
+
+## G. DigiKey order (2026-10-13), `digikey_order.csv` (upload via DigiKey "Upload a List")
+Built from manufacturer part numbers; DigiKey shows live stock/price on upload. Adafruit's DigiKey numbers follow `1528-<id>-ND` (e.g. 6406 → 1528-6406-ND, 176 in stock 2026-10-13).
+- Capacitor: Panasonic **EEU-FR1A102** (DigiKey P124221-ND), 1000 µF 10 V radial, 10 mm dia. Don't swap in EEU-FR1A102**L**: it's a different size.
+- OLED power: Adafruit lists ~20 mA typical → rig ≈ 240 mA → ~5.7 h per 18650. Software dims the OLED after inactivity (also prevents burn-in) and redraws only on change (I2C refresh would otherwise stall LED timing).
+- **Not on DigiKey:** 4 × M2.5 × 6 mm steel pan-head screws (dial encoder posts). Get them at a hardware store, or the uxcell pack Adafruit's guide links. Fallback: Adafruit nylon kit #3299.
+- **Also needed, probably already owned:** a micro-USB cable (the PowerBoost's charge input is micro-USB), a soldering iron (PowerBoost USB-A jack, switch, lead splice).
