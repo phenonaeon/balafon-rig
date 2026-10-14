@@ -8,6 +8,8 @@
 
 **v1 scope (fixed):** the pods play a fixed sequence; the dial only sets speed / picks the piece. **No note detection.**
 
+**M1 progress (2026-10-13):** ✅ CircuitPython 10.3.1 flashed (COM8, CH343 on the Windows built-in driver), ✅ WiFi + Web Workflow at 10.0.0.158, ✅ libraries + code deployed, ✅ `loaded kpanlogo.txt … playing at 100 %` on serial. ⏭ Next: wire 3 pods.
+
 **Next action when the parts arrive → M1** (steps in README "M1: first power-up"):
 1. Flash CircuitPython 10.x; create `settings.toml` over serial (no USB drive on the ESP32).
 2. `circup --host circuitpython.local --password … install neopixel adafruit_seesaw`.

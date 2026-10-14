@@ -57,14 +57,30 @@ class Repl:
         except TimeoutError:
             self.s.write(b"\r\n")      # "Press any key to enter the REPL"
             self.read_until(b">>> ", 5)
+        self.settle()
 
-    def run(self, line, seconds=10):
-        """Run one line of Python at the >>> prompt and return its printed output."""
-        self.s.reset_input_buffer()
-        self.s.write(line.encode() + b"\r\n")
-        out = self.read_until(b">>> ", seconds)
-        out = out.split("\n", 1)[1] if "\n" in out else out   # drop the echoed command
-        return out.rsplit(">>> ", 1)[0].strip()
+    def settle(self):
+        """Wait until the board stops printing (banner, status line) before typing."""
+        quiet_since = time.time()
+        end = time.time() + 3
+        while time.time() < end and time.time() - quiet_since < 0.5:
+            if self.s.read(256):
+                quiet_since = time.time()
+
+    def run(self, line, seconds=10, tries=3):
+        """Run one line of Python at the >>> prompt and return its printed output.
+
+        The REPL sometimes drops the first character typed (seen on this board), so the echo
+        is checked and the line retried if it came back mangled."""
+        for _ in range(tries):
+            self.s.reset_input_buffer()
+            self.s.write(line.encode() + b"\r\n")
+            out = self.read_until(b">>> ", seconds)
+            echo, _, rest = out.partition("\n")
+            if line[:20] in echo:
+                return rest.rsplit(">>> ", 1)[0].strip()
+            self.settle()
+        raise RuntimeError("the board kept mangling the command echo")
 
 
 def main():
