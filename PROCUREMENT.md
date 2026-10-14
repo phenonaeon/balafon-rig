@@ -34,3 +34,11 @@ Goal: nothing fried, no parts bottleneck mid-build. ✅ = needed, ◻ = depends 
 ## Before ordering, measure
 1. **Blade centre-to-centre spacing** (12 blades): sets how many 100 mm vs 200 mm cables.
 2. **Where the board/dial will sit** relative to blade 1: sets the lead length and the STEMMA QT cable length.
+
+## F. Battery (DECIDED 2026-10-13: single 18650)
+- **Cell:** Adafruit protected Li-ion 18650-size [#1781](https://www.adafruit.com/product/1781), 2200 mAh, 69 × 18 mm, over-charge, over-discharge and over-current protection, JST-PH lead. $9.95, in stock. **Buy 2** so a charged spare can be swapped in by unplugging the JST plug.
+- **Charger + 5V boost:** Adafruit PowerBoost 1000C [#2465](https://www.adafruit.com/product/2465): load-sharing charger (runs while charging), 5.2 V up to 1 A, no low-current cut-off, LBO LED, EN pin. $19.95, 94 in stock. The USB-A output jack ships loose (6 solder joints).
+- On/off: small slide switch on the EN pin. Lead: short USB-A → USB-C into the Sparkle (keeps its 4 A fuse in circuit).
+- Runtime estimate: 2200 mAh × 3.7 V × 0.85 / 5 V ≈ 1.38 Ah at 5 V → **~6 h at ~220 mA**.
+- **Rejected:** stacking/paralleling loose LiPo cells (Adafruit staff: unsafe, cells unmatched), pouch cell (user: too temperamental).
+- Enclosure: the add-on base under the dial grows to **~82 mm** across to fit the 69 mm cell. Board + PowerBoost (+ optional OLED) go in it too.
