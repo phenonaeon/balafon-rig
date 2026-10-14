@@ -21,3 +21,7 @@
 ### Look up specs, don't hedge (2026-10-06)
 - **Mistake:** Said "depending on which chip your board has" about the USB-serial chip. That's a published spec: Adafruit's Sparkle Motion Mini pinout page names the CH343.
 - **Rule:** When a fact is a published spec of hardware we've chosen, look it up on the vendor's page and state it. Hedge only when the source really is ambiguous, and say which sources disagree.
+
+### Fit checks must include the enclosure itself (2026-10-13)
+- **Mistake:** The box fit check compared parts with each other but not with the shell's own features. A screw boss went straight through the 18650, and the check said "no clashes". It also swallowed boolean errors as "no overlap".
+- **Rule:** Check every part against every other part **and** against the shell (walls, bosses, tabs, posts), using containment of sampled surface points against watertight solids. Never `except: pass` in a check: a check that can't run must fail loudly. After adding a check, prove it with a negative test: reintroduce the known bug and confirm it's caught.

@@ -1,2 +1,3 @@
+OK: no part touches another part or the shell (walls, bosses, tabs)
 encoder shaft sticks 10.7 mm above the lid
 outside 118 x 52 x 46 mm, tray 22 mm + lid 24 mm

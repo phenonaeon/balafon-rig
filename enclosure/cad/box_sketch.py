@@ -40,7 +40,7 @@ parts["PowerBoost 1000C"] = place(pb, T([L - WALL - 2 - 36.4, WALL + 2, FLOOR + 
 
 # Sparkle Motion Mini (#6160, Adafruit CAD) behind the cell, terminals toward the left (pod-lead) end
 sp = load("sparkle.stl", 9000)
-parts["Sparkle Motion Mini"] = place(sp, T([WALL + 8, W - WALL - 2 - 19.75, FLOOR + 2.6]))
+parts["Sparkle Motion Mini"] = place(sp, T([WALL + 12, W - WALL - 2 - 19.75, FLOOR + 2.6]))  # clear of the back-left boss
 
 # I2C rotary encoder (#5880, Adafruit CAD): shaft points -z in the file; flip so it points up
 # through the lid. Board hangs under the lid on 4 posts; body clears the lid's underside.
@@ -59,9 +59,10 @@ parts["OLED 0.96in"] = trimesh.util.concatenate([
     place(glass, T([OLED_X + 14.6, OLED_Y + 13.35 + 1.0, oz + 0.7])),
 ])
 
-# Slide switch (#805) on the right end wall, above the PowerBoost
+# Slide switch (#805) on the right end wall, above the PowerBoost, clear of the back-right boss
+SW_Y = W / 2 + 4
 sw = trimesh.creation.box([3.6, 8.6, 4.0])
-parts["Slide switch"] = place(sw, T([L - WALL - 1.8, W - 14, FLOOR + 16]))
+parts["Slide switch"] = place(sw, T([L - WALL - 1.8, SW_Y, FLOOR + 16]))
 
 # ---- shell ----------------------------------------------------------------------------
 def rounded_box(l, w, h, r):
@@ -82,15 +83,22 @@ cuts = [
     place(trimesh.creation.box([23.0, 12.0, 10]), T([OLED_X + 14.6, OLED_Y + 13.35 + 1.0, H])),
     # right end wall: micro-USB charge port + PowerBoost LEDs, switch slot
     place(trimesh.creation.box([10, 10.0, 6.0]), T([L, WALL + 2 + 11.4, FLOOR + 4.5])),
-    place(trimesh.creation.box([10, 6.0, 3.0]), T([L, W - 14, FLOOR + 16])),
+    place(trimesh.creation.box([10, 6.0, 3.0]), T([L, SW_Y, FLOOR + 16])),
     # left end wall: pod lead (3 wires) grommet hole
     place(trimesh.creation.cylinder(radius=2.5, height=10, sections=24), R(np.pi / 2, [0, 1, 0]),
           T([0, W - WALL - 12, FLOOR + 8])),
 ]
 shell = trimesh.boolean.difference([shell] + cuts)
 
-# screw bosses (2, diagonal corners, like Printy Boost), M2.5 into the tray from the lid
-for (bx, by) in [(WALL + 5, WALL + 5), (L - WALL - 5, W - WALL - 5)]:
+# Screw bosses: the front corners are taken (the cell runs into the front-left corner, the
+# PowerBoost fills the front-right), so 2 bosses go in the BACK corners and the front edge is held
+# by 2 snap tabs on the lid's front wall that hook under a lip in the tray.
+BOSSES = [(WALL + 5, W - WALL - 5), (L - WALL - 5, W - WALL - 5)]
+TABS_X = [40.0, 95.0]
+for tx in TABS_X:
+    tab = place(trimesh.creation.box([10.0, 1.2, 7.0]), T([tx, WALL + 0.6, SPLIT - 0.5]))
+    shell = trimesh.boolean.union([shell, tab])
+for (bx, by) in BOSSES:
     boss = place(trimesh.creation.cylinder(radius=3.2, height=H - 2 * FLOOR), T([bx, by, H / 2]))
     hole = place(trimesh.creation.cylinder(radius=1.15, height=H), T([bx, by, H / 2]))
     shell = trimesh.boolean.difference([trimesh.boolean.union([shell, boss]), hole])
@@ -100,22 +108,30 @@ tray = trimesh.boolean.intersection([shell, place(split_box, T([L / 2, W / 2, 0]
 lid = trimesh.boolean.difference([shell, place(split_box, T([L / 2, W / 2, 0]))])
 
 # ---- fit check ------------------------------------------------------------------------
+# Every part is checked against every other part AND against the shell itself (walls, bosses,
+# tabs). Parts aren't always watertight, so test points sampled on each part's surface against
+# watertight solids (the shell, other parts' convex hulls). Failures raise; nothing is skipped.
+assert shell.is_watertight, "shell mesh is not watertight; containment checks would be meaningless"
 report = []
 names = list(parts)
+samples = {n: parts[n].sample(4000, return_index=False) for n in names}
+hulls = {n: parts[n].convex_hull for n in names}
 for i, a in enumerate(names):
     for b in names[i + 1:]:
-        try:
-            v = trimesh.boolean.intersection([parts[a].convex_hull, parts[b].convex_hull]).volume
-        except Exception:
-            v = 0.0
-        if v > 1.0:
-            report.append("CLASH  %-20s x %-20s %.0f mm3" % (a, b, v))
+        n_ab = int(hulls[b].contains(samples[a]).sum()) + int(hulls[a].contains(samples[b]).sum())
+        if n_ab:
+            report.append("CLASH   %-20s x %-20s (%d sample points inside)" % (a, b, n_ab))
+for a in names:
+    n_in = int(shell.contains(samples[a]).sum())
+    if n_in:
+        report.append("CLASH   %-20s x shell (walls/bosses/tabs) (%d sample points inside)" % (a, n_in))
 for a in names:
     lo, hi = parts[a].bounds
-    inside = (lo >= [WALL - 0.01, WALL - 0.01, FLOOR - 0.01]).all() and \
-             (hi <= [L - WALL + 0.01, W - WALL + 0.01, H - FLOOR + 0.01]).all()
+    inside = (lo >= [WALL - 0.01, WALL - 0.01, FLOOR - 0.01]).all() and              (hi <= [L - WALL + 0.01, W - WALL + 0.01, H - FLOOR + 0.01]).all()
     if not inside and a not in ("Rotary encoder",):
         report.append("OUTSIDE %-20s bounds %s" % (a, np.round(parts[a].bounds, 1).tolist()))
+if not any(r.startswith(("CLASH", "OUTSIDE")) for r in report):
+    report.insert(0, "OK: no part touches another part or the shell (walls, bosses, tabs)")
 shaft_top = parts["Rotary encoder"].bounds[1][2]
 report.append("encoder shaft sticks %.1f mm above the lid" % (shaft_top - H))
 report.append("outside %.0f x %.0f x %.0f mm, tray %.0f mm + lid %.0f mm" % (L, W, H, SPLIT, H - SPLIT))
