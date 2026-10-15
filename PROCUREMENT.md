@@ -4,7 +4,7 @@ Design: one magnetic clamshell control box (`enclosure/cad/box_sketch.py`, viewe
 holding the battery, charger, Sparkle, encoder and OLED; a 500 mm lead to 12 glued pods.
 Superseded ideas, kept out of this list: Media Dial puck, round 82 mm base, USB-A → C cable, screws into a dial base.
 
-## Round 1: arrived 2026-10-13
+## Round 1: arrived 2026-10-13 (bought from **DigiKey**, not Adafruit direct; shipping was slow)
 Mini Sparkle Motion with terminal block (#6314), NeoPixel pods (#5975) + JST SH plug-plug cables, I2C rotary encoder (#5880).
 Board flashed with CircuitPython 10.3.1, on WiFi, code deployed (see PLAN.md).
 
@@ -21,6 +21,12 @@ Board flashed with CircuitPython 10.3.1, on WiFi, code deployed (see PLAN.md).
 | 2 | Adafruit **6406** JST SH 200 mm | One cut in half for the 500 mm lead's pod end, one spare |
 | 2 | Adafruit **5975** pods | Spares |
 | 2 | Panasonic **EEU-FR1A102** (DigiKey P124221-ND) 1000 µF 10 V | Across 5V/GND **at the first pod** (Adafruit best practice). Not EEU-FR1A102**L**, which is a different size |
+
+## Suppliers (whole project)
+1. **DigiKey**: all Adafruit parts, rounds 1 and 2.
+2. **3D Lab Tech** (Calgary): 10 × N52 6×3 mm magnets ($2.45 each; confirm *axial* before ordering; ±0.4 mm tolerance) + M2.5 insert 50-pack ("M2.5 × 3.5 × 4").
+3. **Local shop**: 10 × M2.5 × 6 mm screws + 24 AWG stranded wire (fallback for screws: Spool3D).
+Plus the print shop. Remodel from **measured** parts once they arrive (magnets, inserts, switch, OLED, PowerBoost).
 
 ## Not on DigiKey
 Interior Electronics' web shop (checked 2026-10-14) has none of the magnets, inserts, M2.5 screws, CA glue or knobs online; ask the Victoria counter (877-758-3131) or order online.
