@@ -66,6 +66,7 @@ Zip ties, heat shrink, round knob (printed, 6 mm D-shaft), micro-USB cable, sold
 ~240 mA total (ESP32 on WiFi + 12 dim pods + OLED). Samsung 35E: 3500 mAh × 3.7 V × 0.85 / 5 V ≈ 2.2 Ah at 5 V → **~9 h per cell**. The OLED dims after a minute idle.
 
 ## Decisions on record
+- Display: Adafruit 938 1.3" OLED for instant compatibility (STEMMA QT plug-in like the encoder, SSD1306 like the code, in the DigiKey order, Adafruit CAD for the lid). Waveshare not compared on price.
 - Battery: single protected button-top 18650 (Samsung 35E) in an MPD holder, built in and swappable. Rejected: external power bank (bulky), Adafruit #1781 (DigiKey won't ship it). Rejected: paralleled loose LiPos (Adafruit staff: unsafe), pouch cell (too temperamental).
 - Wiring colours on the pods: red = 5V, black = GND, white = data (Adafruit pod pinout). The cable product pages' "red = ground" refers to the Pico Debug Probe.
 - Sparkle terminals: 5V, D32, D33, GND, each data line with a built-in 100 Ω resistor (Adafruit schematic). Pods on D32.
