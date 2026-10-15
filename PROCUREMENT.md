@@ -23,14 +23,15 @@ Board flashed with CircuitPython 10.3.1, on WiFi, code deployed (see PLAN.md).
 | 2 | Panasonic **EEU-FR1A102** (DigiKey P124221-ND) 1000 µF 10 V | Across 5V/GND **at the first pod** (Adafruit best practice). Not EEU-FR1A102**L**, which is a different size |
 
 ## Not on DigiKey
+Interior Electronics' web shop (checked 2026-10-14) has none of the magnets, inserts, M2.5 screws, CA glue or knobs online; ask the Victoria counter (877-758-3131) or order online.
 | Qty | Part | Note |
 |---|---|---|
 | 10 | **6 × 3 mm N52 magnets, AXIAL** (poles on the flat faces), e.g. JC Magnetics JCN52-DSC6-3 | 8 for 4 pairs + 2 spare. **Not** DigiKey Radial 8996 (diametric, N35). Glue with CA in 6.2 × 3.1 mm pockets. **Alternate polarity corner to corner** so the lid only closes the right way round |
 | 10 | **M2.5 × 4 mm brass heat-set inserts** (CNC Kitchen-type: 4.0 mm hole, 4.6 mm OD) | Sparkle 2, PowerBoost 2, encoder 4, + spares. Model pockets: 4.0 × 5.2 mm deep, 1.6 mm walls. Print a test coupon |
 | 10 | **M2.5 × 6 mm screws** | Through each board into its insert |
-| 1 | Small zip tie | Pod-lead strain relief anchor |
-| 0.5 m × 3 | Thin silicone hook-up wire, 26–28 AWG, 3 colours | The 500 mm control lead (DigiKey had Adafruit #3891 on backorder) |
-| 1 | Heat-shrink assortment | Lead splice, PowerBoost wiring (DigiKey had #1649 on backorder to ~Feb 2027) |
+| 1 | Small zip tie | Pod-lead strain relief anchor. ✅ have |
+| 0.5 m × 3 | **24 AWG stranded** hook-up wire, 3 colours (red/black/white to match the pods) | The 500 mm control lead. User sourcing locally (2026-10-14). Stranded, not solid: it flexes |
+| 1 | Heat-shrink assortment | Lead splice, PowerBoost wiring. ✅ have |
 | 1 | Round knob for a 6 mm shaft (yours) | Encoder #5880 has a plain 6 mm shaft (D-flat), no threaded bushing |
 | — | micro-USB cable, soldering iron, CA glue | Charging; inserts + 2-wire jobs; magnets |
 
