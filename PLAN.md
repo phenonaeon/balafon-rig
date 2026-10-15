@@ -16,7 +16,7 @@
 3. When round 2 arrives: measure the real boards against the CAD (port positions, OLED holes/connectors), print a magnet + insert test coupon, then print the box.
 4. Software: OLED status display, LBO low-battery input (via 1N4148 diode), dim-after-idle.
 
-**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm` on this ESP32 build; real frame rate; Kpanlogo tempo (100 bpm is a guess); OLED #326 underside parts vs the rail lips.
+**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm` on this ESP32 build; real frame rate; Kpanlogo tempo (100 bpm is a guess); OLED #938 underside parts vs the rail lips.
 
 **Open by ear:** plain sheet letters = blades 2–6 and underlined A = blade 1? If not, change only `board/balafon.txt`.
 
