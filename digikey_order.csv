@@ -1,11 +1,11 @@
-Manufacturer,Manufacturer Part Number,Quantity,Customer Reference
-Adafruit Industries LLC,1781,2,18650-size protected Li-ion 2200mAh JST-PH (1 + swap spare)
-Adafruit Industries LLC,2465,1,PowerBoost 1000C charger + 5V boost
-Adafruit Industries LLC,326,1,0.96in 128x64 OLED STEMMA QT
-Adafruit Industries LLC,4210,2,STEMMA QT cable 100mm (board-dial; dial-OLED)
-Adafruit Industries LLC,5978,1,USB-C plug breakout (PowerBoost 5Vo/GND to Sparkle USB-C)
-E-Switch,EG1218,1,SPDT slide switch = Adafruit 805 (backordered) (PowerBoost EN on/off)
-Adafruit Industries LLC,6406,2,JST SH 3-pin plug-plug 200mm (one cut for control lead + spare)
-Adafruit Industries LLC,5975,2,Spare NeoPixel pods
-Panasonic Electronic Components,EEU-FR1A102,2,1000uF 10V radial (5V/GND at first pod)
-onsemi,1N4148,2,LBO diode (low-battery pin to Sparkle GPIO; cathode toward LBO)
+Digi-Key Part Number,Quantity,Customer Reference
+1528-1836-ND,2,Adafruit 1781 18650 protected cell 2200mAh
+1528-1349-ND,1,Adafruit 2465 PowerBoost 1000C
+1528-1220-ND,1,Adafruit 326 OLED 0.96in 128x64
+1528-4210-ND,2,Adafruit 4210 STEMMA QT cable 100mm
+1528-5978-ND,1,Adafruit 5978 USB-C plug breakout
+EG1903-ND,1,E-Switch EG1218 slide switch (= Adafruit 805)
+1528-6406-ND,2,Adafruit 6406 JST SH 3-pin plug-plug 200mm
+1528-5975-ND,2,Adafruit 5975 NeoPixel pod spares
+P124221-ND,2,Panasonic EEU-FR1A102 1000uF 10V
+1N4148FS-ND,2,onsemi 1N4148 diode (LBO)
