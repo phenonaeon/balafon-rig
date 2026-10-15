@@ -1,4 +1,5 @@
 OK: no part touches another part, the tray or the lid; lid and tray don't overlap when closed
 encoder shaft stands 10.7 mm above the lid
-outside 118 x 52 x 46 mm, tray 26 + lid 20 mm
-hardware: 8 x 6x3 N52 axial magnets, 8 x M2.5 heat-set inserts (2 Sparkle, 2 PowerBoost, 4 encoder), 8 x M2.5x6 screws
+outside 118 x 52 x 46 mm, tray 32 + lid 14 mm
+magnets sit 1.0 mm below each face: 2.0 mm gap per closed pair
+hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), CA glue; no screws or inserts (13 pegs to heat-stake + 1 locating pin)

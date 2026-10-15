@@ -44,8 +44,8 @@ The 40-pack at CA$11.99 (MEALOS) is really 6 × 2.6 mm and doesn't state a grade
 ### No inserts or screws
 Boards and encoder sit on printed pegs, heat-staked with the soldering iron. Magnets and the holder go in with CA glue. (Box only, never the instrument.)
 
-### Remodel needed before printing
-Holder (77.7 × 20.9 × 21.3) replaces the bare cell; 10.2 × 5.1 magnet pockets; 1.3" OLED (35.6 × 33 mm, holes 30.5 × 28); pegs replace insert posts.
+### Box remodelled (draft 4, 2026-10-15)
+Holder, 10 × 5 magnets, 1.3" OLED and heat-staked pegs all fit in the same 118 × 52 × 46 mm box; see `enclosure/README.md`.
 
 ### Checked and rejected
 - Abra for the Adafruit boards: PowerBoost CA$38.37 vs US$19.95 at DigiKey. PiShop.ca CA$30.95.
