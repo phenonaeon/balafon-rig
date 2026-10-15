@@ -114,8 +114,10 @@ glass = box([OLED_X + 1.3, OLED_Y + 4.0, OLED_PCB_TOP], [OLED_X + 27.9, OLED_Y +
 parts["OLED 0.96in"] = trimesh.util.concatenate([pcb, glass])
 
 # Slide switch (#805) behind a slot in the right end wall
-SW_Y, SW_Z = W / 2 + 11.0, FLOOR + 16.0     # clear of the PowerBoost edge
-parts["Slide switch"] = box([L - WALL - 3.6, SW_Y - 4.3, SW_Z - 2.0], [L - WALL, SW_Y + 4.3, SW_Z + 2.0])
+SW_Y, SW_Z = W / 2 + 11.0, FLOOR + 12.0     # clear of the PowerBoost edge and the corner cone
+# E-Switch EG1218 (= Adafruit #805): body 11.6 x 4.0 x 5.4 mm, slider 2 mm (TME / Findchips)
+SW_HL, SW_D, SW_HH = 5.8, 4.0, 2.7
+parts["Slide switch"] = box([L - WALL - SW_D, SW_Y - SW_HL, SW_Z - SW_HH], [L - WALL, SW_Y + SW_HL, SW_Z + SW_HH])
 
 # 1000 uF capacitor: NOT in the box. It goes across 5V/GND at the first pod (Adafruit best practice),
 # because the back-left corner cone needs the space by the terminals.
@@ -180,10 +182,11 @@ for cx in (CELL_X0 + 14.0, CELL_X0 + 50.0):
 # switch pocket: rails above and below the switch body, behind the wall slot
 # solid block from the floor up to the switch's underside (nothing to overhang), and a short
 # 3.8 mm retaining ledge above it with a 45 deg chamfer on top so it prints without supports
-tray_feats.append(box([L - WALL - 6.0, SW_Y - 6.0, FLOOR - 0.01], [L - WALL + 0.01, SW_Y + 6.0, SW_Z - 2.05]))
-ledge = box([L - WALL - 3.8, SW_Y - 6.0, SW_Z + 2.05], [L - WALL + 0.01, SW_Y + 6.0, SW_Z + 4.0])
-chamfer = trimesh.util.concatenate([box([L - WALL - 3.8, SW_Y - 6.0, SW_Z + 4.0 - 0.01], [L - WALL + 0.01, SW_Y + 6.0, SW_Z + 4.0]),
-                                    box([L - WALL - 0.01, SW_Y - 6.0, SW_Z + 7.8], [L - WALL + 0.01, SW_Y + 6.0, SW_Z + 7.81])]).convex_hull
+PW = SW_HL + 1.2
+tray_feats.append(box([L - WALL - SW_D - 2.0, SW_Y - PW, FLOOR - 0.01], [L - WALL + 0.01, SW_Y + PW, SW_Z - SW_HH - 0.05]))
+ledge = box([L - WALL - SW_D - 0.2, SW_Y - PW, SW_Z + SW_HH + 0.05], [L - WALL + 0.01, SW_Y + PW, SW_Z + SW_HH + 1.8])
+chamfer = trimesh.util.concatenate([box([L - WALL - SW_D - 0.2, SW_Y - PW, SW_Z + SW_HH + 1.79], [L - WALL + 0.01, SW_Y + PW, SW_Z + SW_HH + 1.8]),
+                                    box([L - WALL - 0.01, SW_Y - PW, SW_Z + SW_HH + 1.8 + SW_D], [L - WALL + 0.01, SW_Y + PW, SW_Z + SW_HH + 1.81 + SW_D])]).convex_hull
 tray_feats.append(U([ledge, chamfer]))
 
 # zip-tie anchor for the pod lead: a bridge with a 3 x 1.5 mm slot, beside the lead hole
@@ -214,7 +217,7 @@ def col_footprint(mx, my, grow, z0, h):
               box([(mx - MAG_COL_R - grow) if mx < L / 2 else mx, (my - MAG_COL_R - grow) if my < W / 2 else my, z0],
                   [mx if mx < L / 2 else (mx + MAG_COL_R + grow), my if my < W / 2 else (my + MAG_COL_R + grow), z0 + h])])
 lip = D([lip_out, lip_in] + [col_footprint(mx, my, 0.4, SPLIT - LIP_H - 1, LIP_H + 2) for (mx, my) in MAGS]
-        + [box([L - WALL - 4.4, SW_Y - 6.6, SPLIT - LIP_H - 1], [L, SW_Y + 6.6, SPLIT + 0.01])])   # notch over the switch pocket
+        + [box([L - WALL - SW_D - 1.0, SW_Y - SW_HL - 2.0, SPLIT - LIP_H - 1], [L, SW_Y + SW_HL + 2.0, SPLIT + 0.01])])   # notch over the switch pocket
 # the lip sits 0.2 mm inside the tray wall, so on its own it touches nothing: a ring just above the
 # split, overlapping the lid wall, ties it on (found by the one-body check)
 BRIDGE_H = 1.6
@@ -229,7 +232,7 @@ cuts = [
     box([OLED_X + 3.5, OLED_Y + 5.5, H - 6], [OLED_X + 25.7, OLED_Y + 21.5, H + 1]),           # OLED window
     box([OLED_X + 1.1, OLED_Y + 3.8, OLED_PCB_TOP - 0.01], [OLED_X + 28.1, OLED_Y + 23.2, H - FLOOR + 0.6]),  # glass recess
     box([L - WALL - 1, PB_USB_Y - 6.0, PB_Z - 1.0], [L + 1, PB_USB_Y + 6.0, PB_Z + 7.5]),  # micro-USB plug overmold + LEDs
-    box([L - WALL - 1, SW_Y - 3.0, SW_Z - 1.5], [L + 1, SW_Y + 3.0, SW_Z + 1.5]),              # switch slot
+    box([L - WALL - 1, SW_Y - 3.6, SW_Z - 1.4], [L + 1, SW_Y + 3.6, SW_Z + 1.4]),              # slider slot (2 mm slider + travel)
     place(trimesh.creation.cylinder(radius=2.6, height=10, sections=32), R(np.pi / 2, [0, 1, 0]), T([0, LEAD_Y, LEAD_Z])),  # pod lead
 ]
 shell = D([shell] + cuts)

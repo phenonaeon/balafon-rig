@@ -16,12 +16,10 @@ Board flashed with CircuitPython 10.3.1, on WiFi, code deployed (see PLAN.md).
 | 1 | Adafruit **5978** USB-C plug breakout | 5 V link: 2 wires from PowerBoost 5Vo/GND, plugs into the Sparkle's USB-C (keeps its 4 A fuse in circuit) |
 | 1 | Adafruit **326** 0.96" OLED, STEMMA QT | Piece / speed / loop / low battery. ~20 mA |
 | 2 | Adafruit **4210** STEMMA QT 100 mm | Sparkle → encoder → OLED, all inside the box |
-| 1 | Adafruit **805** slide switch | On/off: centre pin to PowerBoost EN, one outer pin to GND (only those two) |
+| 1 | **E-Switch EG1218** slide switch (= Adafruit 805, which DigiKey had on backorder to ~Jan 2027) | On/off: centre pin to PowerBoost EN, one outer pin to GND (only those two). Body 11.6 × 4 × 5.4 mm + 2 mm slider |
 | 2 | **1N4148** diode | LBO → Sparkle GPIO. LBO idles at battery voltage (up to 4.2 V), too high for the ESP32. Diode cathode toward LBO, internal pull-up on the GPIO |
 | 2 | Adafruit **6406** JST SH 200 mm | One cut in half for the 500 mm lead's pod end, one spare |
 | 2 | Adafruit **5975** pods | Spares |
-| 1 | Adafruit **3891** silicone 4-wire ribbon, 1 m | The 500 mm lead (3 of 4 wires). Snapshot showed it out of stock at Adafruit; any thin 3-core works |
-| 1 | Adafruit **1649** heat-shrink pack | Lead splice, PowerBoost wiring |
 | 2 | Panasonic **EEU-FR1A102** (DigiKey P124221-ND) 1000 µF 10 V | Across 5V/GND **at the first pod** (Adafruit best practice). Not EEU-FR1A102**L**, which is a different size |
 
 ## Not on DigiKey
@@ -31,6 +29,8 @@ Board flashed with CircuitPython 10.3.1, on WiFi, code deployed (see PLAN.md).
 | 10 | **M2.5 × 4 mm brass heat-set inserts** (CNC Kitchen-type: 4.0 mm hole, 4.6 mm OD) | Sparkle 2, PowerBoost 2, encoder 4, + spares. Model pockets: 4.0 × 5.2 mm deep, 1.6 mm walls. Print a test coupon |
 | 10 | **M2.5 × 6 mm screws** | Through each board into its insert |
 | 1 | Small zip tie | Pod-lead strain relief anchor |
+| 0.5 m × 3 | Thin silicone hook-up wire, 26–28 AWG, 3 colours | The 500 mm control lead (DigiKey had Adafruit #3891 on backorder) |
+| 1 | Heat-shrink assortment | Lead splice, PowerBoost wiring (DigiKey had #1649 on backorder to ~Feb 2027) |
 | 1 | Round knob for a 6 mm shaft (yours) | Encoder #5880 has a plain 6 mm shaft (D-flat), no threaded bushing |
 | — | micro-USB cable, soldering iron, CA glue | Charging; inserts + 2-wire jobs; magnets |
 
