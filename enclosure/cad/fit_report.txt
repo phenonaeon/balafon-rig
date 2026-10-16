@@ -1,5 +1,35 @@
-OK: no part touches another part, the tray or the lid; lid and tray don't overlap when closed
+OK: no part or magnet touches another, the tray or the lid; lid and tray don't overlap when closed; each half is one body
+OK      tray magnet slot front-left   45 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      tray magnet slot front-right 135 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      tray magnet slot back-left   315 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      tray magnet slot back-right  225 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      lid magnet slot front-left   45 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      lid magnet slot front-right  90 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      lid magnet slot back-left   315 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      lid magnet slot back-right  270 deg: slot + 10.3 mm insertion run clear of all but its own column
+OK      tray overhang micro-USB port bridge                 1 region , span 12.00 mm (limit 12.00)
+OK      tray overhang slider slot bridge                    1 region , span 7.20 mm (limit 12.00)
+OK      tray overhang pod-lead hole bridge                  1 region , span 3.68 mm (limit 12.00)
+OK      tray overhang piezo sound holes bridge              5 regions, span 1.13 mm (limit 12.00)
+OK      tray overhang zip-tie slot bridge                   1 region , span 3.00 mm (limit 12.00)
+OK      tray overhang magnet slot ceiling front-left        1 region , span 10.30 mm (limit 12.00)
+OK      tray overhang magnet slot ceiling front-right       1 region , span 10.30 mm (limit 12.00)
+OK      tray overhang magnet slot ceiling back-left         1 region , span 10.30 mm (limit 12.00)
+OK      tray overhang magnet slot ceiling back-right        1 region , span 10.30 mm (limit 12.00)
+OK      tray overhang hook lip underside Sparkle front 1    1 region , span 0.70 mm (limit 0.70)
+OK      tray overhang hook lip underside Sparkle front 2    1 region , span 0.70 mm (limit 0.70)
+OK      tray overhang hook lip underside Sparkle back 1     1 region , span 0.50 mm (limit 0.70)
+OK      tray overhang hook lip underside Sparkle back 2     1 region , span 0.50 mm (limit 0.70)
+OK      tray overhang hook lip underside PowerBoost left    1 region , span 0.70 mm (limit 0.70)
+OK      tray overhang hook lip underside PowerBoost front 1  1 region , span 0.70 mm (limit 0.70)
+OK      tray overhang hook lip underside PowerBoost front 2  1 region , span 0.70 mm (limit 0.70)
+OK      lid overhang magnet slot ceiling front-left        1 region , span 10.30 mm (limit 12.00)
+OK      lid overhang magnet slot ceiling front-right       1 region , span 10.30 mm (limit 12.00)
+OK      lid overhang magnet slot ceiling back-left         1 region , span 10.30 mm (limit 12.00)
+OK      lid overhang magnet slot ceiling back-right        1 region , span 10.30 mm (limit 12.00)
+OK      lid overhang lid bridge ring step                 16 regions, span 0.35 mm (limit 0.35)
+OK      piezo saddle clears everything else by 2.20 mm
 encoder shaft stands 10.7 mm above the lid
 outside 118 x 52 x 46 mm, tray 32 + lid 14 mm
-magnets sit 1.0 mm below each face: 2.0 mm gap per closed pair
-hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), CA glue; no screws or inserts (13 pegs to heat-stake + 1 locating pin)
+magnets sit behind a 1.5 mm skin on each face: 3.0 mm gap per closed pair; slots load from inside
+hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), 5-minute epoxy; TDK PS1240P02BT piezo; no screws or inserts (8 pegs to heat-stake, 7 locating pins, 7 snap hooks)

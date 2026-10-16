@@ -37,3 +37,7 @@
 ### Check signal levels between boards (2026-10-14)
 - **Mistake:** Proposed wiring the PowerBoost's LBO pin straight to the ESP32. LBO idles at battery voltage (up to 4.2 V).
 - **Rule:** For every board-to-board wire, look up both ends' voltage levels in the vendor docs before proposing it.
+
+### Mise en place before cooking (2026-10-15)
+- **Mistake:** Applied the design-review fixes by editing, running, finding a clash, patching, and repeating (encoder pegs below the split, terminal block on a pin, hook on an overhanging part, buzzer that needed a part I hadn't sourced). The user had to stop me.
+- **Rule:** For any multi-part change, first gather every fact the change depends on (dimensions, keep-outs, pin assignments, part numbers, library APIs). Then write the spec with acceptance checks, get the user's decisions, and only then implement in one pass. A clash found while building means the gathering step missed something; go back and fix the spec, don't patch in place.

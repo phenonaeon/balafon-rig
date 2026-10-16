@@ -17,7 +17,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD = os.path.abspath(os.path.join(HERE, "..", "board"))
 SKIP = {"settings.toml.example", ".host", ".webpass", "__pycache__"}
-LIBS = ["neopixel", "adafruit_seesaw"]
+LIBS = ["neopixel", "adafruit_seesaw", "adafruit_displayio_ssd1306", "adafruit_display_text"]
 
 
 def secret(name):

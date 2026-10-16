@@ -22,7 +22,8 @@ class Stop(Exception):
 class Rig:
     """Fake hardware. `events` maps a time in ms to a function run at that moment."""
 
-    def __init__(self, end_ms, events=None, pieces=("kpanlogo.txt",), nvm=None):
+    def __init__(self, end_ms, events=None, pieces=("kpanlogo.txt",), nvm=None,
+                 dial=True, oled=True, missing=()):
         self.t = 0
         self.end_ms = end_ms
         self.events = dict(events or {})
@@ -32,14 +33,32 @@ class Rig:
         self.nvm = bytearray(nvm if nvm is not None else b"\x00" * 16)
         self.nvm_writes = 0
         self.pieces = list(pieces)
+        self.dial = dial          # False: no seesaw answers on the bus
+        self.oled = oled          # False: no display at 0x3C/0x3D
+        self.missing = set(missing)   # modules left out entirely (import raises ImportError)
+        self.pwm_log = []         # (t, frequency, duty_cycle) on every duty change
+        self.lbo_low = False
+        self.wifi_enabled = True
+        self.screen = None        # the fake SSD1306, once code.py opens it
 
     # --- fake modules ------------------------------------------------------------------
     def modules(self):
         rig = self
 
+        class I2C:
+            def try_lock(self):
+                return True
+
+            def unlock(self):
+                pass
+
+            def scan(self):
+                return ([0x36] if rig.dial else []) + ([0x3D] if rig.oled else [])
+
+        i2c = I2C()
         board = types.ModuleType("board")
-        board.D32 = "D32"
-        board.STEMMA_I2C = lambda: "i2c"
+        board.D32, board.D33, board.D14 = "D32", "D33", "D14"
+        board.STEMMA_I2C = lambda: i2c
 
         class NeoPixel:
             def __init__(self, pin, n, **kw):
@@ -84,7 +103,8 @@ class Rig:
             INPUT_PULLUP = 2
 
             def __init__(self, i2c, addr):
-                pass
+                if not rig.dial:
+                    raise ValueError("No I2C device at address: 0x%x" % addr)
 
             def pin_mode(self, pin, mode):
                 pass
@@ -110,12 +130,112 @@ class Rig:
         dio_mod.DigitalIO = Button
         ss_pkg.seesaw, ss_pkg.rotaryio, ss_pkg.digitalio = ss_mod, rot_mod, dio_mod
 
-        return {
+        # --- piezo (pwmio on D33) ----------------------------------------------------------
+        class PWMOut:
+            def __init__(self, pin, frequency=500, duty_cycle=0, variable_frequency=False):
+                assert pin == "D33" and variable_frequency
+                self.frequency = frequency
+                self._duty = duty_cycle
+
+            @property
+            def duty_cycle(self):
+                return self._duty
+
+            @duty_cycle.setter
+            def duty_cycle(self, v):
+                self._duty = v
+                rig.pwm_log.append((rig.t, self.frequency, v))
+
+        pwmio = types.ModuleType("pwmio")
+        pwmio.PWMOut = PWMOut
+
+        # --- PowerBoost LBO (digitalio on D14) ---------------------------------------------
+        digitalio = types.ModuleType("digitalio")
+
+        class Pull:
+            UP, DOWN = "up", "down"
+
+        class DigitalInOut:
+            def __init__(self, pin):
+                assert pin == "D14"
+                self.pull = None
+
+            def switch_to_input(self, pull=None):
+                self.pull = pull
+
+            @property
+            def value(self):
+                assert self.pull == Pull.UP
+                return not rig.lbo_low
+
+        digitalio.Pull, digitalio.DigitalInOut = Pull, DigitalInOut
+
+        # --- wifi --------------------------------------------------------------------------
+        class Radio:
+            @property
+            def enabled(self):
+                return rig.wifi_enabled
+
+            @enabled.setter
+            def enabled(self, v):
+                rig.wifi_enabled = v
+
+        wifi = types.ModuleType("wifi")
+        wifi.radio = Radio()
+
+        # --- OLED (displayio + SSD1306 driver + text labels) -------------------------------
+        displayio = types.ModuleType("displayio")
+        displayio.release_displays = lambda: None
+        displayio.Group = type("Group", (list,), {})
+
+        class I2CDisplayBus:
+            def __init__(self, bus, device_address):
+                assert rig.oled and device_address == 0x3D
+
+        i2cdisplaybus = types.ModuleType("i2cdisplaybus")
+        i2cdisplaybus.I2CDisplayBus = I2CDisplayBus
+
+        class SSD1306:
+            def __init__(self, bus, width, height, auto_refresh=True):
+                assert (width, height, auto_refresh) == (128, 64, False)
+                self.brightness = 1.0
+                self.root_group = None
+                self.refreshes = 0
+                rig.screen = self
+
+            def refresh(self):
+                self.refreshes += 1
+
+            def lines(self):
+                return [lb.text for lb in self.root_group]
+
+        ssd = types.ModuleType("adafruit_displayio_ssd1306")
+        ssd.SSD1306 = SSD1306
+        terminalio = types.ModuleType("terminalio")
+        terminalio.FONT = "font"
+
+        class Label:
+            def __init__(self, font, text="", x=0, y=0):
+                self.text = text
+
+        dt_pkg = types.ModuleType("adafruit_display_text")
+        dt_label = types.ModuleType("adafruit_display_text.label")
+        dt_label.Label = Label
+        dt_pkg.label = dt_label
+
+        mods = {
             "board": board, "neopixel": neopixel, "microcontroller": microcontroller,
             "supervisor": supervisor, "adafruit_seesaw": ss_pkg,
             "adafruit_seesaw.seesaw": ss_mod, "adafruit_seesaw.rotaryio": rot_mod,
             "adafruit_seesaw.digitalio": dio_mod,
+            "pwmio": pwmio, "digitalio": digitalio, "wifi": wifi, "displayio": displayio,
+            "i2cdisplaybus": i2cdisplaybus, "adafruit_displayio_ssd1306": ssd,
+            "terminalio": terminalio, "adafruit_display_text": dt_pkg,
+            "adafruit_display_text.label": dt_label,
         }
+        for name in rig.missing:
+            mods[name] = None     # None in sys.modules makes `import name` raise ImportError
+        return mods
 
     # --- dial helpers for scripts ------------------------------------------------------------
     def turn(self, clicks):
@@ -126,6 +246,13 @@ class Rig:
 
     def release(self):
         return lambda: setattr(self, "button_down", False)
+
+    def battery_low(self):
+        return lambda: setattr(self, "lbo_low", True)
+
+    def clicks(self):
+        """[(t, frequency)] for every beep start."""
+        return [(t, f) for (t, f, d) in self.pwm_log if d]
 
     # --- run -----------------------------------------------------------------------------
     def run(self):
@@ -144,8 +271,11 @@ class Rig:
                 return list(rig.pieces)
             return real_listdir(path)
 
-        saved = {k: sys.modules.get(k) for k in self.modules()}
         mods = self.modules()
+        # board modules too, so each run imports a fresh ui/player against these fakes
+        saved = {k: sys.modules.get(k) for k in list(mods) + ["ui", "player", "piece"]}
+        for k in ("ui", "player", "piece"):
+            sys.modules.pop(k, None)
         sys.modules.update(mods)
         sys.path.insert(0, BOARD)
         builtins.open, os.listdir = fake_open, fake_listdir
@@ -204,15 +334,121 @@ class TestBoard(unittest.TestCase):
         rig.events = {200: rig.press(), 300: rig.release()}
         rig.run()
         self.assertIn("paused", rig.log)
-        # paused from ~0.3 s: nothing flares after that
-        later_hits = [t for (t, f) in rig.frames if t > 400 and any(flaring(c) for c in f)]
+        # a single press is decided 300 ms after release (it might be a double): paused from ~0.6 s
+        later_hits = [t for (t, f) in rig.frames if t > 700 and any(flaring(c) for c in f)]
         self.assertEqual(later_hits, [])
 
-    def test_long_press_toggles_section_loop(self):
-        rig = Rig(end_ms=2000)
-        rig.events = {200: rig.press(), 1200: rig.release()}
+    def test_long_presses_cycle_the_loop(self):
+        rig = Rig(end_ms=3000)
+        rig.events = {200: rig.press(), 1200: rig.release(), 1600: rig.press(), 2600: rig.release()}
         rig.run()
-        self.assertIn("loop section True", rig.log)
+        self.assertIn("loop section", rig.log)
+        self.assertIn("loop ladder", rig.log)
+        self.assertNotIn("paused", rig.log)
+
+    def test_ladder_raises_speed_every_4_passes(self):
+        rig = Rig(end_ms=26000, nvm=bytes((0xBA, 0, 80)) + b"\x00" * 13)
+        rig.events = {200: rig.press(), 1200: rig.release(), 1600: rig.press(), 2600: rig.release()}
+        rig.run()
+        # 32-cell section at 80 % of 100 bpm = 6 s a pass; the 4th wrap is at 24 s
+        self.assertIn("ladder speed 85 %", rig.log)
+        self.assertNotIn("ladder speed 90 %", rig.log)
+
+    def test_click_beeps_on_every_beat_with_an_accent(self):
+        rig = Rig(end_ms=2600).run()
+        clicks = rig.clicks()
+        self.assertEqual([f for _, f in clicks], [4000, 2700, 2700, 2700, 4000])
+        for (t, _), want in zip(clicks, (40, 620, 1220, 1820, 2420)):
+            self.assertAlmostEqual(t, want, delta=FRAME_MS)
+        # each beep stops on the next pass (>= 15 ms)
+        for i, (t, f, d) in enumerate(rig.pwm_log):
+            if d:
+                self.assertEqual(rig.pwm_log[i + 1][2], 0)
+                self.assertEqual(rig.pwm_log[i + 1][0] - t, FRAME_MS)
+
+    def test_very_long_press_mutes_the_click_and_saves_it(self):
+        rig = Rig(end_ms=7000)
+        rig.events = {200: rig.press(), 2600: rig.release()}
+        rig.run()
+        self.assertIn("click off", rig.log)
+        self.assertEqual([t for t, _ in rig.clicks() if t > 2300], [])
+        self.assertNotIn("paused", rig.log)
+        self.assertEqual(rig.nvm[4], 1)         # stored as "muted"
+
+    def test_double_press_changes_guide_mode_and_saves_it(self):
+        rig = Rig(end_ms=4500)
+        rig.events = {200: rig.press(), 280: rig.release(), 400: rig.press(), 480: rig.release()}
+        rig.run()
+        self.assertIn("guide beats", rig.log)
+        self.assertNotIn("paused", rig.log)
+        self.assertEqual(rig.nvm[3], 1)
+        self.assertEqual(rig.screen.lines()[2], "guide: beats")
+
+    def test_guide_mode_and_mute_are_restored(self):
+        rig = Rig(end_ms=1500, nvm=bytes((0xBA, 0, 100, 4, 1)) + b"\x00" * 11).run()
+        self.assertEqual(rig.screen.lines()[2], "guide: off")
+        self.assertEqual(rig.clicks(), [])
+        self.assertFalse(any(flaring(c) for _, f in rig.frames for c in f))
+
+    def test_blank_nvm_bytes_mean_full_guide_and_click_on(self):
+        rig = Rig(end_ms=500, nvm=bytes((0xBA, 0, 60, 0xFF, 0xFF)) + b"\x00" * 11).run()
+        self.assertEqual(rig.screen.lines()[2], "guide: full")
+        self.assertTrue(rig.clicks())
+
+    def test_low_battery(self):
+        rig = Rig(end_ms=5000)
+        rig.events = {500: rig.battery_low()}
+        rig.run()
+        self.assertIn("LOW BATTERY", rig.log)
+        self.assertFalse(rig.wifi_enabled)
+        self.assertEqual(rig.screen.lines()[3], "LOW BATTERY")
+        # sticker glow only once LBO has been low for 2 s
+        self.assertFalse(any(flaring(c) for (t, f) in rig.frames if t > 2600 for c in f))
+        self.assertTrue(any(flaring(c) for (t, f) in rig.frames if t < 2400 for c in f))
+
+    def test_brief_lbo_dip_is_ignored(self):
+        rig = Rig(end_ms=3000)
+        rig.events = {500: rig.battery_low(), 1500: lambda: setattr(rig, "lbo_low", False)}
+        rig.run()
+        self.assertNotIn("LOW BATTERY", rig.log)
+        self.assertTrue(rig.wifi_enabled)
+
+    def test_wifi_turns_off_after_10_minutes(self):
+        seen = []
+        rig = Rig(end_ms=601000)
+        rig.events = {599000: lambda: seen.append(rig.wifi_enabled)}
+        rig.run()
+        self.assertEqual(seen, [True])
+        self.assertFalse(rig.wifi_enabled)
+        self.assertTrue(any(line.startswith("wifi off") for line in rig.log))
+
+    def test_oled_shows_status_and_refreshes_only_on_change(self):
+        rig = Rig(end_ms=2000)
+        rig.events = {1000: rig.turn(-2)}
+        rig.run()
+        self.assertEqual(rig.screen.lines(), ["Kpanlogo", "100 bpm x 90%", "guide: full", "loop:off click:on"])
+        self.assertEqual(rig.screen.refreshes, 2)   # boot, then the speed change
+
+    def test_oled_dims_when_idle_and_wakes_on_dial(self):
+        seen = []
+        rig = Rig(end_ms=63000)
+        rig.events = {61500: lambda: seen.append(rig.screen.brightness), 62000: rig.turn(1),
+                      62500: lambda: seen.append(rig.screen.brightness)}
+        rig.run()
+        self.assertEqual(seen, [0.05, 1.0])
+
+    def test_plays_without_oled_or_dial(self):
+        rig = Rig(end_ms=2000, dial=False, oled=False).run()
+        self.assertIn("playing kpanlogo.txt at 100 %", rig.log)
+        self.assertIsNone(rig.screen)
+        self.assertTrue(any(flaring(f[5]) for _, f in rig.frames))
+        self.assertTrue(rig.clicks())
+
+    def test_plays_without_any_optional_module(self):
+        missing = ("pwmio", "digitalio", "wifi", "displayio", "adafruit_seesaw")
+        rig = Rig(end_ms=2000, missing=missing).run()
+        self.assertIn("playing kpanlogo.txt at 100 %", rig.log)
+        self.assertTrue(any(flaring(f[5]) for _, f in rig.frames))
 
     def test_hold_and_turn_selects_piece(self):
         rig = Rig(end_ms=5000, pieces=("a.txt", "b.txt", "c.txt"))

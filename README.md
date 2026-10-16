@@ -44,6 +44,28 @@ python -m unittest discover tests
 6. **Dial:** plug the #5880 encoder into the STEMMA QT port. If clockwise makes it slower,
    set `DIAL_DIRECTION = 1` in `code.py`.
 
+## M2: round-2 parts (all optional; the rig plays without each one)
+- **Libraries:** `python tools/deploy.py` installs them (pause NordVPN first) and uploads `ui.py`.
+- **OLED #938:** STEMMA QT, daisy-chained from the encoder's second port. The code tries 0x3D, then 0x3C.
+- **Piezo (TDK PS1240):** one leg to the **D33** terminal, the other to **GND**. Either way round.
+- **Low battery:** PowerBoost **LBO → 1N4148 → D14** pad, with the diode's cathode (band) toward LBO.
+  LBO idles at battery voltage (up to 4.2 V); the diode keeps that off the 3.3 V pin.
+  Check with a meter that D14 reads below 0.8 V when LBO pulls low.
+- **WiFi** switches itself off 10 min after power-on to save battery. To upload, power-cycle first.
+
+## Controls
+| Dial | Does |
+|---|---|
+| turn | speed, 5 % steps, 40–120 % |
+| hold + turn | choose the piece (piece N lights blade N); starts on release |
+| press | play / pause (acts 0.3 s after release, to tell it from a double press) |
+| double press | next guide mode: full → beats only → alternate bars dark → fading (100/60/30/0 % over 4 loops) → off |
+| hold 0.8–2 s | loop: off → this section → this section + speed ladder (+5 % every 4 loops, up to 100 %) |
+| hold > 2 s | click on / off (2.7 kHz beat, 4 kHz on beat 1) |
+
+Practise with the guide fading out: lights first, then beats only, then fading, then off. That's how the
+learning research says to avoid depending on the lights (`reports/Balafon LED rig design review.md`).
+
 Serial output (Thonny, or any serial monitor at 115200) shows `loaded ...`, `speed ...`,
 and any typo in a piece (the bad piece is skipped, the rest still play).
 

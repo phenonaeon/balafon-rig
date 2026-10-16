@@ -6,20 +6,23 @@ Run it to regenerate `box_tray.stl`, `box_lid.stl` and the viewer model; it fail
 touches another part or the shell, if the lid and tray overlap, or if either half isn't one solid piece.
 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH
 
-Draft 4 (2026-10-15): same 118 × 52 × 46 mm, split at 32 mm.
+Draft 5 (2026-10-15, after the design review in `../reports/`): same 118 × 52 × 46 mm, split at 32 mm.
 - Layout: 18650 holder (MPD BH-18650-W, Samsung 35E) along the front; Sparkle, USB-C plug and PowerBoost along the back.
-- No screws or inserts: 13 printed pegs go through the board holes and get melted over with a soldering iron;
-  the Sparkle's terminal-end hole gets a flush locating pin (the terminal block is 0.2 mm from it).
-- Magnets: 8 × Abra 10 × 5 mm N35 in corner columns, each sunk `RECESS` = 1 mm below its face (2 mm gap per pair)
-  because they pull harder than 6 × 3 N52. Thumb notch in the front wall to lift the lid.
-- OLED: Adafruit #938 1.3", hung from 4 slim lid posts, glass against the window.
-- Switch and holder are CA-glued (no retaining ledge to overhang).
-- Tray prints floor-down, lid prints top-down. Only short bridges (port holes, zip-tie slot) and a lid ring stepped
-  back at about 45°; no supports.
-- Hardware and parts: see `../PROCUREMENT.md`.
-- Before the final print: check the real boards (port positions, OLED active area) and print a test coupon:
-  a magnet pocket (10.3 mm × 6.1 mm deep) and a peg (2.1 mm) through a scrap PCB hole. If the lid is too hard
-  to open, raise `RECESS`.
+- **Removable boards:** the Sparkle and PowerBoost sit on locating pins and click under printed snap hooks
+  (flex a hook out to lift a board). The Sparkle's back-edge hooks are thin (0.5 mm lip) because the wall is close;
+  check them on the first print.
+- **Heat-staked:** encoder (moved 3 mm toward the lead end, 1.2 mm stakes) and OLED (#938, 2.5 mm stakes).
+- **Magnets:** 8 × Abra 10 × 5 N35, each slid into its column from inside the box behind a 1.5 mm skin (3 mm gap per
+  closed pair) and epoxied. Closing presses the magnet into the skin. **Fit the magnets before the boards.**
+  Alternate polarity corner to corner.
+- **Piezo** (TDK PS1240) in a saddle against the lead-end wall, 5 sound holes; **vents** in the lid over the PowerBoost.
+- Every build runs: fit check (parts, magnets, shell), one body per half, magnet-slot clearance, and an overhang scan in
+  print orientation that only allows named bridges (≤ 12 mm), hook lips (≤ 0.7 mm) and the stepped lid ring.
+  A failure writes `fit_report.txt` and skips the STL export.
+- Print in **PETG** (or ASA), not PLA: the charger runs warm inside. 4+ walls, 25–40 % infill.
+- Before the final print: check the real boards (ports, OLED active area) and print a test coupon: one magnet slot,
+  one hook, one peg through a scrap board hole.
+- `cad/survey.py` measured draft 4 (keep-outs, hook spots, slot directions); it doesn't run against draft 5 as is.
 
 ## Sparkle-only case (fallback, superseded by the control box)
 Adafruit #6299 snap-on case, terminal version (July 2026), STLs on the product page; travis3d's filament-proven

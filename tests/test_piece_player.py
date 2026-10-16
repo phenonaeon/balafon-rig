@@ -163,5 +163,110 @@ class TestPlayer(unittest.TestCase):
         self.assertLessEqual(ma, pl.MA_LIMIT + 1)
 
 
+# Bar 1: A on the beat (cell 0), C off the beat (cell 6). Bar 2: D on beat 2 (cell 20).
+TWO_BARS = """bpm: 60
+R: A . . . | . . C . | . . . . | . . . .
+
+R: . . . . | D . . . | . . . . | . . . .
+"""
+WHITE = pl.HAND_COLORS["R"]
+
+
+class TestBeats(unittest.TestCase):
+    """advance() returns the beats it crossed (beat in bar, is downbeat) and counts passes."""
+
+    def setUp(self):
+        self.p = pl.Player(parse_piece(ONE_BAR, BLADES), NOTES)   # 60 bpm: 1 beat = 4 cells = 1 s
+
+    def test_first_downbeat_at_start(self):
+        self.assertEqual(self.p.advance(0.1, 1.0), [(0, True)])
+        self.assertEqual(self.p.advance(0.1, 1.0), [])
+
+    def test_beat_two(self):
+        self.p.advance(0.1, 1.0)
+        self.assertEqual(self.p.advance(1.0, 1.0), [(1, False)])
+
+    def test_wrap_gives_downbeat_and_counts_a_pass(self):
+        self.p.pos = 15.5
+        self.assertEqual(self.p.passes, 0)
+        self.assertEqual(self.p.advance(0.25, 1.0), [(0, True)])
+        self.assertEqual(self.p.passes, 1)
+
+    def test_long_step_crosses_every_beat(self):
+        beats = self.p.advance(8.0, 1.0)          # two whole bars
+        self.assertEqual(beats, [(0, True), (1, False), (2, False), (3, False)] * 2)
+        self.assertEqual(self.p.passes, 2)
+
+    def test_paused_has_no_beats(self):
+        self.p.playing = False
+        self.assertEqual(self.p.advance(2.0, 1.0), [])
+
+    def test_section_loop_counts_section_passes(self):
+        p = pl.Player(parse_piece(read("pieces", "kpanlogo.txt"), BLADES), NOTES)
+        p.pos = 40.0
+        p.cycle_loop()                             # -> section
+        p.advance(6.0, 1.0)                        # +40 cells in a 32-cell section
+        self.assertEqual(p.passes, 1)
+        self.assertGreaterEqual(p.pos, 32.0)
+
+
+class TestLoopAndLadder(unittest.TestCase):
+    def test_cycle(self):
+        p = pl.Player(parse_piece(ONE_BAR, BLADES), NOTES)
+        p.passes = 7
+        names = [p.cycle_loop() for _ in range(4)]
+        self.assertEqual(names, ["section", "ladder", "off", "section"])
+        self.assertEqual(p.passes, 0)            # each change starts counting again
+        self.assertTrue(p.loop_section)
+        self.assertFalse(p.ladder)
+
+    def test_ladder_speed(self):
+        self.assertEqual(pl.ladder_speed(80, 3), 80)     # not yet
+        self.assertEqual(pl.ladder_speed(80, 4), 85)     # +5 every 4 passes
+        self.assertEqual(pl.ladder_speed(80, 8), 85)     # one step per call, from the current speed
+        self.assertEqual(pl.ladder_speed(98, 4), 100)    # capped at 100
+        self.assertEqual(pl.ladder_speed(100, 4), 100)
+        self.assertEqual(pl.ladder_speed(110, 4), 110)   # never slows a fast setting down
+        self.assertEqual(pl.ladder_speed(80, 0), 80)
+
+
+class TestGuideModes(unittest.TestCase):
+    def setUp(self):
+        self.p = pl.Player(parse_piece(TWO_BARS, BLADES), NOTES)
+
+    def at(self, pos, mode, passes=0):
+        self.p.pos, self.p.mode, self.p.passes = pos, mode, passes
+        return self.p.frame()
+
+    def test_full_shows_every_stroke(self):
+        self.assertEqual(self.at(6.0, "full")[1], WHITE)
+
+    def test_beats_hides_offbeat_strokes(self):
+        self.assertEqual(self.at(6.0, "beats")[1], self.p.stickers[1])
+        self.assertEqual(self.at(0.0, "beats")[5], WHITE)
+        self.assertEqual(self.at(20.0, "beats")[2], WHITE)
+
+    def test_alternate_darkens_odd_bars(self):
+        self.assertEqual(self.at(0.0, "alternate")[5], WHITE)
+        self.assertEqual(self.at(20.0, "alternate")[2], self.p.stickers[2])
+        self.assertEqual(self.at(19.5, "alternate")[2], self.p.stickers[2])   # no lead-in either
+
+    def test_fading_by_pass(self):
+        levels = [self.at(0.0, "fading", n)[5] for n in range(5)]
+        self.assertEqual(levels[0], WHITE)
+        self.assertEqual(levels[1], (153, 153, 153))
+        self.assertEqual(levels[2], (76, 76, 76))
+        self.assertEqual(levels[3], self.p.stickers[5])
+        self.assertEqual(levels[4], WHITE)      # repeats every 4 passes
+
+    def test_off_is_sticker_glow_only(self):
+        self.assertEqual(self.at(0.0, "off"), self.p.stickers)
+        self.assertEqual(self.at(6.0, "off"), self.p.stickers)
+
+    def test_default_mode_is_full(self):
+        self.assertEqual(self.p.mode, pl.GUIDE_MODES[0])
+        self.assertEqual(pl.GUIDE_MODES, ("full", "beats", "alternate", "fading", "off"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,115 @@
+# Plan: apply the design review (box draft 5 + firmware v1.1)
+
+Source: `reports/Balafon LED rig design review.md`. Status: **done 2026-10-15** (defaults applied for section 0; see Review).
+The half-done draft-5 edits in `enclosure/cad/box_sketch.py` get reverted to draft 4 (commit ece1f21) and redone from this spec.
+
+## 0. Decisions needed from the user
+- [ ] **Controls.** Proposed:
+
+  | Gesture | Action |
+  |---|---|
+  | turn | speed |
+  | hold + turn | piece |
+  | short press | play / pause |
+  | double press | next guide mode |
+  | long press (0.8–2 s) | loop: off → section → section + tempo ladder |
+  | very long press (> 2 s) | click on / off |
+
+- [ ] **Guide modes:** full → beats only → alternate bars dark → fading (100/60/30/0 % over 4 loops, repeat) → off.
+- [ ] **Click:** a piezo beeps on every beat, with a higher accented beep on beat 1. On by default?
+- [ ] **Tempo ladder:** +5 % every 4 loops until 100 %.
+- [ ] **WiFi:** switches off 10 min after power-on to save about 40–100 mA; power-cycle to upload again.
+- [ ] **Buy:** a piezo (TDK PS1240 = Adafruit #160, about US$1.50, DigiKey). Clear DigiKey's Cloudflare check in Brave once so I can get its part number.
+- [ ] **Epoxy:** for the magnets. 5-minute epoxy is fine. Do you have some?
+
+## 1. Mise en place: gather facts (no design edits)
+Box (one script, `enclosure/cad/survey.py`, prints a table):
+- [ ] Thickness of each board (PCB) from the CAD: Sparkle 1.99, PowerBoost 1.57, OLED 1.57 (done), encoder (to measure).
+- [ ] Each board's edge keep-outs. For each board edge, which 5 mm segments have no part within 1 mm of the edge from the top face up to 2.5 mm above it. These are the snap-hook spots.
+- [ ] Clearance above and below each mounting hole (pin and stake height limits). This catches things like the terminal block sitting on its hole.
+- [ ] Clearance budget for each lid board: lowest point of any peg must stay above the split (32 mm).
+- [ ] Free floor zones: where the piezo saddle fits, given the cones, holder, lead hole and zip anchor.
+- [ ] Clearance above the magnet columns' slot directions (the slot mouth must open into empty space, not into the lip, boards or holder).
+
+Firmware:
+- [ ] #938 OLED I2C address (0x3C vs 0x3D) and which CircuitPython 10 libraries it needs (`adafruit_displayio_ssd1306`, `adafruit_display_text`).
+- [ ] D33 driving a piezo: `pwmio.PWMOut` through the 74LVC2G34 buffer and the 100 Ω resistor. Confirm the buffer passes 2–4 kHz and that 5 V p-p suits the PS1240.
+- [ ] D14 as a digital input with pull-up while WiFi is on (ADC2 only matters for analog).
+- [ ] `wifi.radio.enabled = False` in CircuitPython 10 with Web Workflow.
+- [ ] Current tests, to see what they cover (30 tests).
+
+## 2. Spec (from tasks/survey_box.md, survey_firmware.md, survey_parts.md)
+Decisions: the user hasn't answered section 0 yet, so the proposed defaults apply (click ON at power-up). All of them are constants that are easy to change.
+
+### Box draft 5 (`enclosure/cad/box_sketch.py`, starting from draft 4)
+| Item | Spec | Survey basis |
+|---|---|---|
+| Board thickness | Sparkle 1.99, PowerBoost 1.57, encoder 1.57, OLED 1.57 (per-board constants) | survey 1 |
+| Pegs | radius 1.15 in 2.5 mm holes, 1.05 in 2.3 mm holes | review |
+| Sparkle | 3 locating pins (draft 4 holes and post radii), each stopping 0.5 below the board top. Snap hooks: 2 on the front edge (y 28.06) at x ≈ 19 and ≈ 39 (beam 1.4, lip 0.7). 2 on the back edge (y 47.80) at x ≈ 18 and ≈ 39, **thin**: beam 1.0, lip 0.5, gap 0.2, so 0.79 mm flex room ≥ 0.7 needed | survey 2, 3 |
+| PowerBoost | 4 locating pins (stop 0.5 below the top). Hooks (beam 1.4, lip 0.7): left edge x 77.16 at y ≈ 37.5; front edge y 26.34 at x ≈ 92 and x ≈ 109.7 | survey 3 |
+| Encoder | ENC_X 80 → 77 (3 mm toward the lead end) to clear the right lid magnet slots. 4 pegs, stake **1.2** (tip ≥ 0.5 above the split) | survey 4, 6 |
+| OLED | 4 pegs, post r 2.2 (≤ 2.35), stake 2.5 | survey 2, 4 |
+| Magnets | Abra 10×5 N35. Slots load from inside behind SKIN 1.5 (3 mm gap per pair). Slot channel 10.3 wide × 5.2 high, along the corner diagonal toward the box centre (inside each corner's free fan). Tray column bottom at SPLIT − 1.5 − 5.2 − 1.5 = 23.8 (1.5 mm floor under the slot). Epoxy | survey 6 |
+| Piezo | TDK PS1240P02BT (Ø12.2 × 6.5 + pins), on its side against the left end wall, centre y 15.4, z 8.2, in a printed saddle (half-round seat ≥ 1.2 mm clear of everything). 5 × Ø1.6 sound holes in the wall. Holder stays at x 19 | survey 5, parts |
+| Vents | 4 slots 2.5 × 6 in the lid at y 42.3..48.3, x from 81 to ≤ 100 (clear of the back-right magnet column at x ≥ 102.5) | survey 6 |
+| Unchanged | outside 118 × 52 × 46, split 32, holder, switch block (glued; no ledge), lip + stepped bridge ring, thumb notch | draft 4 |
+
+Acceptance checks (all in the build output):
+- [ ] Fit check passes: no part touches another part or the shell, and lid and tray don't overlap when closed.
+- [ ] Tray and lid are each one body.
+- [ ] A new check that every magnet slot channel is clear of all printed features except its own column, run on both halves.
+- [ ] Overhang scan (`survey.py` or a check in box_sketch) flags only:
+  - bridges ≤ 12 mm (port, lead, slider, sound holes, zip slot, magnet slot ceilings ≤ 10.3)
+  - hook lip undersides ≤ 0.7
+  - the stepped lid ring at 0.35 mm per step
+- [ ] Negative test: a planted clash is reported.
+
+### Firmware v1.1
+| Item | Spec |
+|---|---|
+| Controls | turn = speed; hold + turn = piece; single press = play/pause (decided 300 ms after release, to tell it from a double); double press (second press within 300 ms) = next guide mode; 0.8–2 s press = loop cycle; > 2 s = click on/off. Without a dial everything still plays |
+| Guide modes | `full`, `beats` (only strokes on a beat cell), `alternate` (odd bars dark), `fading` (loop pass 0/1/2/3 → 100/60/30/0 %, repeating), `off` (sticker glow only). Implemented in `Player.frame()` as a pure function of pos, pass count and mode |
+| Loop cycle | off → section → section + ladder. Ladder: +5 % speed every 4 completed passes, capped at 100 %. Player counts passes when pos wraps |
+| Click | `advance()` returns the beat events it crossed (beat index, is_downbeat). `code.py` drives one `pwmio.PWMOut(board.D33, frequency=2700, duty_cycle=0, variable_frequency=True)`: 2.7 kHz for a beat, 4 kHz for the downbeat, duty 32768 for about 1 loop pass (≥ 15 ms), then 0. Silent when paused or click is off. Optional (try/except) |
+| Low battery | `digitalio` input on board.D14 with Pull.UP (LBO through a 1N4148, cathode at LBO). Low for 2 s → LEDs sticker-glow only, WiFi off, OLED "LOW BATTERY". Optional |
+| WiFi | `wifi.radio.enabled = False` 10 min after boot (constant). Comment: reload or power-cycle to upload; expected saving 20–40 mA, to be measured |
+| OLED | new `board/ui.py`: `displayio.release_displays()`; `i2cdisplaybus.I2CDisplayBus` at 0x3D, falling back to 0x3C; `adafruit_displayio_ssd1306.SSD1306(..., 128, 64, auto_refresh=False)`; 4 `terminalio` labels (piece, bpm × speed, guide mode, loop / click / battery); `refresh()` only when text changes; brightness 0.05 after 60 s idle, wakes on dial input. Optional |
+| NVM | add the guide mode and the click flag to the saved state; same magic and 3 s throttle |
+| deploy.py | LIBS += adafruit_displayio_ssd1306, adafruit_display_text; upload ui.py |
+| simulate.py | `--mode`, `--click` (prints beat events) |
+
+Acceptance checks:
+- [ ] Unit tests (unittest) for the guide modes, beat events, pass counting, ladder, and gesture decoding (if the gesture logic is pure).
+- [ ] The smoke test runs code.py with fakes for D33/D14/pwmio/digitalio/wifi/display, and passes with and without the OLED.
+- [ ] All 30 existing tests still pass.
+- [ ] simulate.py runs every mode.
+- [ ] Deploy to the board at 10.0.0.158 only if it is reachable (check NordVPN first). Otherwise say so.
+
+### Parts
+- DigiKey: add 445-2525-1-ND × 2 (TDK PS1240P02BT, US$0.73).
+- Epoxy: a hardware-store 5-minute epoxy (Abra's 8332-25ML is CA$28.08).
+
+## 3. Cook (one pass, in order)
+1. [ ] Revert box_sketch.py to draft 4. Run survey.py and fill the gathered facts into the spec.
+2. [ ] Implement box draft 5. Run all checks. Fix any failure in the spec, then rerun (not patch-in-place).
+3. [ ] Update the viewer and enclosure/README.md.
+4. [ ] Firmware, written test-first. Run tests and the simulator, then deploy.
+5. [ ] Update the documentation:
+   - PROCUREMENT.md (piezo, epoxy)
+   - README wiring (piezo to D33/GND, LBO to D14)
+   - PLAN.md (resume here)
+6. [ ] Commit, push, and report.
+
+## Review
+- **Gathered first** (three parallel surveys: box CAD, firmware APIs, parts). They overturned four assumptions before any edit:
+  - right lid magnet slots blocked by the encoder posts
+  - Sparkle back-edge hooks have no room to flex
+  - only one floor spot for the piezo
+  - encoder board only 1.7 mm above the split
+- **Box draft 5:** all checks built in and passing (31 OK lines in `fit_report.txt`). Negative tests caught a planted clash and an oversize hook lip. Deviations from the spec:
+  - right lid slots run along the wall (90°/270°), not the diagonal (the survey basis said so)
+  - piezo centre z 8.35, not 8.2 (datasheet diameter 12.2, not 11.9)
+  - the overhang scan ignores zero-area slivers
+- **Firmware v1.1:** written test-first; 68 tests pass (30 old + 38 new). Two old smoke tests were updated for the new press timing and the 3-step loop. **Not deployed:** NordVPN was up.
+- Docs updated: README (M2 wiring, Controls), PROCUREMENT (piezo 445-2525-1-ND, epoxy), enclosure/README, PLAN.

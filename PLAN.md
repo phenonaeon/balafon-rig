@@ -2,21 +2,23 @@
 
 **Goal:** One LED per balafon blade. The LED lights to show where the next mallet stroke lands. Runs on an **Adafruit Mini Sparkle Motion** (ESP32). Decided 2026-09-22; the original brief said a Pi 3. It should be easy to build and able to play existing balafon pieces.
 
-## ▶ RESUME HERE (state as of 2026-10-14)
+## ▶ RESUME HERE (state as of 2026-10-15)
 
-**Done:** plan; v1 software (30 tests); round-1 parts arrived 2026-10-13; **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, libraries + code deployed, serial shows `loaded kpanlogo.txt … playing at 100 %`. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
+**Done:** plan; round-1 parts arrived 2026-10-13; **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, v1 code deployed. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
+2026-10-15: design review (`reports/Balafon LED rig design review.md`) applied: **firmware v1.1** (guide modes that fade, click, loop + speed ladder, OLED, low battery, WiFi auto-off; 68 tests) and **box draft 5** (removable boards on snap hooks, inside-loaded epoxied magnets, piezo, vents). How it was done: `tasks/todo.md`.
 
-**v1 scope (fixed):** the pods play a fixed sequence; the dial only sets speed / picks the piece. **No note detection.**
+**v1 scope (fixed):** the pods play a fixed sequence; no note detection. Controls: README "Controls".
 
-**Hardware design (current):** one **magnetic clamshell control box**, 118 × 52 × 46 mm, holding the 18650 + PowerBoost + Sparkle + encoder + OLED; a 500 mm lead to the 12 glued pods. Model: `enclosure/cad/box_sketch.py` (fit, one-piece and printability checks built in). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts and status: `PROCUREMENT.md` (round 2 not yet ordered).
+**Hardware design (current):** magnetic clamshell control box, 118 × 52 × 46 mm (18650 holder + PowerBoost + Sparkle + encoder + OLED + piezo); a 500 mm lead to the 12 pods. Model: `enclosure/cad/box_sketch.py` (all checks run on every build). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts: `PROCUREMENT.md` (round 2 not yet ordered).
 
 **Next actions:**
-1. **Wire 3 pods** (README "M1" step 5; capacitor goes at the first pod).
-2. **Order round 2** (`digikey_order.csv` + magnets/inserts/screws from PROCUREMENT.md).
-3. When round 2 arrives: measure the real boards against the CAD (port positions, OLED holes/connectors), print a magnet + insert test coupon, then print the box.
-4. Software: OLED status display, LBO low-battery input (via 1N4148 diode), dim-after-idle.
+1. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.
+2. **Wire 3 pods** (README "M1" step 5; capacitor at the first pod). **Mount pods at the blade's cord crossing (node)** with an O-ring or thread, or on a frame strip; no adhesive on the wood (design review).
+3. **Order round 2:** `digikey_order.csv` + Abra (cells, magnets, lead cable) + 5-minute epoxy.
+4. When it arrives: print a test coupon (magnet slot, hook, peg) in PETG, check the real boards against the CAD, then print the box.
+5. Bench tests from the review: tuner reading on the lightest blade with/without a pod; box temperature while charging + playing; lid pull force; WiFi on/off current.
 
-**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm` on this ESP32 build; real frame rate; Kpanlogo tempo (100 bpm is a guess); OLED #938 underside parts vs the rail lips.
+**Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm`; loop rate (~55 Hz expected); OLED address (0x3D vs 0x3C); PWM glitch when the click changes pitch; D14 low level through the diode; Kpanlogo tempo (100 bpm is a guess).
 
 **Open by ear:** plain sheet letters = blades 2–6 and underlined A = blade 1? If not, change only `board/balafon.txt`.
 
