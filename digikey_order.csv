@@ -9,3 +9,6 @@ EG1903-ND,1,E-Switch EG1218 slide switch (= Adafruit 805)
 P124221-ND,2,Panasonic EEU-FR1A102 1000uF 10V
 1N4148FS-ND,2,onsemi 1N4148 diode (LBO)
 445-2525-1-ND,2,TDK PS1240P02BT piezo (click)
+CP1-3525NG-ND,1,Same Sky SJ1-3525NG 3.5mm stereo jack (earbud click)
+CF14JT1K00CT-ND,2,1k 1/4W resistor (earbud series)
+399-ESK106M025AC3AA-ND,2,KEMET 10uF 25V electrolytic (earbud DC block)

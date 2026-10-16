@@ -26,8 +26,11 @@ so the cells come from Abra. Everything else comes from DigiKey.
 | 2 | P124221-ND | 1000 µF 10 V (inline at the first pod) | ≈0.60 |
 | 2 | 1N4148FS-ND | 1N4148 (LBO) | ≈0.15 |
 | 2 | 445-2525-1-ND | TDK PS1240P02BT piezo (the part inside Adafruit #160) for the click, one spare | 0.73 (live via digikey.com) |
+| 1 | CP1-3525NG-ND | Same Sky SJ1-3525NG 3.5 mm stereo jack, through-hole right-angle, 2 switches: **earbud click** (37,409 in stock) | 1.20 (live) |
+| 2 | CF14JT1K00CT-ND | 1 kΩ ¼ W, earbud series resistor | 0.10 (live) |
+| 2 | 399-ESK106M025AC3AA-ND | 10 µF 25 V electrolytic, earbud DC block | 0.21 (live) |
 
-Total ≈ US$55, under the free-shipping line, so expect a shipping charge.
+Total ≈ US$57, under the free-shipping line, so expect a shipping charge.
 
 ### Abra Electronics (CA$50 minimum, Canada Post rates at checkout)
 | Qty | Abra code | Part | CA$ each |

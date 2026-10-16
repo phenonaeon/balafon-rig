@@ -113,3 +113,13 @@ Acceptance checks:
   - the overhang scan ignores zero-area slivers
 - **Firmware v1.1:** written test-first; 68 tests pass (30 old + 38 new). Two old smoke tests were updated for the new press timing and the 3-step loop. **Not deployed:** NordVPN was up.
 - Docs updated: README (M2 wiring, Controls), PROCUREMENT (piezo 445-2525-1-ND, epoxy), enclosure/README, PLAN.
+
+
+# Next: earbud click (decided 2026-10-16)
+Why: a piezo in the box is likely masked by the balafon. Drummers use an in-ear click. The user is OK with one earbud on a cord.
+Parts (in the order now): jack CP1-3525NG-ND, 1 kΩ, 10 µF.
+Circuit: D27 pad (3.3 V GPIO, PWM) → 1 kΩ → 10 µF (+ toward D27) → jack tip and ring tied together (mono into either ear); sleeve → GND. The piezo stays on D33.
+To gather before building (mise en place):
+- [ ] Jack dimensions and pinout from the SJ1-3525NG datasheet; a free wall spot and printed pocket in the box (survey).
+- [ ] Earbud level: 3.3 V through 1 kΩ into 16–32 Ω, so loudness is set by PWM duty in firmware (constant). Check the safe maximum.
+- [ ] Firmware: hold > 2 s cycles click output: piezo → earbud → off (no jack-detect pin needed); two PWMOut channels.
