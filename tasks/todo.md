@@ -203,3 +203,12 @@ Firmware:
 - Budget first. It found the toggle's lever needs a decision: the user said no guard and to place it where it fits, so it went on the sloped panel.
 - Built in one pass: all checks pass (19 OK lines); 9 negative tests caught. Final size 112.5 × 82.55 (+5.2 / +2.2 vs the budget: toggle slot and tool-free USB-C snap plates).
 - Magnets dropped (hatch latch + panel screws). Viewer v9.
+
+# Redo: true wedge, magnetic clamshell (2026-10-17)
+User: "i hate plastic on plastic latches… I asked for magnetic clamshell… That is not a wedge… more elegant… incorporate Acid Test… stand back: is it simple, does it meet the criteria?"
+Root cause: the requirements doc dropped earlier user decisions (now fixed: "User decisions (do not change)" at the top of box_requirements.md; lesson added).
+1. [ ] Check harness rebuilt (`enclosure/cad/checks.py` + tests): acid B1–B9, every planted-defect class caught. (running)
+2. [ ] True-wedge magnetic-clamshell concept on paper (`tasks/concept_truewedge.md`): acid A1–A16, decisions scorecard, "stand back" section. (running)
+3. [ ] Review the concept against the decisions myself; then the user OKs it.
+4. [ ] Build with the new harness, one pass.
+5. [ ] Independent acid test + my stand-back review with renders (simple? meets every criterion?).

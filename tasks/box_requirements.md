@@ -2,6 +2,17 @@
 
 Everything about the box is open: shape, size, split, closure, layout and fastening. The current draft 6 (`enclosure/cad/box_sketch.py`, 118 × 55 × 46 clamshell) grew by patching. Use it only as a source of measured part data, not as a starting layout.
 
+## User decisions (do not change; quoted with dates)
+- "no battery door perse, one clam" (2026-10-12): **one clamshell**; opening it is how the cell gets swapped. **No hatch.**
+- "clamshell should use magnets for stay-closed" (2026-10-13); "i hate plastic on plastic latches" (2026-10-17): **magnetic closure, no plastic latches or snap catches.**
+- "wedge" (2026-10-16), "That is not a wedge" (2026-10-17): **a true wedge**, one continuous sloped top face from a low front edge to a high back edge (UI on the slope). No step, no flat deck.
+- Box sits on the player's **right**; **all I/O on the right end**, away from the instrument (2026-10-16). The pod lead runs right, under the instrument's right corner, up to the back-right corner (pod 1 = highest blade).
+- Power toggle: "don't worry about my knee, just put it where it fits well" (2026-10-17).
+- "never screw/drill into the instrument" (screws inside the box are fine).
+- "everything in the box design is changeable"; size is not sacred; elegant and simple (2026-10-16/17).
+- Parts chosen: Switchcraft 35RM3LS earbud jack, #5993 USB-C (plain 5 V, durable), TB3M mini-XLR pod lead, E-Switch locking toggle, no piezo, polyfuse 5 V feed (2026-10-16).
+- Acid test (`tasks/acid_verdict.md`, 2026-10-17): its design defects A1–A16 and check-harness defects B1–B9 must be addressed.
+
 ## What it does
 A control box sits beside a seated balafon player. It:
 - drives 12 LED pods through a 500 mm lead
@@ -33,7 +44,7 @@ A control box sits beside a seated balafon player. It:
 3. **Serviceability.** Swap the cell without tools beyond opening the box. Remove the Sparkle and PowerBoost (snap hooks or screws); the rest can be permanent. Ideally no wires cross a hinge or seam except plug-in cables.
 4. **Heat.** About 1.5 W while charging and playing. PETG (HDT about 70 °C). Venting; keep the charger away from the cell where possible.
 5. **Printability.** Shop-printed PETG from STL, FDM, no supports. Each part prints in one obvious orientation. Few parts.
-6. **Closure.** Opens for cell swaps (often) and service (rarely). Magnets (Abra 10 × 5 N35, already chosen) or anything better. In the box only, screws and heat-set inserts are allowed (the never-screw rule is about the instrument).
+6. **Closure.** One magnetic clamshell opens for cell swaps (often) and service (rarely). No plastic latches. In the box only, screws and heat-set inserts are allowed (the never-screw rule is about the instrument).
 7. **Size.** As small as the above allows, but no size is sacred.
 8. **Checks.** The design is built in `box_sketch.py` style with automated fit / one-body / overhang / clearance checks.
 

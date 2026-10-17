@@ -53,3 +53,7 @@
   - random sampling that missed 0.5 mm intrusions
   - outside zones that printed parts could never block
 - **Rule:** Every check zone comes from a spec: a datasheet, a real tool or a real plug. Model each part through every hole it uses. Use deterministic or exact geometry tests. Plant a known defect for every check family (mutation test) before trusting a green build.
+
+### Carry every user decision into the requirements, verbatim (2026-10-17)
+- **Mistake:** The clean-sheet requirements doc listed closure as "magnets or anything better" and never recorded "one clam, no battery door". The concept then added a plastic latch hatch and a stepped deck, and I built and presented a "wedge + box" the user hadn't agreed to.
+- **Rule:** A requirements doc starts with a "User decisions (do not change)" section quoting each explicit decision and its date. Concepts and builds are checked against that list before they're presented. "Open" means only what the user left open.
