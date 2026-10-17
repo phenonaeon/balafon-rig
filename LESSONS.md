@@ -45,3 +45,11 @@
 ### Budget by hand before brute force (2026-10-16)
 - **Mistake:** Sent a geometry survey to sample every wall spot with exact boolean checks (about an hour per run). A 2-minute dimension budget (part depth vs gaps to the neighbours) showed no spot could fit at all.
 - **Rule:** Before any exhaustive geometric search, do the 1-D budget along each axis from the known extents. Use exact checks only to confirm the few candidates that pass the budget.
+
+### Checks must come from the outside world, not from the design (2026-10-17)
+- **Mistake:** The wedge box passed all its own checks. An acid test then found:
+  - a wrench zone sized to the space available, not to a real spanner
+  - parts modelled short of their holes, so hole sizes were never tested
+  - random sampling that missed 0.5 mm intrusions
+  - outside zones that printed parts could never block
+- **Rule:** Every check zone comes from a spec: a datasheet, a real tool or a real plug. Model each part through every hole it uses. Use deterministic or exact geometry tests. Plant a known defect for every check family (mutation test) before trusting a green build.
