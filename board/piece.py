@@ -71,13 +71,22 @@ def _key_value(line):
     return line[:i].strip().lower(), line[i + 1:].strip()
 
 
-def parse_blade_map(text):
-    """Returns {('A', -1): 0, ('C', 0): 1, ...} from a 'blades: ...' line."""
+CHAINS = ("low-first", "high-first")   # which blade the first pod on the data line sits under
+
+
+def parse_balafon(text):
+    """Returns (blade_of, chain) from balafon.txt.
+
+    blade_of: {('A', -1): 0, ('C', 0): 1, ...} from the 'blades: ...' line (0 = lowest blade).
+    chain:    the optional 'chain:' line, "low-first" (the default) or "high-first".
+    Collects every error before raising PieceError."""
+    blade_of = None
+    chain = None
+    errors = []
     for n, raw in enumerate(text.split("\n"), 1):
         key, value = _key_value(_strip(raw))
-        if key == "blades":
+        if key == "blades" and blade_of is None:
             blade_of = {}
-            errors = []
             for i, token in enumerate(value.split()):
                 try:
                     note = parse_note(token)
@@ -87,12 +96,34 @@ def parse_blade_map(text):
                 if note in blade_of:
                     errors.append("balafon line %d: %s appears twice" % (n, token))
                 blade_of[note] = i
-            if errors:
-                raise PieceError(errors)
-            if not blade_of:
-                raise PieceError(["balafon line %d: no blades listed" % n])
-            return blade_of
-    raise PieceError(["balafon: no 'blades:' line found"])
+            if not blade_of and not errors:
+                errors.append("balafon line %d: no blades listed" % n)
+        elif key == "chain":
+            if chain is not None:
+                errors.append("balafon line %d: a second 'chain:' line" % n)
+            elif value.lower() not in CHAINS:
+                errors.append("balafon line %d: chain must be low-first or high-first, not %r" % (n, value))
+            else:
+                chain = value.lower()
+    if blade_of is None:
+        errors.append("balafon: no 'blades:' line found")
+    if errors:
+        raise PieceError(errors)
+    return blade_of, chain or CHAINS[0]
+
+
+def parse_blade_map(text):
+    """Just the blade map from balafon.txt (see parse_balafon)."""
+    return parse_balafon(text)[0]
+
+
+def pod_blades(n, chain):
+    """The blade each pod shows, in data-line order: pod_blades(n, chain)[pod] = blade index."""
+    if chain == "low-first":
+        return list(range(n))
+    if chain == "high-first":
+        return list(range(n - 1, -1, -1))
+    raise ValueError("unknown chain order %r" % chain)
 
 
 def blade_count(blade_of):

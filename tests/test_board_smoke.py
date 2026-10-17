@@ -1,9 +1,11 @@
 """Runs the real board/code.py against fake hardware (clock, pods, dial, NVM).
 
 Each scenario scripts dial events against a fake millisecond clock. The loop is stopped by
-the fake clock after a set time. Run: python -m unittest discover tests
+the fake clock after a set time. `frames` are in blade order (0 = lowest blade); `raw` holds
+what the NeoPixels were sent, in chain order. Run: python -m unittest discover tests
 """
 import builtins
+import io
 import os
 import runpy
 import sys
@@ -23,11 +25,13 @@ class Rig:
     """Fake hardware. `events` maps a time in ms to a function run at that moment."""
 
     def __init__(self, end_ms, events=None, pieces=("kpanlogo.txt",), nvm=None,
-                 dial=True, oled=True, missing=(), bad_pins=()):
+                 dial=True, oled=True, missing=(), bad_pins=(), chain="high-first"):
         self.t = 0
+        self.chain = chain        # the balafon.txt `chain:` line served to the board; None = no line
         self.end_ms = end_ms
         self.events = dict(events or {})
-        self.frames = []          # (t, [colors]) after every show()
+        self.frames = []          # (t, [colors]) after every show(), blade order
+        self.raw = []             # (t, [colors]) after every show(), as sent down the chain
         self.enc_pos = 0
         self.button_down = False
         self.nvm = bytearray(nvm if nvm is not None else b"\x00" * 16)
@@ -58,7 +62,7 @@ class Rig:
 
         i2c = I2C()
         board = types.ModuleType("board")
-        board.D32, board.D33, board.D14, board.D27 = "D32", "D33", "D14", "D27"
+        board.D32, board.D14, board.D27 = "D32", "D14", "D27"   # no D33: nothing may use it
         board.STEMMA_I2C = lambda: i2c
 
         class NeoPixel:
@@ -69,7 +73,9 @@ class Rig:
                 self.px[i] = tuple(c)
 
             def show(self):
-                rig.frames.append((rig.t, list(self.px)))
+                rig.raw.append((rig.t, list(self.px)))
+                blades = list(reversed(self.px)) if rig.chain == "high-first" else list(self.px)
+                rig.frames.append((rig.t, blades))
 
         neopixel = types.ModuleType("neopixel")
         neopixel.NeoPixel = NeoPixel
@@ -131,10 +137,10 @@ class Rig:
         dio_mod.DigitalIO = Button
         ss_pkg.seesaw, ss_pkg.rotaryio, ss_pkg.digitalio = ss_mod, rot_mod, dio_mod
 
-        # --- piezo (pwmio on D33) and earbud (pwmio on D27) ------------------------------
+        # --- earbud (pwmio on D27) --------------------------------------------------------
         class PWMOut:
             def __init__(self, pin, frequency=500, duty_cycle=0, variable_frequency=False):
-                assert pin in ("D33", "D27") and variable_frequency
+                assert pin == "D27" and variable_frequency
                 if pin in rig.bad_pins:
                     raise ValueError("All timers in use")
                 self.pin = pin
@@ -254,9 +260,9 @@ class Rig:
     def battery_low(self):
         return lambda: setattr(self, "lbo_low", True)
 
-    def clicks(self, pin="D33"):
-        """[(t, frequency)] for every beep start on that pin (D33 piezo, D27 earbud)."""
-        return [(t, f) for (t, p, f, d) in self.pwm_log if d and p == pin]
+    def clicks(self):
+        """[(t, frequency)] for every beep start on the earbud output."""
+        return [(t, f) for (t, p, f, d) in self.pwm_log if d]
 
     # --- run -----------------------------------------------------------------------------
     def run(self):
@@ -264,6 +270,12 @@ class Rig:
         rig = self
 
         def fake_open(path, *a, **kw):
+            if path == "/balafon.txt":
+                with real_open(os.path.join(BOARD, "balafon.txt"), encoding="utf-8") as f:
+                    lines = [x for x in f.read().split("\n") if not x.strip().startswith("chain:")]
+                if rig.chain is not None:
+                    lines.append("chain: " + rig.chain)
+                return io.StringIO("\n".join(lines))
             if isinstance(path, str) and path.startswith("/"):
                 if path.startswith("/pieces/"):
                     path = "/pieces/kpanlogo.txt"   # every fake piece is Kpanlogo
@@ -349,7 +361,7 @@ class TestBoard(unittest.TestCase):
         self.assertIn("loop section", rig.log)
         self.assertIn("loop ladder", rig.log)
         self.assertNotIn("paused", rig.log)
-        self.assertEqual(rig.screen.lines()[3], "click: piezo  ladder")   # fits 21 characters
+        self.assertEqual(rig.screen.lines()[3], "click: earbud ladder")   # fits 21 characters
 
     def test_ladder_raises_speed_every_4_passes(self):
         rig = Rig(end_ms=26000, nvm=bytes((0xBA, 0, 80)) + b"\x00" * 13)
@@ -359,7 +371,7 @@ class TestBoard(unittest.TestCase):
         self.assertIn("ladder speed 85 %", rig.log)
         self.assertNotIn("ladder speed 90 %", rig.log)
 
-    def test_click_beeps_on_every_beat_with_an_accent(self):
+    def test_earbud_beeps_on_every_beat_with_an_accent(self):
         rig = Rig(end_ms=2600).run()
         clicks = rig.clicks()
         self.assertEqual([f for _, f in clicks], [4000, 2700, 2700, 2700, 4000])
@@ -367,63 +379,64 @@ class TestBoard(unittest.TestCase):
             self.assertAlmostEqual(t, want, delta=FRAME_MS)
         # each beep stops on the next pass (>= 15 ms)
         for i, (t, p, f, d) in enumerate(rig.pwm_log):
-            if d:
-                self.assertEqual(d, 32768)               # piezo: 50 % square
-                self.assertEqual((rig.pwm_log[i + 1][1], rig.pwm_log[i + 1][3]), (p, 0))
-                self.assertEqual(rig.pwm_log[i + 1][0] - t, FRAME_MS)
-        self.assertEqual(rig.clicks("D27"), [])          # only the selected output sounds
-
-    def test_very_long_press_moves_the_click_to_the_earbud_and_saves_it(self):
-        rig = Rig(end_ms=7000)
-        rig.events = {200: rig.press(), 2600: rig.release()}
-        rig.run()
-        self.assertIn("click earbud", rig.log)
-        self.assertNotIn("paused", rig.log)
-        self.assertEqual([t for t, _ in rig.clicks("D33") if t > 2300], [])
-        earbud = rig.clicks("D27")
-        self.assertTrue(earbud and earbud[0][0] > 2200)
-        self.assertEqual(rig.nvm[4], 2)
-        self.assertEqual(rig.screen.lines()[3], "click: earbud")
-        # 2 pods for "earbud", shown briefly like the other settings
-        shown = rig.frame_at(2400)
-        self.assertEqual([i for i, c in enumerate(shown) if c != (0, 0, 0)], [0, 1])
-
-    def test_earbud_beeps_quieter_with_the_same_tones(self):
-        rig = Rig(end_ms=2600, nvm=bytes((0xBA, 0, 100, 0, 2)) + b"\x00" * 11).run()
-        self.assertEqual(rig.clicks("D33"), [])
-        self.assertEqual([f for _, f in rig.clicks("D27")], [4000, 2700, 2700, 2700, 4000])
-        for i, (t, p, f, d) in enumerate(rig.pwm_log):
             self.assertEqual(p, "D27")
             if d:
                 self.assertEqual(d, int(0.15 * 65535))   # EARBUD_DUTY
                 self.assertEqual(rig.pwm_log[i + 1][3], 0)
                 self.assertEqual(rig.pwm_log[i + 1][0] - t, FRAME_MS)
 
-    def test_very_long_presses_cycle_piezo_earbud_off_piezo(self):
-        seen = []
-        rig = Rig(end_ms=15000)
-        rig.events = {200: rig.press(), 2600: rig.release(),
-                      3000: rig.press(), 5400: rig.release(),
-                      8800: lambda: seen.append(rig.screen.lines()[3]),
-                      9000: rig.press(), 11400: rig.release()}
-        rig.run()
-        self.assertEqual([x for x in rig.log if x.startswith("click ")],
-                         ["click earbud", "click off", "click piezo"])
-        self.assertEqual(seen, ["click: off"])
-        self.assertEqual([t for t, _ in rig.clicks("D33") if 2300 < t < 11000], [])
-        self.assertEqual([t for t, _ in rig.clicks("D27") if t > 5300], [])
-        self.assertTrue([t for t, _ in rig.clicks("D33") if t > 11300])
-        self.assertEqual(rig.nvm[4], 0)
-        self.assertEqual(rig.screen.lines()[3], "click: piezo")
-
-    def test_click_off_shows_no_pods_briefly_and_saves_as_muted(self):
-        rig = Rig(end_ms=6000, nvm=bytes((0xBA, 0, 100, 0, 2)) + b"\x00" * 11)
+    def test_very_long_press_turns_the_click_off_and_saves_it(self):
+        rig = Rig(end_ms=7000)
         rig.events = {200: rig.press(), 2600: rig.release()}
         rig.run()
         self.assertIn("click off", rig.log)
-        shown = rig.frame_at(2400)
+        self.assertNotIn("paused", rig.log)
+        self.assertTrue([t for t, _ in rig.clicks() if t < 2100])
+        self.assertEqual([t for t, _ in rig.clicks() if t > 2300], [])
+        self.assertEqual(rig.nvm[4], 1)
+        self.assertEqual(rig.screen.lines()[3], "click: off")
+        shown = rig.frame_at(2400)              # no pods for "off", shown briefly like the other settings
         self.assertEqual(shown, [(0, 0, 0)] * len(shown))
-        self.assertEqual(rig.nvm[4], 1)         # the old "muted" value
+
+    def test_very_long_presses_toggle_earbud_off_earbud(self):
+        seen = []
+        rig = Rig(end_ms=11000)
+        rig.events = {200: rig.press(), 2600: rig.release(),
+                      4800: lambda: seen.append(rig.screen.lines()[3]),
+                      5000: rig.press(), 7400: rig.release()}
+        rig.run()
+        self.assertEqual([x for x in rig.log if x.startswith("click ")], ["click off", "click earbud"])
+        self.assertEqual(seen, ["click: off"])
+        self.assertEqual([t for t, _ in rig.clicks() if 2300 < t < 7000], [])
+        self.assertTrue([t for t, _ in rig.clicks() if t > 7300])
+        self.assertEqual(rig.nvm[4], 2)
+        self.assertEqual(rig.screen.lines()[3], "click: earbud")
+        shown = rig.frame_at(7200)              # 1 pod (the lowest blade) for "earbud"
+        self.assertEqual([i for i, c in enumerate(shown) if c != (0, 0, 0)], [0])
+
+    def test_nvm_click_byte_is_backward_compatible(self):
+        # old bytes: 0x00 / 0xFF = piezo, 1 = off (muted), 2 = earbud. The piezo is gone: it reads as earbud.
+        for byte, want in ((0x00, "earbud"), (0xFF, "earbud"), (1, "off"), (2, "earbud"), (7, "earbud")):
+            rig = Rig(end_ms=700, nvm=bytes((0xBA, 0, 100, 0, byte)) + b"\x00" * 11).run()
+            self.assertEqual(rig.screen.lines()[3], "click: " + want, byte)
+            self.assertEqual(bool(rig.clicks()), want == "earbud", byte)
+
+    def test_old_piezo_byte_is_rewritten_as_earbud(self):
+        rig = Rig(end_ms=5000, nvm=bytes((0xBA, 0, 100, 0, 0)) + b"\x00" * 11)
+        rig.events = {500: rig.turn(1)}          # any saved change rewrites the whole record
+        rig.run()
+        self.assertEqual(rig.nvm[0:5], bytes((0xBA, 0, 105, 0, 2)))
+
+    def test_missing_earbud_output_means_click_off(self):
+        rig = Rig(end_ms=4000, bad_pins=("D27",))
+        rig.events = {200: rig.press(), 2600: rig.release()}
+        rig.run()
+        self.assertTrue(any(x.startswith("no earbud") for x in rig.log))
+        self.assertIn("click off instead of earbud", rig.log)
+        self.assertEqual(rig.screen.lines()[3], "click: off")
+        self.assertIn("click off", rig.log)      # the toggle has nothing to switch to
+        self.assertEqual(rig.pwm_log, [])
+        self.assertTrue(any(flaring(f[5]) for _, f in rig.frames))
 
     def test_double_press_changes_guide_mode_and_saves_it(self):
         rig = Rig(end_ms=4500)
@@ -443,34 +456,11 @@ class TestBoard(unittest.TestCase):
     def test_blank_nvm_bytes_mean_full_guide_and_click_on(self):
         rig = Rig(end_ms=500, nvm=bytes((0xBA, 0, 60, 0xFF, 0xFF)) + b"\x00" * 11).run()
         self.assertEqual(rig.screen.lines()[2], "guide: full")
-        self.assertEqual(rig.screen.lines()[3], "click: piezo")
+        self.assertEqual(rig.screen.lines()[3], "click: earbud")
         self.assertTrue(rig.clicks())
 
-    def test_nvm_click_byte_is_backward_compatible(self):
-        for byte, want in ((0x00, "piezo"), (0xFF, "piezo"), (1, "off"), (2, "earbud")):
-            rig = Rig(end_ms=700, nvm=bytes((0xBA, 0, 100, 0, byte)) + b"\x00" * 11).run()
-            self.assertEqual(rig.screen.lines()[3], "click: " + want, byte)
-            self.assertEqual(bool(rig.clicks("D33")), want == "piezo", byte)
-            self.assertEqual(bool(rig.clicks("D27")), want == "earbud", byte)
-
-    def test_missing_earbud_output_falls_back_to_piezo(self):
-        rig = Rig(end_ms=4000, nvm=bytes((0xBA, 0, 100, 0, 2)) + b"\x00" * 11, bad_pins=("D27",))
-        rig.events = {200: rig.press(), 2600: rig.release()}   # piezo -> (no earbud) -> off
-        rig.run()
-        self.assertTrue(any(x.startswith("no earbud") for x in rig.log))
-        self.assertTrue(any(x.startswith("click piezo instead of earbud") for x in rig.log))
-        self.assertTrue([t for t, _ in rig.clicks("D33") if t < 2300])
-        self.assertIn("click off", rig.log)
-        self.assertEqual([t for t, _ in rig.clicks("D33") if t > 2300], [])
-
-    def test_missing_piezo_output_falls_back_to_earbud(self):
-        rig = Rig(end_ms=1500, bad_pins=("D33",)).run()
-        self.assertTrue(any(x.startswith("no piezo") for x in rig.log))
-        self.assertEqual(rig.screen.lines()[3], "click: earbud")
-        self.assertTrue(rig.clicks("D27"))
-
     def test_no_click_outputs_still_plays(self):
-        rig = Rig(end_ms=2000, bad_pins=("D33", "D27")).run()
+        rig = Rig(end_ms=2000, missing=("pwmio",)).run()
         self.assertEqual(rig.screen.lines()[3], "click: off")
         self.assertEqual(rig.pwm_log, [])
         self.assertTrue(any(flaring(f[5]) for _, f in rig.frames))
@@ -506,7 +496,7 @@ class TestBoard(unittest.TestCase):
         rig = Rig(end_ms=2000)
         rig.events = {1000: rig.turn(-2)}
         rig.run()
-        self.assertEqual(rig.screen.lines(), ["Kpanlogo", "100 bpm x 90%", "guide: full", "click: piezo"])
+        self.assertEqual(rig.screen.lines(), ["Kpanlogo", "100 bpm x 90%", "guide: full", "click: earbud"])
         self.assertEqual(rig.screen.refreshes, 2)   # boot, then the speed change
 
     def test_oled_dims_when_idle_and_wakes_on_dial(self):
@@ -539,6 +529,41 @@ class TestBoard(unittest.TestCase):
         shown = rig.frame_at(500)
         self.assertEqual([i for i, c in enumerate(shown) if c != (0, 0, 0)], [2])
         self.assertEqual(rig.nvm[1], 2)
+
+    def test_high_first_chain_sends_the_highest_blade_first(self):
+        rig = Rig(end_ms=1000, chain="high-first").run()
+        # Kpanlogo opens with L on F (blade 4) at 0 s, then R on A (blade 6) at 0.45 s.
+        # With pod 1 under blade 12, blade 4 is pod 9 (index 8) and blade 6 is pod 7 (index 6).
+        lit = [(t, [i for i, c in enumerate(f) if flaring(c)]) for (t, f) in rig.raw]
+        self.assertEqual([x for x in lit if x[1]][0][1], [8])
+        self.assertAlmostEqual([t for t, x in lit if 6 in x][0] / 1000.0, 0.45, delta=0.03)
+        first = rig.raw[0][1]
+        self.assertEqual(first[0], (12, 0, 0))     # pod 1 = blade 12, C'': red sticker glow
+        self.assertEqual(first[11], (4, 0, 12))    # last pod = blade 1, A,: indigo sticker glow
+
+    def test_no_chain_line_is_low_first(self):
+        rig = Rig(end_ms=1000, chain=None).run()
+        lit = [(t, [i for i, c in enumerate(f) if flaring(c)]) for (t, f) in rig.raw]
+        self.assertEqual([x for x in lit if x[1]][0][1], [3])
+        self.assertAlmostEqual([t for t, x in lit if 5 in x][0] / 1000.0, 0.45, delta=0.03)
+        self.assertEqual(rig.raw[0][1][0], (4, 0, 12))   # pod 1 = blade 1
+
+    def test_low_first_chain(self):
+        rig = Rig(end_ms=1000, chain="low-first").run()
+        self.assertEqual(rig.raw[0][1][0], (4, 0, 12))
+        self.assertEqual(rig.raw[0][1][11], (12, 0, 0))
+
+    def test_piece_display_counts_from_the_lowest_blade_on_a_high_first_chain(self):
+        rig = Rig(end_ms=1000, pieces=("a.txt", "b.txt", "c.txt"), chain="high-first")
+        rig.events = {200: rig.press(), 300: rig.turn(2), 600: rig.release()}
+        rig.run()
+        raw = [f for (t, f) in rig.raw if t <= 500][-1]
+        self.assertEqual([i for i, c in enumerate(raw) if c != (0, 0, 0)], [9])   # blade 3 = pod 10
+
+    def test_bad_chain_line_stops_with_an_error(self):
+        with self.assertRaises(Exception) as cm:
+            Rig(end_ms=500, chain="sideways").run()
+        self.assertIn("chain", str(cm.exception))
 
     def test_saved_state_is_restored(self):
         rig = Rig(end_ms=500, nvm=bytes((0xBA, 0, 60)) + b"\x00" * 13).run()

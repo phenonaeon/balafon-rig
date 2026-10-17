@@ -3,9 +3,10 @@
     python tools/simulate.py board/pieces/kpanlogo.txt [--speed 60] [--loop-section] [--seconds 20]
                              [--mode full|beats|alternate|fading|off] [--click]
 
---click prints a line for every beat the board would beep on, piezo or earbud (ACCENT = beat 1).
+--click prints a line for every beat the board would beep on in the earbud (ACCENT = beat 1).
 
-Each coloured block is one pod, blade 1 (lowest) on the left. Needs a terminal with 24-bit colour
+Each coloured block is one pod, blade 1 (lowest) on the left, whatever the `chain:` order in
+balafon.txt (that only changes the order the board sends the colours down the pod lead). Needs a terminal with 24-bit colour
 (Windows Terminal, VS Code, most macOS/Linux terminals). Ctrl+C to stop.
 """
 import argparse
@@ -45,7 +46,7 @@ def main():
     ap.add_argument("--speed", type=int, default=100, help="percent, like the dial (40-120)")
     ap.add_argument("--loop-section", action="store_true")
     ap.add_argument("--mode", choices=GUIDE_MODES, default=GUIDE_MODES[0], help="guide mode")
-    ap.add_argument("--click", action="store_true", help="print the beat events (the piezo / earbud clicks)")
+    ap.add_argument("--click", action="store_true", help="print the beat events (the earbud clicks)")
     ap.add_argument("--seconds", type=float, default=0, help="stop after this long (0 = run until Ctrl+C)")
     a = ap.parse_args()
 

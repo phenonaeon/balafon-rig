@@ -7,3 +7,10 @@
 # If the sheets turn out to mean the upper octave, shift the octave marks here; the pieces stay unchanged.
 
 blades: A,  C  D  F  G  A  C'  D'  F'  G'  A'  C''
+
+# Pod chain order: which end of the instrument the pod lead reaches first.
+#   low-first  = pod 1 (first on the data line) sits under blade 1, the lowest (the default)
+#   high-first = pod 1 sits under blade 12, the highest and smallest, at the right end
+# Only the order the colours are sent in changes. Blade numbers, pieces and the dial displays
+# (piece N lights blade N, the bar displays) still count from the lowest blade.
+chain: high-first

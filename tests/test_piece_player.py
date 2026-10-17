@@ -7,7 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD = os.path.join(HERE, "..", "board")
 sys.path.insert(0, BOARD)
 
-from piece import PieceError, blade_count, parse_blade_map, parse_note, parse_piece  # noqa: E402
+from piece import (PieceError, blade_count, parse_balafon, parse_blade_map, parse_note,  # noqa: E402
+                   parse_piece, pod_blades)
 import player as pl  # noqa: E402
 
 
@@ -52,6 +53,60 @@ class TestBladeMap(unittest.TestCase):
     def test_duplicate_blade_is_an_error(self):
         with self.assertRaises(PieceError):
             parse_blade_map("blades: A C A")
+
+
+class TestChain(unittest.TestCase):
+    """The pods' daisy-chain order: which blade the first pod on the data line sits under."""
+
+    def test_no_chain_line_means_low_first(self):
+        blade_of, chain = parse_balafon("blades: A C D")
+        self.assertEqual(chain, "low-first")
+        self.assertEqual(blade_of, parse_blade_map("blades: A C D"))
+
+    def test_high_first(self):
+        blade_of, chain = parse_balafon("blades: A C D\nchain: high-first\n")
+        self.assertEqual(chain, "high-first")
+        self.assertEqual(blade_of[("A", 0)], 0)      # blade numbers still count from the lowest
+
+    def test_chain_line_anywhere_with_comment_and_any_case(self):
+        _, chain = parse_balafon("# pods\nchain:  High-First   # pod 1 = blade 12\nblades: A C D")
+        self.assertEqual(chain, "high-first")
+        _, chain = parse_balafon("blades: A C D\nchain: low-first")
+        self.assertEqual(chain, "low-first")
+
+    def test_bad_chain_value_is_an_error(self):
+        for bad in ("high", "", "reversed", "high-first low-first"):
+            with self.assertRaises(PieceError, msg=bad) as cm:
+                parse_balafon("blades: A C D\nchain: " + bad)
+            self.assertIn("line 2", cm.exception.errors[0])
+            with self.assertRaises(PieceError, msg=bad):
+                parse_blade_map("blades: A C D\nchain: " + bad)   # the tools see it too
+
+    def test_two_chain_lines_is_an_error(self):
+        with self.assertRaises(PieceError):
+            parse_balafon("blades: A C D\nchain: low-first\nchain: high-first")
+
+    def test_bad_chain_and_bad_blade_reported_together(self):
+        with self.assertRaises(PieceError) as cm:
+            parse_balafon("blades: A H D\nchain: sideways")
+        self.assertEqual(len(cm.exception.errors), 2)
+
+    def test_this_balafon_starts_at_the_highest_blade(self):
+        # the pod lead reaches the instrument's right end first (2026-10-16)
+        self.assertEqual(parse_balafon(read("balafon.txt"))[1], "high-first")
+
+    def test_pod_blades_low_first(self):
+        self.assertEqual(pod_blades(12, "low-first"), list(range(12)))
+
+    def test_pod_blades_high_first(self):
+        order = pod_blades(12, "high-first")
+        self.assertEqual(order[0], 11)                # pod 1 = blade 12, the smallest
+        self.assertEqual(order[11], 0)                # last pod = blade 1, the lowest
+        self.assertEqual(sorted(order), list(range(12)))
+
+    def test_pod_blades_rejects_unknown_order(self):
+        with self.assertRaises(ValueError):
+            pod_blades(12, "sideways")
 
 
 class TestKpanlogo(unittest.TestCase):
