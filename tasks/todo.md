@@ -163,3 +163,38 @@ Wiring (README): D27 pad → 1 kΩ → 10 µF (+ toward D27) → jack tip and ri
 - Box draft 6: all 33 checks pass on the first build, no deviations. The negative tests (jack into the holder, hook into the plug zone) fail loudly.
 - Firmware: 75 tests pass. The OLED line is shortened to fit 21 characters. Outputs that failed to start are skipped when cycling.
 - Lesson: budget dimensions by hand before running exact geometry searches.
+
+# Clean-sheet build: wedge console (decided 2026-10-16)
+User decisions:
+- **Form:** wedge (tasks/concept_wedge.md). Box sits on the player's **right**.
+- **All I/O on the right end face** (away from the instrument): USB-C charge (#5993), earbud jack (35RM3LS), power toggle (E-Switch 100SP1K1B25M1QEH, locking lever, nut), pod lead mini-XLR TB3M (D-hole).
+- **Pod lead route:** right, under the instrument's right corner, up to the back-right corner. Pod 1 = the highest, smallest blade, so the chain runs high → low.
+- **Parts changes accepted:**
+  - 5 V via the MF-R110 polyfuse to the Sparkle 5V terminal (no #5978)
+  - detachable mini-XLR pod lead
+  - locking toggle
+  - **no piezo**
+  - thermal separation (cross wall, low inlet / high outlet)
+
+Box (new script `enclosure/cad/wedge.py`; reuse the check machinery from box_sketch.py; keep box_sketch.py as draft 6 history):
+- [ ] Layout per concept_wedge.md, re-budgeted by hand for the new I/O set on one end face. All four connectors' inside envelopes and outside zones fit on the right end face (or the end region of the slope/back if the face is too small); the box may grow — state by how much.
+- [ ] Wear-part retention per the surveys:
+  - jack: pad, teardrop, ribs
+  - USB-C: board flat on posts, shell through a close slot with a ~6 mm sleeve, 1 mm chamfered recess
+  - TB3M: D-hole, wall ≤ 6.35, nut outside
+  - toggle: keyed hole + guard
+- [ ] Cell hatch tool-free (tongues + sprung latch); nothing electrical on it. UI panel (encoder + OLED heat-staked) opens for service (hooks + 2 M3 into inserts). Sparkle and PowerBoost on pins + snap hooks.
+- [ ] Thermal: PowerBoost bay separated from the cell bay by a full wall; vents low in / high out, exhaust not over the cell.
+- [ ] Checks:
+  - fit (parts, shell, all printed parts assembled)
+  - one body per printed part
+  - overhang scan per print orientation
+  - outside zones for every connector
+  - lift/swap path for the cell
+  - negative tests
+- [ ] Viewer update.
+
+Firmware:
+- [ ] Pod chain order setting (`chain: high-first` in balafon.txt, or a constant) so pod 1 = highest blade.
+- [ ] Remove the piezo: click = earbud / off; D33 unused.
+- [ ] Tests first; all pass.

@@ -3,12 +3,15 @@ Digi-Key Part Number,Quantity,Customer Reference
 1528-1512-ND,1,Adafruit 938 OLED 1.3in 128x64 STEMMA QT
 BH-18650-W-ND,1,MPD BH-18650-W holder for protected 18650 (6in leads)
 1528-4210-ND,2,Adafruit 4210 STEMMA QT cable 100mm
-1528-5978-ND,1,Adafruit 5978 USB-C plug breakout
-EG1903-ND,1,E-Switch EG1218 slide switch (= Adafruit 805)
 1528-6406-ND,2,Adafruit 6406 JST SH 3-pin plug-plug 200mm
-P124221-ND,2,Panasonic EEU-FR1A102 1000uF 10V
+P124221-ND,2,Panasonic EEU-FR1A102 1000uF 10V (at pod 1)
 1N4148FS-ND,2,onsemi 1N4148 diode (LBO)
-445-2525-1-ND,2,TDK PS1240P02BT piezo (click)
-SC2589-ND,1,Switchcraft 35RM3LS 3.5mm panel jack, rear mount, 5000 cycles (earbud click)
+SC2589-ND,1,Switchcraft 35RM3LS 3.5mm panel jack (earbud click)
 CF14JT1K00CT-ND,2,1k 1/4W resistor (earbud series)
 399-ESK106M025AC3AA-ND,2,KEMET 10uF 25V electrolytic (earbud DC block)
+1528-5993-ND,2,Adafruit 5993 USB-C vertical breakout (charge port; 1 spare)
+SA5.0ALFCT-ND,1,SA5.0A TVS across charge VBUS/GND
+MF-R110-ND,2,Bourns MF-R110 polyfuse (PowerBoost 5Vo to Sparkle 5V terminal)
+TB3M-ND,1,Switchcraft TB3M mini-XLR panel male (pod lead)
+TA3FLX-ND,1,Switchcraft TA3FLX mini-XLR cable female (pod lead)
+100SP1K1B25M1QEH-ND,1,E-Switch locking-lever sub-mini toggle (power)

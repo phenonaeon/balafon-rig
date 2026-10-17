@@ -14,23 +14,29 @@ DigiKey won't ship lithium cells and Amazon.ca only lists no-name cells with imp
 so the cells come from Abra. Everything else comes from DigiKey.
 
 ### DigiKey (`digikey_order.csv` / `digikey_quick_add.txt`): prices in USD, free shipping over US$100
+Revised 2026-10-16 for the clean-sheet wedge box (decisions in `tasks/survey_interfaces.md`, `survey_jack.md`, `survey_usbc.md`).
 | Qty | DigiKey # | Part | US$ each |
 |---|---|---|---|
-| 1 | 1528-1349-ND | Adafruit PowerBoost 1000C | 19.95 (live) |
-| 1 | 1528-1512-ND | Adafruit 938 OLED **1.3"** 128×64, STEMMA QT, 1,906 in stock | 19.95 (live) |
-| 1 | BH-18650-W-ND | MPD BH-18650-W single-18650 holder, 6" 24 AWG leads, **made for protected cells**; 77.7 × 20.9 × 21.3 mm; glue/tape mount | 3.64 (live) |
+| 1 | 1528-1349-ND | Adafruit PowerBoost 1000C | 19.95 |
+| 1 | 1528-1512-ND | Adafruit 938 OLED 1.3" 128×64, STEMMA QT | 19.95 |
+| 1 | BH-18650-W-ND | MPD BH-18650-W holder, for protected cells, 6" leads | 3.64 |
 | 2 | 1528-4210-ND | STEMMA QT cable 100 mm | ≈0.95 |
-| 1 | 1528-5978-ND | USB-C plug breakout | ≈3 |
-| 1 | EG1903-ND | E-Switch EG1218 slide switch | ≈1 |
-| 2 | 1528-6406-ND | JST SH 3-pin plug-plug 200 mm | ≈0.95 |
-| 2 | P124221-ND | 1000 µF 10 V (inline at the first pod) | ≈0.60 |
-| 2 | 1N4148FS-ND | 1N4148 (LBO) | ≈0.15 |
-| 2 | 445-2525-1-ND | TDK PS1240P02BT piezo (the part inside Adafruit #160) for the click, one spare | 0.73 (live via digikey.com) |
-| 1 | SC2589-ND | Switchcraft 35RM3LS 3.5 mm **panel** jack (rear mount, metal 3/8"-32 bushing + nut, 5,000 cycles, IP66 mated): **earbud click**, high-wear part. 1,709 in stock | 15.02 (live) |
-| 2 | CF14JT1K00CT-ND | 1 kΩ ¼ W, earbud series resistor | 0.10 (live) |
-| 2 | 399-ESK106M025AC3AA-ND | 10 µF 25 V electrolytic, earbud DC block | 0.21 (live) |
+| 2 | 1528-6406-ND | JST SH 3-pin plug-plug 200 mm (pod chain spares) | ≈0.95 |
+| 2 | P124221-ND | 1000 µF 10 V, at pod 1 | ≈0.60 |
+| 2 | 1N4148FS-ND | 1N4148, LBO → D14 | ≈0.15 |
+| 1 | SC2589-ND | Switchcraft 35RM3LS panel jack: **earbud click** (5,000 cycles, nut) | 15.02 |
+| 2 | CF14JT1K00CT-ND | 1 kΩ, earbud series | 0.10 |
+| 2 | 399-ESK106M025AC3AA-ND | 10 µF 25 V, earbud DC block | 0.21 |
+| 2 | 1528-5993-ND | Adafruit #5993 USB-C vertical breakout: **charge port** (5.1 kΩ on CC1+CC2, plain 5 V); 1 spare | 2.95 |
+| 1 | SA5.0ALFCT-ND | SA5.0A TVS across charge VBUS/GND | 0.64 |
+| 2 | MF-R110-ND | Bourns MF-R110 polyfuse: PowerBoost 5Vo → Sparkle 5V terminal (replaces the #5978 plug link) | 0.47 |
+| 1 | TB3M-ND | Switchcraft TB3M mini-XLR panel male: **detachable pod lead** (5,000 cycles, latching, D-hole) | 13.24 |
+| 1 | TA3FLX-ND | Switchcraft TA3FLX mini-XLR cable female (pins 1 = GND, 2 = 5V, 3 = data) | 14.22 |
+| 1 | 100SP1K1B25M1QEH-ND | E-Switch locking-lever sub-mini toggle: **power** (40,000 cycles, nut) | 6.00 |
 
-Total ≈ US$70, under the free-shipping line, so expect a shipping charge.
+Total ≈ US$105, **over the free-shipping line**.
+Dropped from earlier lists: #5978 USB-C plug link, EG1218 slide switch, PS1240 piezo (masked by the balafon), the 18650 (DigiKey won't ship it), spare pods.
+Optional: Adafruit #372 10 kΩ thermistor to replace the PowerBoost's 15 kΩ TS resistor (charging only allowed when the cell is about 6–41 °C).
 
 ### Abra Electronics (CA$50 minimum, Canada Post rates at checkout)
 | Qty | Abra code | Part | CA$ each |
