@@ -198,3 +198,8 @@ Firmware:
 - [ ] Pod chain order setting (`chain: high-first` in balafon.txt, or a constant) so pod 1 = highest blade.
 - [ ] Remove the piezo: click = earbud / off; D33 unused.
 - [ ] Tests first; all pass.
+
+### Wedge review (2026-10-17)
+- Budget first. It found the toggle's lever needs a decision: the user said no guard and to place it where it fits, so it went on the sloped panel.
+- Built in one pass: all checks pass (19 OK lines); 9 negative tests caught. Final size 112.5 × 82.55 (+5.2 / +2.2 vs the budget: toggle slot and tool-free USB-C snap plates).
+- Magnets dropped (hatch latch + panel screws). Viewer v9.

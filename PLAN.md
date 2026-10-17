@@ -9,7 +9,7 @@
 
 **v1 scope (fixed):** the pods play a fixed sequence; no note detection. Controls: README "Controls".
 
-**Hardware design (current):** magnetic clamshell control box, 118 × 55 × 46 mm (18650 holder + PowerBoost + Sparkle + encoder + OLED + piezo + earbud jack); a 500 mm lead to the 12 pods. Model: `enclosure/cad/box_sketch.py` (all checks run on every build). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts: `PROCUREMENT.md` (round 2 not yet ordered).
+**Hardware design (current):** **wedge console** control box, 112.5 × 82.55 mm, 24.5 → 36.5 mm tall, sitting on the player's right with all I/O on its right end (USB-C charge, earbud jack, mini-XLR pod lead); locking power toggle on the sloped panel. Model: `enclosure/cad/wedge.py`; a 500 mm lead to the 12 pods. (all checks run on every build; old clamshell in `box_sketch.py`). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts: `PROCUREMENT.md` (round 2 not yet ordered).
 
 **Next actions:**
 1. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.

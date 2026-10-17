@@ -6,6 +6,28 @@ Run it to regenerate `box_tray.stl`, `box_lid.stl` and the viewer model; it fail
 touches another part or the shell, if the lid and tray overlap, or if either half isn't one solid piece.
 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH
 
+**Current design: wedge console** (`cad/wedge.py`, 2026-10-17). It is a clean-sheet redesign from `../tasks/box_requirements.md`; the budget is in `../tasks/wedge_budget.md`.
+- **Size:** 112.5 × 82.55 mm footprint; 24.5 mm tall at the front edge, 36.46 at the panel's rear edge, rear deck 27.5. The UI panel slopes 15° toward the player. The box sits on the player's right.
+- **Parts:** 3 printed in PETG, no supports:
+  - tray (floor down)
+  - UI panel (face down; encoder + OLED heat-staked, locking power toggle at its right end)
+  - cell hatch (flat; tool-free: tongues at the front, sprung latch at the rear)
+- **I/O, all on the right end face:**
+  - mini-XLR pod lead (Switchcraft TB3M; flange outside, nut inside)
+  - earbud jack (35RM3LS; nut outside)
+  - USB-C charge port (#5993 on posts + snap plates, shell through a close sleeve, 1 mm recess)
+- **Inside:** PowerBoost at the left in its own vented bay (full wall to the cell bay). The Sparkle sits to its right on pins + snap hooks, terminal block toward the I/O.
+- **Hardware:** 2 × M3 pan-head screws + 2 × M3×4 heat-set inserts hold the UI panel; 4 × 3 mm rubber feet.
+- **Checks (`cad/wedge_report.txt`):**
+  - fit across all parts and printed parts
+  - one body per part
+  - overhang scan per print orientation
+  - outside plug, lever and wrench zones
+  - cell, hatch and UI-panel lift paths
+  - 9 negative tests caught
+- **Measure on arrival:** mini-XLR plug size, toggle lever/nut, jack nut.
+
+## History
 Draft 6 (2026-10-16): **118 × 55 × 46 mm** (3 mm wider for the earbud jack), split at 32 mm.
 - **Earbud jack** (Switchcraft 35RM3LS, high-wear): rear-mounted in the tray's back wall at x 66, z 19. Flange inside on a
   3 mm pad, washer + nut outside, so plug and cord forces go into the wall, not solder. Two ribs stop it turning; a cord

@@ -1,0 +1,23 @@
+OK      tray  one body, watertight, 49.8 cm3
+OK      ui    one body, watertight, 10.9 cm3
+OK      hatch one body, watertight, 9.5 cm3
+OK      fit: no part touches another part or any printed part; tray, UI panel and hatch don't overlap when assembled
+OK      part clearances checked on 2 close pairs; tightest: Sparkle terminal wires/Power toggle 100SP1K1 1.50; Pod lead TB3M/Power toggle 100SP1K1 1.50
+OK      tray  overhang scan (print orientation): 38 allowed region groups, worst tongue pocket 1 bridge 10.00, tongue pocket 2 bridge 10.00
+OK      ui    overhang scan (print orientation): 2 allowed region groups, worst hook tab lip 1 1.20, hook tab lip 2 1.20
+OK      hatch overhang scan (print orientation): 1 allowed region groups, worst latch lip 1.20
+OK      outside zone jack plug dia 14 x 25          clear of tray/UI/hatch, lowest z 5.0
+OK      outside zone TB3M plug dia 18 x 45          clear of tray/UI/hatch, lowest z 3.0
+OK      outside zone USB-C plug 12.34 x 6.5 x 30    clear of tray/UI/hatch, lowest z 8.1
+OK      outside zone toggle lever sweep + pinch     clear of tray/UI/hatch, lowest z 31.6
+OK      outside zone jack nut socket dia 20 x 8     clear of tray/UI/hatch, lowest z 2.0
+OK      outside zone toggle nut socket dia 13 x 10  clear of tray/UI/hatch, lowest z 26.5
+OK      in-use plug/lever zones don't overlap each other; tool zones clear of the other connectors' hardware
+OK      TB3M nut wrench zone (inside, panel off) is clear from above
+OK      cell lift path: straight up through the hatch opening, clear (hatch off)
+OK      UI panel lift path: slide 2.0 forward then 45 up, clear (34 poses)
+OK      hatch lift path: rotate 20 deg rear-up about the tongues, slide 2 back, lift 40, clear (32 poses)
+outside 112.5 (L) x 82.55 (D) mm; front edge 24.5, panel rear edge 36.46, deck 27.5; lever tip z 46.3 (highest), encoder shaft top z 41.1
+parts placed: PowerBoost x 5.54..41.58; Sparkle stub 45.18, terminal block end 76.83; toggle x 84.33..91.19 at panel y 14; TB3M (y 14.3, z 12.0); jack (y 34.41, z 12.0); USB-C mouth (y 62.49, z 11.30); holder x 8.2..85.9
+volumes: tray 49.8, UI 10.9, hatch 9.5 cm3 (PETG ~89 g solid-equivalent)
+hardware: 2 x M3 pan-head screws + 2 x M3x4 heat-set inserts (UI panel); TB3M washer + nut inside; jack nut outside; toggle lock washer + nut on the UI face; 4 rubber feet 3 mm (not modelled)
