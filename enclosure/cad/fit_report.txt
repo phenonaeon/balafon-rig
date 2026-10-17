@@ -29,7 +29,10 @@ OK      lid overhang magnet slot ceiling back-left         1 region , span 10.30
 OK      lid overhang magnet slot ceiling back-right        1 region , span 10.30 mm (limit 12.00)
 OK      lid overhang lid bridge ring step                 16 regions, span 0.35 mm (limit 0.35)
 OK      piezo saddle clears everything else by 2.20 mm
+OK      earbud jack nut/socket zone dia 20 x 8 clear of the box and the cord hook, lowest point z 9.0
+OK      earbud jack plug zone dia 14 x 25      clear of the box and the cord hook, lowest point z 12.0
+earbud jack hole x 66.0 z 19.0; lugs + wire room reach y 26.0, 2.3 mm from the holder (y 23.7); cord hook x 26, 40 mm from the jack
 encoder shaft stands 10.7 mm above the lid
-outside 118 x 52 x 46 mm, tray 32 + lid 14 mm
+outside 118 x 55 x 46 mm, tray 32 + lid 14 mm
 magnets sit behind a 1.5 mm skin on each face: 3.0 mm gap per closed pair; slots load from inside
-hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), 5-minute epoxy; TDK PS1240P02BT piezo; no screws or inserts (8 pegs to heat-stake, 7 locating pins, 7 snap hooks)
+hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), 5-minute epoxy; TDK PS1240P02BT piezo; Switchcraft 35RM3LS earbud jack with its steel washer + hex nut outside (no threadlocker on PETG); no screws or inserts (8 pegs to heat-stake, 7 locating pins, 7 snap hooks, 2 jack anti-rotation ribs, 1 cord hook)

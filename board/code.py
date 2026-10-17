@@ -1,12 +1,13 @@
 # Balafon light rig: Adafruit Mini Sparkle Motion (ESP32) + 12 NeoPixel pods + I2C rotary encoder,
-# plus (all optional) a 128x64 OLED, a piezo click on D33 and the PowerBoost's low-battery pin on D14.
+# plus (all optional) a 128x64 OLED, a piezo click on D33, an earbud click on D27
+# and the PowerBoost's low-battery pin on D14.
 #
 # Dial:  turn                = speed (5% steps, 40-120%)
 #        hold + turn         = choose the piece (piece N lights blade N), starts when released
 #        short press         = play / pause (acts 0.3 s after release, in case a second press follows)
 #        double press        = next guide mode: full, beats, alternate bars, fading, off
 #        long press 0.8-2 s  = loop: off -> section -> section + tempo ladder
-#        hold > 2 s          = click on / off
+#        hold > 2 s          = click output: piezo -> earbud -> off (1 / 2 / 0 pods)
 import os
 import time
 
@@ -21,6 +22,7 @@ from ui import Gestures, open_screen, release_displays, ticks_diff
 
 PODS_PIN = board.D32
 CLICK_PIN = board.D33    # piezo, through the 74LVC2G34 buffer and 100 ohm
+EARBUD_PIN = board.D27   # earbud jack, through 1 kohm and 10 uF (+ toward D27)
 LBO_PIN = board.D14      # PowerBoost LBO through a 1N4148 (cathode at LBO): low = battery low
 DIAL_ADDR = 0x36
 DIAL_DIRECTION = -1      # Adafruit's example negates the count so clockwise = up; flip if it's backwards
@@ -32,7 +34,10 @@ SHOW_MS = 1200           # how long the speed / piece / mode display stays up af
 CLICK_HZ = 2700          # ordinary beat
 ACCENT_HZ = 4000         # beat 1: higher, and the PS1240 is loudest near 4 kHz
 CLICK_MS = 15            # the beep stops on the first loop pass after this (one pass is ~18 ms)
-CLICK_ON = 32768         # 50 % duty = square wave
+CLICK_ON = 32768         # 50 % duty = square wave (piezo)
+EARBUD_DUTY = 0.15       # earbud volume: level ~ sin(pi * duty), 50 % = the 1 kohm ceiling, 15 % = -7 dB
+CLICK_OUTPUTS = ("piezo", "earbud", "off")   # hold > 2 s steps through these
+CLICK_PODS = (1, 2, 0)   # pods lit to show each output
 LBO_LOW_MS = 2000        # rides through boost sag during bright flashes
 WIFI_OFF_MS = 10 * 60 * 1000   # saves an expected 20-40 mA (to be measured)
 OLED_DIM_MS = 60 * 1000
@@ -83,20 +88,22 @@ if not pieces:
         time.sleep(0.5)
 
 # --- saved state: piece, speed, guide mode and click survive power cycles ----------------
-# The click is stored as "muted" (1) so bytes never written (0x00 or 0xFF) mean click on.
-state = {"piece": 0, "speed": 100, "mode": 0, "click": True}
+# Click output byte: 1 = off (the old "muted"), 2 = earbud, anything else (0x00 or 0xFF, never
+# written) = piezo.
+CLICK_NVM = (0, 2, 1)    # per CLICK_OUTPUTS
+state = {"piece": 0, "speed": 100, "mode": 0, "click": "piezo"}
 nvm = getattr(microcontroller, "nvm", None)
 if nvm is not None and nvm[0] == NVM_MAGIC:
     state["piece"] = min(nvm[1], len(pieces) - 1)
     state["speed"] = max(SPEED_MIN, min(SPEED_MAX, nvm[2]))
     state["mode"] = nvm[3] if nvm[3] < len(GUIDE_MODES) else 0
-    state["click"] = nvm[4] != 1
+    state["click"] = {1: "off", 2: "earbud"}.get(nvm[4], "piezo")
 
 
 def save_state():
     if nvm is not None:
         nvm[0:5] = bytes((NVM_MAGIC, state["piece"], state["speed"], state["mode"],
-                          0 if state["click"] else 1))
+                          CLICK_NVM[CLICK_OUTPUTS.index(state["click"])]))
 
 
 # --- optional hardware: each part may be missing and the rig still plays -----------------
@@ -117,13 +124,31 @@ try:
 except Exception as e:  # no dial plugged in, or library missing
     print("dial not found:", e)
 
-beeper = None
-try:
-    import pwmio
+# Each click output gets its own PWM (one LEDC timer each); either may be missing.
+beepers = {}   # output name -> (PWMOut, duty while beeping)
+for name, pin, duty in (("piezo", CLICK_PIN, CLICK_ON), ("earbud", EARBUD_PIN, int(EARBUD_DUTY * 65535))):
+    try:
+        import pwmio
 
-    beeper = pwmio.PWMOut(CLICK_PIN, frequency=CLICK_HZ, duty_cycle=0, variable_frequency=True)
-except Exception as e:
-    print("no click:", e)
+        beepers[name] = (pwmio.PWMOut(pin, frequency=CLICK_HZ, duty_cycle=0, variable_frequency=True), duty)
+    except Exception as e:
+        print("no", name + ":", e)
+
+
+def next_click(name):
+    """The next output in CLICK_OUTPUTS that works ("off" always does)."""
+    i = CLICK_OUTPUTS.index(name)
+    while True:
+        i = (i + 1) % len(CLICK_OUTPUTS)
+        if CLICK_OUTPUTS[i] == "off" or CLICK_OUTPUTS[i] in beepers:
+            return CLICK_OUTPUTS[i]
+
+
+if state["click"] != "off" and state["click"] not in beepers:
+    # Not saved here: the stored choice comes back once that output works again.
+    wanted = state["click"]
+    state["click"] = "piezo" if "piezo" in beepers else "earbud" if "earbud" in beepers else "off"
+    print("click", state["click"], "instead of", wanted)
 
 lbo = None
 try:
@@ -166,7 +191,9 @@ def status_lines():
     if low_battery:
         last = "LOW BATTERY"
     else:
-        last = "loop:%s click:%s" % (player.loop_name(), "on" if state["click"] else "off")
+        # 21 characters fit: the loop is named only when it's on ("click: earbud section")
+        loop = player.loop_name()
+        last = "click: " + state["click"] if loop == LOOP_MODES[0] else "click: %-6s %s" % (state["click"], loop)
     return (piece_name(state["piece"])[:21],
             "%d bpm x %d%%" % (int(pieces[state["piece"]][1].bpm + 0.5), state["speed"]),
             "guide: " + GUIDE_MODES[state["mode"]],
@@ -182,6 +209,7 @@ show_until = 0
 show_frame = None
 dirty_since = None
 beep_at = None           # when the current beep started
+beeping = None           # the PWMOut sounding it
 low_since = None
 low_battery = False
 last = boot
@@ -227,9 +255,10 @@ while True:
                 show_frame = bar_display(n_blades, 1 + LOOP_MODES.index(name))
                 print("loop", name)
             elif kind == "click":
-                state["click"] = not state["click"]
-                print("click", "on" if state["click"] else "off")
-            if kind in ("speed", "piece", "mode", "loop"):
+                state["click"] = next_click(state["click"])
+                show_frame = bar_display(n_blades, CLICK_PODS[CLICK_OUTPUTS.index(state["click"])])
+                print("click", state["click"])
+            if kind in ("speed", "piece", "mode", "loop", "click"):
                 show_until = now
             if kind in ("speed", "piece", "mode", "click"):
                 dirty_since = now
@@ -258,8 +287,8 @@ while True:
         print("wifi off (reload or power-cycle to upload)")
 
     if beep_at is not None and ticks_diff(now, beep_at) >= CLICK_MS:
-        beeper.duty_cycle = 0
-        beep_at = None
+        beeping.duty_cycle = 0
+        beep_at = beeping = None
 
     passes = player.passes
     beats = player.advance(dt, state["speed"] / 100.0)
@@ -268,9 +297,12 @@ while True:
         if faster != state["speed"]:
             state["speed"] = faster
             print("ladder speed", faster, "%")
-    if beats and beeper is not None and state["click"]:
-        beeper.frequency = ACCENT_HZ if beats[-1][1] else CLICK_HZ   # frequency first, then duty
-        beeper.duty_cycle = CLICK_ON
+    if beats and state["click"] in beepers:
+        if beeping is not None:
+            beeping.duty_cycle = 0   # only one output ever sounds
+        beeping, duty = beepers[state["click"]]
+        beeping.frequency = ACCENT_HZ if beats[-1][1] else CLICK_HZ   # frequency first, then duty
+        beeping.duty_cycle = duty
         beep_at = now
 
     if gestures.choosing:

@@ -51,6 +51,10 @@ python -m unittest discover tests
 - **Low battery:** PowerBoost **LBO → 1N4148 → D14** pad, with the diode's cathode (band) toward LBO.
   LBO idles at battery voltage (up to 4.2 V); the diode keeps that off the 3.3 V pin.
   Check with a meter that D14 reads below 0.8 V when LBO pulls low.
+- **Earbud jack (Switchcraft 35RM3LS, back wall):** D27 pad → 1 kΩ → 10 µF (+ toward D27) → jack tip and ring lugs;
+  sleeve lug → GND. Bend the sleeve lug into the slot between the two ribs (stops the jack turning). Flange + O-ring inside,
+  steel washer + nut outside, finger-tight + 1/8 turn, a dab of CA on the nut only (no Loctite on PETG). Re-check after a week.
+  Use a right-angle earbud plug and tuck the cord in the hook on the back wall. Volume: `EARBUD_DUTY` in `code.py` (0.15).
 - **WiFi** switches itself off 10 min after power-on to save battery. To upload, power-cycle first.
 
 ## Controls
@@ -61,7 +65,7 @@ python -m unittest discover tests
 | press | play / pause (acts 0.3 s after release, to tell it from a double press) |
 | double press | next guide mode: full → beats only → alternate bars dark → fading (100/60/30/0 % over 4 loops) → off |
 | hold 0.8–2 s | loop: off → this section → this section + speed ladder (+5 % every 4 loops, up to 100 %) |
-| hold > 2 s | click on / off (2.7 kHz beat, 4 kHz on beat 1) |
+| hold > 2 s | click output: piezo → earbud → off (2.7 kHz beat, 4 kHz on beat 1) |
 
 Practise with the guide fading out: lights first, then beats only, then fading, then off. That's how the
 learning research says to avoid depending on the lights (`reports/Balafon LED rig design review.md`).

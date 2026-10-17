@@ -4,9 +4,9 @@ Run from this folder (needs powerboost.stl, sparkle.stl, encoder.3mf, oled938.st
     python box_sketch.py
 Writes: fit_report.txt, box_tray.stl, box_lid.stl, box_sketch.glb (for the 3D viewer).
 Every build runs the acceptance checks (fit, one body, magnet-slot clearance, overhang scan, piezo saddle
-clearance). If any fails, fit_report.txt lists it, nothing else is written and the script exits non-zero.
+clearance, earbud-jack outside zones). If any fails, fit_report.txt lists it, nothing else is written and the script exits non-zero.
 
-Fastening (draft 5, 2026-10-15): no screws or inserts.
+Fastening (draft 6, 2026-10-16; draft 5 2026-10-15): no screws or inserts.
   closure    4 pairs of Abra 10x5 mm N35 magnets (MAG-N-10X5), slid into slots from inside the box behind a
              1.5 mm printed skin on each closing face and epoxied (closing pushes each magnet into its skin
              instead of pulling it out of a pocket); 3 mm gap per pair. Alignment lip + thumb notch
@@ -19,16 +19,23 @@ Fastening (draft 5, 2026-10-15): no screws or inserts.
              between printed locating rails
   switch     glued to a printed block behind the end-wall slot
   pod lead   wall hole + zip-tie anchor
+  earbud     Switchcraft 35RM3LS panel jack (SC2589-ND) in the tray's back wall at x 66, z 19: flange inside on a
+             3.0 mm pad (dia 18), steel washer + hex nut outside, dia 10.1 teardrop hole (point up); two ribs under
+             the flange key the sleeve lug. Open J cord hook outside the back wall at x 26 (4 mm opening)
   5 V link   USB-C plug breakout (#5978) wired to PowerBoost 5Vo/GND, plugged into the Sparkle
-Layout: holder along the front; Sparkle, USB-C plug and PowerBoost in a row along the back; vents over the PowerBoost.
-Facts behind the numbers: tasks/survey_box.md (enclosure/cad/survey.py on draft 4).
+Layout: holder along the front; Sparkle, USB-C plug and PowerBoost in a row along the back; vents over the PowerBoost;
+earbud jack in the back wall above the USB-C plug. Draft 6 widens the box 52 -> 55 so the jack body clears the holder:
+everything tied to the back wall (back row, its pins and hooks, vents, OLED/encoder centring) moved +3 in y; the
+front-referenced features (holder and rails, piezo, switch, pod-lead hole, zip anchor) stay.
+Facts behind the numbers: tasks/survey_box.md (enclosure/cad/survey.py on draft 4), tasks/survey_jack.md (jack),
+tasks/survey_jack_spots.md (where it fits).
 """
 import numpy as np
 import trimesh
 from trimesh.transformations import rotation_matrix as R, translation_matrix as T
 
 # ---- box parameters (mm) ------------------------------------------------------------
-L, W, H = 118.0, 52.0, 46.0      # outside
+L, W, H = 118.0, 55.0, 46.0      # outside (draft 6: W 52 -> 55 for the earbud jack)
 WALL, FLOOR = 2.2, 2.2
 SPLIT = 32.0                     # tray / lid split; magnet columns start above the holder (fit-checked)
 RADIUS = 4.0
@@ -112,7 +119,7 @@ parts["PowerBoost 1000C"] = place(load("powerboost.stl"), PB_M)
 PB_PEGS = [(x, y, 2.5) for x, y in xy(PB_M, [(2.53, 2.57), (2.53, 20.35)])] + \
           [(x, y, 2.3) for x, y in xy(PB_M, [(33.9, 5.13), (33.9, 18.27)])]
 PB_USB_Y = xy(PB_M, [(0.0, 11.0)])[0][1]          # micro-USB centre line after turning
-PB_PCB = outline(PB_M, (0.02, 0.0), (36.06, 22.86))   # x 77.16..113.20, y 26.34..49.20
+PB_PCB = outline(PB_M, (0.02, 0.0), (36.06, 22.86))   # x 77.16..113.20, y 29.34..52.20
 
 # Sparkle Motion Mini (#6160). In Adafruit's CAD the USB-C is on the -x edge (overhangs 1 mm) and the
 # NeoPixel terminals on the +x edge. Turned 180 deg: terminals face the pod-lead end, USB-C faces the
@@ -129,7 +136,7 @@ parts["Sparkle Motion Mini"] = trimesh.util.concatenate([place(load("sparkle.stl
 # hooks hold it down.  (x, y, hole, post radius)
 SP_PEGS = [(x, y, 2.5, r) for (x, y), r in zip(xy(SP_M, [(2.54, 2.54), (2.54, 17.15), (27.94, 2.67)]), (1.9, POST_R, POST_R))]
 SP_USB = xy(SP_M, [(-1.05, 9.5)])[0]                 # USB-C mouth after turning
-SP_PCB = outline(SP_M, (0.01, 0.0), (30.47, 19.74))  # x 14.21..44.67, y 28.06..47.80
+SP_PCB = outline(SP_M, (0.01, 0.0), (30.47, 19.74))  # x 14.21..44.67, y 31.06..50.80
 
 # USB-C plug breakout (#5978, 24.1 x 14.3 x 3.1) plugged into the Sparkle's USB-C (right end)
 parts["USB-C plug (5 V link)"] = box([SP_USB[0] + 0.4, SP_USB[1] - 7.15, SP_Z + 0.2], [SP_USB[0] + 0.4 + 24.1, SP_USB[1] + 7.15, SP_Z + 3.3])
@@ -168,6 +175,27 @@ PZ_X0 = WALL + 0.05                        # sound face
 parts["Piezo PS1240"] = trimesh.util.concatenate(
     [xcyl(PZ_D / 2, PZ_X0, PZ_X0 + PZ_L, PZ_Y, PZ_Z)] +
     [box([PZ_X0 + PZ_L, PZ_Y + s * 2.5 - 0.35, PZ_Z - 0.35], [PZ_X0 + PZ_L + PZ_PIN, PZ_Y + s * 2.5 + 0.35, PZ_Z + 0.35]) for s in (-1, 1)])
+
+# Earbud jack Switchcraft 35RM3LS (rear panel mount; customer drawing 35RM3_Series rev A, survey_jack.md): flange
+# dia 12.7 x 1.8 inside against the pad, body dia 8.4, solder lugs within dia 12.7; the whole jack reaches JK_DEPTH
+# behind the wall's outer face (drawing: 11.2 body + 12.7 lugs behind the flange's panel face = 23.9, so 27 from the
+# outer face of a 3.0 wall leaves 0.1 spare), plus 2 mm of wire room behind the lugs. Axis along y; only the inside
+# is modelled (thread, washer and nut are outside: see the outside-zone check).
+JK_X, JK_Z = 66.0, 19.0                    # hole centre (survey_jack_spots: window x 58..74, z 17.5..20)
+JK_WALL, JK_PAD_R = 3.0, 9.0               # wall at the jack (pad thickened inward), pad dia 18
+JK_HOLE_R = 10.1 / 2                       # dia 9.91 recommended, modelled 10.1 (ream to 10)
+JK_FL_R, JK_FL_T, JK_BODY_R, JK_LUG_R = 12.7 / 2, 1.8, 8.4 / 2, 12.7 / 2
+JK_DEPTH, JK_LUG_L, JK_WIRE = 27.0, 12.7, 2.0
+JK_PAD_Y = W - JK_WALL                     # pad's inner face, where the flange bears
+JK_TIP_Y = W - JK_DEPTH                    # end of the lugs
+def ycyl(r, y0, y1, x, z, sections=32):
+    """Cylinder along y."""
+    return place(trimesh.creation.cylinder(radius=r, height=y1 - y0, sections=sections), R(np.pi / 2, [1, 0, 0]),
+                 T([x, (y0 + y1) / 2, z]))
+parts["Earbud jack"] = trimesh.util.concatenate([
+    ycyl(JK_FL_R, JK_PAD_Y - 0.05 - JK_FL_T, JK_PAD_Y - 0.05, JK_X, JK_Z),                       # flange
+    ycyl(JK_BODY_R, JK_TIP_Y + JK_LUG_L - 0.01, JK_PAD_Y - 0.05 - JK_FL_T + 0.01, JK_X, JK_Z),   # body
+    ycyl(JK_LUG_R, JK_TIP_Y - JK_WIRE, JK_TIP_Y + JK_LUG_L, JK_X, JK_Z)])                        # lugs + wire room
 
 # 1000 uF capacitor: NOT in the box. It goes across 5V/GND at the first pod (Adafruit best practice),
 # because the back-left corner cone needs the space by the terminals.
@@ -253,7 +281,7 @@ HOOKS = [("Sparkle front 1", 1, SP_PCB[1], -1, 19.0, SP_TOP, 1.4, 0.7),
          ("Sparkle front 2", 1, SP_PCB[1], -1, 39.0, SP_TOP, 1.4, 0.7),
          ("Sparkle back 1", 1, SP_PCB[3], +1, 18.0, SP_TOP, 1.0, 0.5),
          ("Sparkle back 2", 1, SP_PCB[3], +1, 39.0, SP_TOP, 1.0, 0.5),
-         ("PowerBoost left", 0, PB_PCB[0], -1, 37.5, PB_TOP, 1.4, 0.7),
+         ("PowerBoost left", 0, PB_PCB[0], -1, PB_PCB[1] + 11.16, PB_TOP, 1.4, 0.7),   # y 37.5 on draft 5
          ("PowerBoost front 1", 1, PB_PCB[1], -1, 92.0, PB_TOP, 1.4, 0.7),
          ("PowerBoost front 2", 1, PB_PCB[1], -1, 109.7, PB_TOP, 1.4, 0.7)]
 hook_lips = {}
@@ -290,6 +318,46 @@ saddle = D([box([WALL - 0.01, PZ_Y - SEAT_R - 1.5, FLOOR - 0.01], [PZ_X0 + PZ_L 
             xcyl(SEAT_R, WALL - 1.0, PZ_X0 + PZ_L, PZ_Y, PZ_Z)])
 tray_feats.append(saddle)
 
+def hull(pts):
+    return trimesh.convex.convex_hull(np.array(pts, float))
+
+def disc_xz(cx, cz, r, n=64):
+    """Circle in the xz plane; n divisible by 8 puts vertices at the 45 deg tangent points of a teardrop."""
+    return [(cx + r * np.cos(a), cz + r * np.sin(a)) for a in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+
+def y_prism(prof_xz, y0, y1):
+    return hull([(x, y, z) for x, z in prof_xz for y in (y0, y1)])
+
+# earbud jack pad: dia 18 on the inside of the back wall making it JK_WALL thick, with a 45 deg chin below (a teardrop
+# pointing down) so its underside prints without support
+jack_pad = y_prism(disc_xz(JK_X, JK_Z, JK_PAD_R) + [(JK_X, JK_Z - JK_PAD_R * np.sqrt(2))], JK_PAD_Y, W - WALL + 0.01)
+tray_feats.append(jack_pad)
+# anti-rotation: two ribs at 6 o'clock, radius 6.8..9 (outside the flange), RIB_GAP apart, RIB_PROUD proud of the pad;
+# the sleeve lug is bent into the gap. Their undersides run down to the wall at 45 deg (no overhang).
+RIB_R0, RIB_R1, RIB_GAP, RIB_T, RIB_PROUD = 6.8, 9.0, 1.2, 1.2, 3.0
+rib_yz = [(W - WALL + 0.01, JK_Z - RIB_R0), (JK_PAD_Y - RIB_PROUD, JK_Z - RIB_R0), (JK_PAD_Y - RIB_PROUD, JK_Z - RIB_R1),
+          (W - WALL + 0.01, JK_Z - RIB_R1 - (W - WALL + 0.01 - (JK_PAD_Y - RIB_PROUD)))]
+jack_ribs = [hull([(x, y, z) for y, z in rib_yz for x in (x0, x0 + s * RIB_T)])
+             for x0, s in ((JK_X - RIB_GAP / 2, -1), (JK_X + RIB_GAP / 2, 1))]
+tray_feats += jack_ribs
+
+# cord hook: an open J (plan view) on the outside of the back wall, extruded straight up from the bed (z 0..HK_H), so
+# it has no overhang. Stem on the lead-end side, arm parallel to the wall, tip turned back toward the wall leaving a
+# HK_OPEN gap that faces the jack. Plan corners chamfered HK_CH so the cord doesn't snag.
+HK_X, HK_H, HK_IN, HK_OPEN, HK_T, HK_CH = 26.0, 10.0, 5.0, 4.0, 1.6, 0.6   # channel HK_IN x HK_IN, walls HK_T
+def chamfered_rect(x0, x1, y0, y1, corners):
+    """Plan rectangle, extruded z 0..HK_H, with the named corners ('x0y1', ...) cut at 45 deg by HK_CH."""
+    pts = []
+    for cx, cy, dx, dy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x1, y1, -1, -1), (x0, y1, 1, -1)):
+        key = ("x0" if cx == x0 else "x1") + ("y0" if cy == y0 else "y1")
+        pts += [(cx + dx * HK_CH, cy), (cx, cy + dy * HK_CH)] if key in corners else [(cx, cy)]
+    return hull([(x, y, z) for x, y in pts for z in (0.0, HK_H)])
+hx0, hx1, hy1 = HK_X - HK_IN / 2, HK_X + HK_IN / 2, W + HK_IN
+cord_hook = U([chamfered_rect(hx0 - HK_T, hx0, W - 0.5, hy1 + HK_T, ("x0y1",)),                       # stem
+               chamfered_rect(hx0 - HK_T, hx1 + HK_T, hy1, hy1 + HK_T, ("x0y1", "x1y1")),             # arm
+               chamfered_rect(hx1, hx1 + HK_T, W + HK_OPEN, hy1 + HK_T, ("x0y0", "x1y0", "x1y1"))])   # tip
+tray_feats.append(cord_hook)
+
 # lid: encoder and OLED hang from posts; pegs point down through the boards and are melted over from below
 for (x, y) in ENC_HOLES:
     lid_feats.append(peg_post(x, y, 2.5, (ENC_Z, H - FLOOR + 0.01), -1, ENC_T, ENC_STAKE))
@@ -317,8 +385,9 @@ lip = U([lip] + rings)
 
 shell = U([shell] + tray_feats + lid_feats)
 
-# vents over the PowerBoost (a venting cell must not pressurise the box), clear of the back-right column (x >= 102.5)
-VENTS = [box([x0, 42.3, H - FLOOR - 0.5], [x0 + 2.5, 48.3, H + 1]) for x0 in (81.0, 86.0, 91.0, 96.0)]
+# vents over the PowerBoost (a venting cell must not pressurise the box), clear of the back-right column (x >= 102.5);
+# 3.7 mm in from the back face (y 42.3..48.3 on draft 5)
+VENTS = [box([x0, W - 9.7, H - FLOOR - 0.5], [x0 + 2.5, W - 3.7, H + 1]) for x0 in (81.0, 86.0, 91.0, 96.0)]
 cut_named = {
     "shaft hole": cyl(3.6, 10, SHAFT[0], SHAFT[1], H - 6),                                       # shaft + collar, 7.2 mm
     # OLED window: the glass less a 1.5 mm border (active-area position to confirm on the real panel)
@@ -328,6 +397,8 @@ cut_named = {
     "micro-USB port": box([L - WALL - 1, PB_USB_Y - 6.0, PB_Z - 1.0], [L + 1, PB_USB_Y + 6.0, PB_Z + 7.5]),  # plug overmold + LEDs
     "slider slot": box([L - WALL - 1, SW_Y - 3.6, SW_Z - 1.4], [L + 1, SW_Y + 3.6, SW_Z + 1.4]),  # 2 mm slider + travel
     "pod-lead hole": xcyl(2.6, -5, 5, LEAD_Y, LEAD_Z),
+    # earbud jack: dia 10.1 teardrop, point up (45 deg roof), through the pad and wall
+    "jack hole": y_prism(disc_xz(JK_X, JK_Z, JK_HOLE_R) + [(JK_X, JK_Z + JK_HOLE_R * np.sqrt(2))], JK_PAD_Y - 1, W + 1),
     # 5 x 1.6 mm sound holes in a cross over the piezo's sound port
     "piezo sound holes": U([xcyl(0.8, -1, WALL + 0.01, PZ_Y + dy, PZ_Z + dz, sections=16)
                             for dy, dz in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3))]),
@@ -430,6 +501,8 @@ ALLOWED = {"tray": [], "lid": []}                       # (name, inside(verts), 
 for nm in ("micro-USB port", "slider slot", "pod-lead hole", "piezo sound holes"):
     ALLOWED["tray"].append((nm + " bridge", zone(*cut_named[nm].bounds), AX[1], BRIDGE))
 ALLOWED["tray"].append(("zip-tie slot bridge", zone(*ZIP_SLOT), AX[1], BRIDGE))
+# the jack hole's roof is 45 deg, so it shouldn't show up; if a facet does, it is a short slope inside the hole
+ALLOWED["tray"].append(("jack hole teardrop roof", zone(*cut_named["jack hole"].bounds), AX[0], 2.0))
 for half in ("tray", "lid"):
     for i, (mx, my) in enumerate(MAGS):
         ALLOWED[half].append(("magnet slot ceiling %s" % CORNERS[i], zone(*slots[half][i].bounds), perp(SLOT_DIRS[half][i]), BRIDGE))
@@ -481,11 +554,32 @@ if gap < 1.2:
 else:
     report.append("OK      piezo saddle clears everything else by %s" % ("%.2f mm" % gap if np.isfinite(gap) else "more than 3 mm"))
 
+# (e) earbud jack outside: a dia 20 x 8 nut/washer/socket zone and a dia 14 x 25 plug zone straight out from the
+# wall's outer face must meet no part of the box (tray, lid, cord hook) and the plug must stay above the table (z 0)
+JK_ZONES = {"nut/socket zone dia 20 x 8": ycyl(10.0, W + 0.05, W + 8.0, JK_X, JK_Z),
+            "plug zone dia 14 x 25": ycyl(7.0, W + 0.05, W + 25.0, JK_X, JK_Z)}
+for zn, zm in JK_ZONES.items():
+    bad = []
+    for nm, solid in (("tray", tray), ("lid", lid), ("cord hook", cord_hook)):
+        hit = trimesh.boolean.intersection([solid, zm])
+        if len(hit.faces) and hit.volume > 1e-3:
+            bad.append("%s %.2f mm3 around %s..%s" % (nm, hit.volume, np.round(hit.bounds[0], 1).tolist(), np.round(hit.bounds[1], 1).tolist()))
+    if zm.bounds[0][2] < 0:
+        bad.append("reaches z %.1f, below the table" % zm.bounds[0][2])
+    if bad:
+        fail("FAIL    earbud jack %s is blocked: %s" % (zn, "; ".join(bad)))
+    else:
+        report.append("OK      earbud jack %-26s clear of the box and the cord hook, lowest point z %.1f" % (zn, zm.bounds[0][2]))
+report.append("earbud jack hole x %.1f z %.1f; lugs + wire room reach y %.1f, %.1f mm from the holder (y %.1f); cord hook x %.0f, %.0f mm from the jack" % (
+    JK_X, JK_Z, JK_TIP_Y - JK_WIRE, JK_TIP_Y - JK_WIRE - HL_Y - HL_W, HL_Y + HL_W, HK_X, JK_X - HK_X))
+
 report.append("encoder shaft stands %.1f mm above the lid" % (parts["Rotary encoder"].bounds[1][2] - H))
 report.append("outside %.0f x %.0f x %.0f mm, tray %.0f + lid %.0f mm" % (L, W, H, SPLIT, H - SPLIT))
 report.append("magnets sit behind a %.1f mm skin on each face: %.1f mm gap per closed pair; slots load from inside" % (SKIN, 2 * SKIN))
-report.append("hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), 5-minute epoxy; TDK PS1240P02BT piezo; no screws or inserts "
-              "(%d pegs to heat-stake, %d locating pins, %d snap hooks)" % (len(ENC_HOLES) + len(OLED_HOLES), len(SP_PEGS) + len(PB_PEGS), len(HOOKS)))
+report.append("hardware: 8 x 10x5 N35 magnets (Abra MAG-N-10X5), 5-minute epoxy; TDK PS1240P02BT piezo; Switchcraft 35RM3LS "
+              "earbud jack with its steel washer + hex nut outside (no threadlocker on PETG); no screws or inserts "
+              "(%d pegs to heat-stake, %d locating pins, %d snap hooks, 2 jack anti-rotation ribs, 1 cord hook)" % (
+                  len(ENC_HOLES) + len(OLED_HOLES), len(SP_PEGS) + len(PB_PEGS), len(HOOKS)))
 open("fit_report.txt", "w").write("\n".join(report) + "\n")
 print("\n".join(report))
 if fails:

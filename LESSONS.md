@@ -41,3 +41,7 @@
 ### Mise en place before cooking (2026-10-15)
 - **Mistake:** Applied the design-review fixes by editing, running, finding a clash, patching, and repeating (encoder pegs below the split, terminal block on a pin, hook on an overhanging part, buzzer that needed a part I hadn't sourced). The user had to stop me.
 - **Rule:** For any multi-part change, first gather every fact the change depends on (dimensions, keep-outs, pin assignments, part numbers, library APIs). Then write the spec with acceptance checks, get the user's decisions, and only then implement in one pass. A clash found while building means the gathering step missed something; go back and fix the spec, don't patch in place.
+
+### Budget by hand before brute force (2026-10-16)
+- **Mistake:** Sent a geometry survey to sample every wall spot with exact boolean checks (about an hour per run). A 2-minute dimension budget (part depth vs gaps to the neighbours) showed no spot could fit at all.
+- **Rule:** Before any exhaustive geometric search, do the 1-D budget along each axis from the known extents. Use exact checks only to confirm the few candidates that pass the budget.

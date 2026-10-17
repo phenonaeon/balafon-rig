@@ -23,7 +23,7 @@ class Rig:
     """Fake hardware. `events` maps a time in ms to a function run at that moment."""
 
     def __init__(self, end_ms, events=None, pieces=("kpanlogo.txt",), nvm=None,
-                 dial=True, oled=True, missing=()):
+                 dial=True, oled=True, missing=(), bad_pins=()):
         self.t = 0
         self.end_ms = end_ms
         self.events = dict(events or {})
@@ -36,7 +36,8 @@ class Rig:
         self.dial = dial          # False: no seesaw answers on the bus
         self.oled = oled          # False: no display at 0x3C/0x3D
         self.missing = set(missing)   # modules left out entirely (import raises ImportError)
-        self.pwm_log = []         # (t, frequency, duty_cycle) on every duty change
+        self.bad_pins = set(bad_pins)   # PWMOut on these pins raises (e.g. no free LEDC timer)
+        self.pwm_log = []         # (t, pin, frequency, duty_cycle) on every duty change
         self.lbo_low = False
         self.wifi_enabled = True
         self.screen = None        # the fake SSD1306, once code.py opens it
@@ -57,7 +58,7 @@ class Rig:
 
         i2c = I2C()
         board = types.ModuleType("board")
-        board.D32, board.D33, board.D14 = "D32", "D33", "D14"
+        board.D32, board.D33, board.D14, board.D27 = "D32", "D33", "D14", "D27"
         board.STEMMA_I2C = lambda: i2c
 
         class NeoPixel:
@@ -130,10 +131,13 @@ class Rig:
         dio_mod.DigitalIO = Button
         ss_pkg.seesaw, ss_pkg.rotaryio, ss_pkg.digitalio = ss_mod, rot_mod, dio_mod
 
-        # --- piezo (pwmio on D33) ----------------------------------------------------------
+        # --- piezo (pwmio on D33) and earbud (pwmio on D27) ------------------------------
         class PWMOut:
             def __init__(self, pin, frequency=500, duty_cycle=0, variable_frequency=False):
-                assert pin == "D33" and variable_frequency
+                assert pin in ("D33", "D27") and variable_frequency
+                if pin in rig.bad_pins:
+                    raise ValueError("All timers in use")
+                self.pin = pin
                 self.frequency = frequency
                 self._duty = duty_cycle
 
@@ -144,7 +148,7 @@ class Rig:
             @duty_cycle.setter
             def duty_cycle(self, v):
                 self._duty = v
-                rig.pwm_log.append((rig.t, self.frequency, v))
+                rig.pwm_log.append((rig.t, self.pin, self.frequency, v))
 
         pwmio = types.ModuleType("pwmio")
         pwmio.PWMOut = PWMOut
@@ -250,9 +254,9 @@ class Rig:
     def battery_low(self):
         return lambda: setattr(self, "lbo_low", True)
 
-    def clicks(self):
-        """[(t, frequency)] for every beep start."""
-        return [(t, f) for (t, f, d) in self.pwm_log if d]
+    def clicks(self, pin="D33"):
+        """[(t, frequency)] for every beep start on that pin (D33 piezo, D27 earbud)."""
+        return [(t, f) for (t, p, f, d) in self.pwm_log if d and p == pin]
 
     # --- run -----------------------------------------------------------------------------
     def run(self):
@@ -345,6 +349,7 @@ class TestBoard(unittest.TestCase):
         self.assertIn("loop section", rig.log)
         self.assertIn("loop ladder", rig.log)
         self.assertNotIn("paused", rig.log)
+        self.assertEqual(rig.screen.lines()[3], "click: piezo  ladder")   # fits 21 characters
 
     def test_ladder_raises_speed_every_4_passes(self):
         rig = Rig(end_ms=26000, nvm=bytes((0xBA, 0, 80)) + b"\x00" * 13)
@@ -361,19 +366,64 @@ class TestBoard(unittest.TestCase):
         for (t, _), want in zip(clicks, (40, 620, 1220, 1820, 2420)):
             self.assertAlmostEqual(t, want, delta=FRAME_MS)
         # each beep stops on the next pass (>= 15 ms)
-        for i, (t, f, d) in enumerate(rig.pwm_log):
+        for i, (t, p, f, d) in enumerate(rig.pwm_log):
             if d:
-                self.assertEqual(rig.pwm_log[i + 1][2], 0)
+                self.assertEqual(d, 32768)               # piezo: 50 % square
+                self.assertEqual((rig.pwm_log[i + 1][1], rig.pwm_log[i + 1][3]), (p, 0))
                 self.assertEqual(rig.pwm_log[i + 1][0] - t, FRAME_MS)
+        self.assertEqual(rig.clicks("D27"), [])          # only the selected output sounds
 
-    def test_very_long_press_mutes_the_click_and_saves_it(self):
+    def test_very_long_press_moves_the_click_to_the_earbud_and_saves_it(self):
         rig = Rig(end_ms=7000)
         rig.events = {200: rig.press(), 2600: rig.release()}
         rig.run()
-        self.assertIn("click off", rig.log)
-        self.assertEqual([t for t, _ in rig.clicks() if t > 2300], [])
+        self.assertIn("click earbud", rig.log)
         self.assertNotIn("paused", rig.log)
-        self.assertEqual(rig.nvm[4], 1)         # stored as "muted"
+        self.assertEqual([t for t, _ in rig.clicks("D33") if t > 2300], [])
+        earbud = rig.clicks("D27")
+        self.assertTrue(earbud and earbud[0][0] > 2200)
+        self.assertEqual(rig.nvm[4], 2)
+        self.assertEqual(rig.screen.lines()[3], "click: earbud")
+        # 2 pods for "earbud", shown briefly like the other settings
+        shown = rig.frame_at(2400)
+        self.assertEqual([i for i, c in enumerate(shown) if c != (0, 0, 0)], [0, 1])
+
+    def test_earbud_beeps_quieter_with_the_same_tones(self):
+        rig = Rig(end_ms=2600, nvm=bytes((0xBA, 0, 100, 0, 2)) + b"\x00" * 11).run()
+        self.assertEqual(rig.clicks("D33"), [])
+        self.assertEqual([f for _, f in rig.clicks("D27")], [4000, 2700, 2700, 2700, 4000])
+        for i, (t, p, f, d) in enumerate(rig.pwm_log):
+            self.assertEqual(p, "D27")
+            if d:
+                self.assertEqual(d, int(0.15 * 65535))   # EARBUD_DUTY
+                self.assertEqual(rig.pwm_log[i + 1][3], 0)
+                self.assertEqual(rig.pwm_log[i + 1][0] - t, FRAME_MS)
+
+    def test_very_long_presses_cycle_piezo_earbud_off_piezo(self):
+        seen = []
+        rig = Rig(end_ms=15000)
+        rig.events = {200: rig.press(), 2600: rig.release(),
+                      3000: rig.press(), 5400: rig.release(),
+                      8800: lambda: seen.append(rig.screen.lines()[3]),
+                      9000: rig.press(), 11400: rig.release()}
+        rig.run()
+        self.assertEqual([x for x in rig.log if x.startswith("click ")],
+                         ["click earbud", "click off", "click piezo"])
+        self.assertEqual(seen, ["click: off"])
+        self.assertEqual([t for t, _ in rig.clicks("D33") if 2300 < t < 11000], [])
+        self.assertEqual([t for t, _ in rig.clicks("D27") if t > 5300], [])
+        self.assertTrue([t for t, _ in rig.clicks("D33") if t > 11300])
+        self.assertEqual(rig.nvm[4], 0)
+        self.assertEqual(rig.screen.lines()[3], "click: piezo")
+
+    def test_click_off_shows_no_pods_briefly_and_saves_as_muted(self):
+        rig = Rig(end_ms=6000, nvm=bytes((0xBA, 0, 100, 0, 2)) + b"\x00" * 11)
+        rig.events = {200: rig.press(), 2600: rig.release()}
+        rig.run()
+        self.assertIn("click off", rig.log)
+        shown = rig.frame_at(2400)
+        self.assertEqual(shown, [(0, 0, 0)] * len(shown))
+        self.assertEqual(rig.nvm[4], 1)         # the old "muted" value
 
     def test_double_press_changes_guide_mode_and_saves_it(self):
         rig = Rig(end_ms=4500)
@@ -393,7 +443,37 @@ class TestBoard(unittest.TestCase):
     def test_blank_nvm_bytes_mean_full_guide_and_click_on(self):
         rig = Rig(end_ms=500, nvm=bytes((0xBA, 0, 60, 0xFF, 0xFF)) + b"\x00" * 11).run()
         self.assertEqual(rig.screen.lines()[2], "guide: full")
+        self.assertEqual(rig.screen.lines()[3], "click: piezo")
         self.assertTrue(rig.clicks())
+
+    def test_nvm_click_byte_is_backward_compatible(self):
+        for byte, want in ((0x00, "piezo"), (0xFF, "piezo"), (1, "off"), (2, "earbud")):
+            rig = Rig(end_ms=700, nvm=bytes((0xBA, 0, 100, 0, byte)) + b"\x00" * 11).run()
+            self.assertEqual(rig.screen.lines()[3], "click: " + want, byte)
+            self.assertEqual(bool(rig.clicks("D33")), want == "piezo", byte)
+            self.assertEqual(bool(rig.clicks("D27")), want == "earbud", byte)
+
+    def test_missing_earbud_output_falls_back_to_piezo(self):
+        rig = Rig(end_ms=4000, nvm=bytes((0xBA, 0, 100, 0, 2)) + b"\x00" * 11, bad_pins=("D27",))
+        rig.events = {200: rig.press(), 2600: rig.release()}   # piezo -> (no earbud) -> off
+        rig.run()
+        self.assertTrue(any(x.startswith("no earbud") for x in rig.log))
+        self.assertTrue(any(x.startswith("click piezo instead of earbud") for x in rig.log))
+        self.assertTrue([t for t, _ in rig.clicks("D33") if t < 2300])
+        self.assertIn("click off", rig.log)
+        self.assertEqual([t for t, _ in rig.clicks("D33") if t > 2300], [])
+
+    def test_missing_piezo_output_falls_back_to_earbud(self):
+        rig = Rig(end_ms=1500, bad_pins=("D33",)).run()
+        self.assertTrue(any(x.startswith("no piezo") for x in rig.log))
+        self.assertEqual(rig.screen.lines()[3], "click: earbud")
+        self.assertTrue(rig.clicks("D27"))
+
+    def test_no_click_outputs_still_plays(self):
+        rig = Rig(end_ms=2000, bad_pins=("D33", "D27")).run()
+        self.assertEqual(rig.screen.lines()[3], "click: off")
+        self.assertEqual(rig.pwm_log, [])
+        self.assertTrue(any(flaring(f[5]) for _, f in rig.frames))
 
     def test_low_battery(self):
         rig = Rig(end_ms=5000)
@@ -426,7 +506,7 @@ class TestBoard(unittest.TestCase):
         rig = Rig(end_ms=2000)
         rig.events = {1000: rig.turn(-2)}
         rig.run()
-        self.assertEqual(rig.screen.lines(), ["Kpanlogo", "100 bpm x 90%", "guide: full", "loop:off click:on"])
+        self.assertEqual(rig.screen.lines(), ["Kpanlogo", "100 bpm x 90%", "guide: full", "click: piezo"])
         self.assertEqual(rig.screen.refreshes, 2)   # boot, then the speed change
 
     def test_oled_dims_when_idle_and_wakes_on_dial(self):

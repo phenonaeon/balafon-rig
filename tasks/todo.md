@@ -123,3 +123,43 @@ To gather before building (mise en place):
 - [ ] Jack dimensions and pinout from the SJ1-3525NG datasheet; a free wall spot and printed pocket in the box (survey).
 - [ ] Earbud level: 3.3 V through 1 kΩ into 16–32 Ω, so loudness is set by PWM duty in firmware (constant). Check the safe maximum.
 - [ ] Firmware: hold > 2 s cycles click output: piezo → earbud → off (no jack-detect pin needed); two PWMOut channels.
+
+## Earbud jack spec (2026-10-16, user: use the better jack, widen the box)
+Part: Switchcraft 35RM3LS (SC2589-ND). Datasheet facts in tasks/survey_jack.md:
+- hole Ø9.91 (model Ø10.1)
+- flange Ø12.7 × 1.8 inside
+- body Ø8.4, about 27 mm deep behind the panel incl. lugs (lugs within Ø12.7)
+- 3/8"-32 thread 7.1 mm, max panel about 3.5 mm
+- hex nut about 12.7 A/F + washer outside
+- no anti-rotation flat
+
+Dimension budget (done by hand, replaces the brute-force survey): at W = 52 the 27 mm body reaches the holder (y ≤ 23.7) on the back wall, and the charge end has no window. **Box W 52 → 55**: the back row moves back 3 mm, which gives the jack tip about 2.1 mm to the holder.
+
+Box draft 6:
+- [ ] W = 55. Everything tied to W follows (back row, OLED/encoder centring, vents). Front-referenced features (holder, piezo, switch, lead hole) stay.
+- [ ] Jack on the tray back wall, axis along y, hole centre x 66 (window 58..74), z 19. The whole jack (flange, body, lug envelope Ø12.7 × 27, plus 2 mm wire room) is modelled as a part in the fit check.
+- [ ] Inside pad Ø18, wall 3.0 thick at the jack. Ø10.1 teardrop hole, point up (printability).
+- [ ] Anti-rotation: two ribs on the pad at 6 o'clock, outside the flange (radius 6.8..9), 1.2 mm gap, 3 mm proud. The sleeve lug gets bent into the gap.
+- [ ] Outside: a Ø20 × 8 mm socket zone and a Ø14 × 25 plug zone, kept clear of every box feature (checked).
+- [ ] Cord hook: an open J-profile on the outside of the back wall, extruded straight up from the bed (z 0..10, no overhang), about 40 mm from the jack toward the lead end (x ≈ 26). Opening 4 mm for the earbud cord.
+- [ ] All existing checks pass, plus the new outside-zone check. Negative test.
+
+Firmware:
+- [ ] Earbud output on D27 (`pwmio.PWMOut`, variable frequency).
+- [ ] Hold > 2 s cycles the click output: piezo → earbud → off.
+- [ ] Earbud duty EARBUD_DUTY = 0.15 (volume; 50 % is the 1 kΩ ceiling, about 86–104 dB per beep per the survey). Piezo stays at 50 %.
+- [ ] NVM byte stays backward-compatible:
+  - 0 / 0xFF = piezo
+  - 1 = off (the old "muted")
+  - 2 = earbud
+- [ ] OLED shows the output.
+- [ ] Optional like the rest.
+- [ ] Tests first.
+
+Wiring (README): D27 pad → 1 kΩ → 10 µF (+ toward D27) → jack tip and ring lugs; sleeve lug → GND. Right-angle earbud plug recommended.
+
+### Earbud jack review (2026-10-16)
+- A hand dimension budget showed the 27 mm jack fits nowhere in the 52 mm box. The brute-force survey was stopped after the user called it out. The box is now 55 mm wide.
+- Box draft 6: all 33 checks pass on the first build, no deviations. The negative tests (jack into the holder, hook into the plug zone) fail loudly.
+- Firmware: 75 tests pass. The OLED line is shortened to fit 21 characters. Outputs that failed to start are skipped when cycling.
+- Lesson: budget dimensions by hand before running exact geometry searches.

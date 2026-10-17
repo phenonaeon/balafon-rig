@@ -6,7 +6,13 @@ Run it to regenerate `box_tray.stl`, `box_lid.stl` and the viewer model; it fail
 touches another part or the shell, if the lid and tray overlap, or if either half isn't one solid piece.
 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH
 
-Draft 5 (2026-10-15, after the design review in `../reports/`): same 118 × 52 × 46 mm, split at 32 mm.
+Draft 6 (2026-10-16): **118 × 55 × 46 mm** (3 mm wider for the earbud jack), split at 32 mm.
+- **Earbud jack** (Switchcraft 35RM3LS, high-wear): rear-mounted in the tray's back wall at x 66, z 19. Flange inside on a
+  3 mm pad, washer + nut outside, so plug and cord forces go into the wall, not solder. Two ribs stop it turning; a cord
+  hook on the back wall takes small tugs; a hard yank just pulls the plug out. Every build checks the nut/socket and
+  plug zones outside are clear.
+
+Draft 5 (2026-10-15, after the design review in `../reports/`):
 - Layout: 18650 holder (MPD BH-18650-W, Samsung 35E) along the front; Sparkle, USB-C plug and PowerBoost along the back.
 - **Removable boards:** the Sparkle and PowerBoost sit on locating pins and click under printed snap hooks
   (flex a hook out to lift a board). The Sparkle's back-edge hooks are thin (0.5 mm lip) because the wall is close;
