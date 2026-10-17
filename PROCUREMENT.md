@@ -30,7 +30,7 @@ so the cells come from Abra. Everything else comes from DigiKey.
 | 2 | CF14JT1K00CT-ND | 1 kΩ ¼ W, earbud series resistor | 0.10 (live) |
 | 2 | 399-ESK106M025AC3AA-ND | 10 µF 25 V electrolytic, earbud DC block | 0.21 (live) |
 
-Total ≈ US$71, under the free-shipping line, so expect a shipping charge.
+Total ≈ US$70, under the free-shipping line, so expect a shipping charge.
 
 ### Abra Electronics (CA$50 minimum, Canada Post rates at checkout)
 | Qty | Abra code | Part | CA$ each |
@@ -45,12 +45,10 @@ Runtime with the 35E: 3500 mAh × 3.7 V × 0.85 / 5 V ≈ 2.2 Ah → **≈9 h**.
 **Magnet alternative (Amazon.ca, only if you want 6 × 3):** N52 6 × 3 only comes in a 150-pack (AplysiaTech, CA$43.30).
 The 40-pack at CA$11.99 (MEALOS) is really 6 × 2.6 mm and doesn't state a grade. Abra's 10 × 5 rides along with the cells for CA$4.99.
 
-### No inserts or screws
-Boards and encoder sit on printed pegs, heat-staked with the soldering iron. Magnets and the holder go in with CA glue. (Box only, never the instrument.)
-
-### Box (draft 5, 2026-10-15)
-Same 118 × 52 × 46 mm box; see `enclosure/README.md`. Needs **5-minute epoxy** for the magnets (hardware store, ~CA$8–12;
-Abra only has MG Chemicals 8332-25ML at CA$28.08).
+### Box (draft 6, 2026-10-16): 118 × 55 × 46 mm, PETG
+No inserts or screws. The Sparkle and PowerBoost clip under printed snap hooks (removable); the encoder and OLED are heat-staked.
+The magnets and holder go in with **5-minute epoxy** (hardware store, ~CA$8–12; Abra only has MG Chemicals 8332-25ML at CA$28.08).
+The earbud jack's own washer and nut clamp it to the wall. See `enclosure/README.md`.
 
 ### Checked and rejected
 - Abra for the Adafruit boards: PowerBoost CA$38.37 vs US$19.95 at DigiKey. PiShop.ca CA$30.95.
