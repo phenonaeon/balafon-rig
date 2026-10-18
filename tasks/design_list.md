@@ -17,7 +17,7 @@ Each item has a one-line rationale. **Decided** items don't change without the u
 - **TVS SA5.0A:** protects the charge input. *Decided.*
 - **1000 µF at pod 1:** Adafruit's NeoPixel chain protection. *Decided.*
 - ~~Thermistor mod~~: **dropped** (user: other precautions plus a top-grade protected cell).
-- **Power switch:** *Open.* Flush, latching, nut-mounted. The current pick is CIT FHLASBX (US$9.47, 12 mm, 1.5 mm proud, 100k cycles, pressed in = OFF). Not yet surveyed: switches with a changeover contact (pressed in = ON) at a similar size, and other flush types.
+- **Power switch: E-Switch PVB3F230SS3R1** (16 mm latching anti-vandal, SPDT, keyed D-cutout, 500k cycles, IP67; RGB ring left unwired; about 30 mm deep, Ø18 head): pressed in = ON (C → EN, NC → GND), can't rotate, durable. *Decided 2026-10-18.*
 
 ## Box
 - **True wedge:** one continuous slope, with the dial and screen facing the player. *Decided by the user.*
