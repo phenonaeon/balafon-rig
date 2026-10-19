@@ -33,8 +33,10 @@ Revised 2026-10-16 for the clean-sheet wedge box (decisions in `tasks/survey_int
 | 1 | TB3M-ND | Switchcraft TB3M mini-XLR panel male: **detachable pod lead** (5,000 cycles, latching, D-hole) | 13.24 |
 | 1 | TA3FLX-ND | Switchcraft TA3FLX mini-XLR cable female (pins 1 = GND, 2 = 5V, 3 = data) | 14.22 |
 | 1 | 141-PVB3F230SS3R1-ND | E-Switch PVB3 16 mm latching anti-vandal, SPDT: **power**, pressed in = ON (500k cycles, keyed, IP67; LED ring unused) | 20.47 |
+| 1 | 1528-5625-ND | Adafruit #5625 STEMMA QT 5-port hub: Sparkle → hub → OLED + encoder (on posts in the tray) | 2.50 |
+| 2 | 1528-4401-ND | STEMMA QT cable 200 mm: hub → OLED, hub → encoder (across the hood seam; stay plugged when the hood tips back) | 1.25 |
 
-Total ≈ US$123, **over the free-shipping line**.
+Total ≈ US$128, **over the free-shipping line**.
 Dropped from earlier lists: #5978 USB-C plug link, EG1218 slide switch, PS1240 piezo (masked by the balafon), the 18650 (DigiKey won't ship it), spare pods.
 Optional: Adafruit #372 10 kΩ thermistor to replace the PowerBoost's 15 kΩ TS resistor (charging only allowed when the cell is about 6–41 °C).
 

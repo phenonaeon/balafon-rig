@@ -2,7 +2,7 @@ Digi-Key Part Number,Quantity,Customer Reference
 1528-1349-ND,1,Adafruit 2465 PowerBoost 1000C
 1528-4741-ND,1,Adafruit 4741 OLED 1.5in 128x128 grayscale STEMMA QT (SSD1327)
 BH-18650-W-ND,1,MPD BH-18650-W holder for protected 18650 (6in leads)
-1528-4210-ND,2,Adafruit 4210 STEMMA QT cable 100mm
+1528-4210-ND,2,Adafruit 4210 STEMMA QT cable 100mm (Sparkle to hub + spare)
 1528-6406-ND,2,Adafruit 6406 JST SH 3-pin plug-plug 200mm
 P124221-ND,2,Panasonic EEU-FR1A102 1000uF 10V (at pod 1)
 1N4148FS-ND,2,onsemi 1N4148 diode (LBO)
@@ -15,3 +15,5 @@ MF-R110-ND,2,Bourns MF-R110 polyfuse (PowerBoost 5Vo to Sparkle 5V terminal)
 TB3M-ND,1,Switchcraft TB3M mini-XLR panel male (pod lead)
 TA3FLX-ND,1,Switchcraft TA3FLX mini-XLR cable female (pod lead)
 141-PVB3F230SS3R1-ND,1,E-Switch PVB3F230SS3R1 16mm latching anti-vandal SPDT (power; LEDs unused)
+1528-5625-ND,1,Adafruit 5625 STEMMA QT 5-port hub (in the tray)
+1528-4401-ND,2,Adafruit 4401 STEMMA QT cable 200mm (hub to OLED / encoder, across the hood seam)

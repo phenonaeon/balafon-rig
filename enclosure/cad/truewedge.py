@@ -365,6 +365,22 @@ for i in OLED_SCREWED:
     parts["OLED screw %d" % (i + 1)] = screw(P(x, v, OW_PCB - 1.57), NRM, 5.0, M16)
 hood_parts += ["OLED 4741"] + ["OLED screw %d" % (i + 1) for i in OLED_SCREWED]
 
+# --- STEMMA QT 5-port hub #5625 (Adafruit CAD: PCB 25.4 x 17.78 x 1.57, 5 top-entry JST-SH sockets in a row, holes
+# D2.5 at (2.54|22.86, 2.54|15.24)). On 4 printed posts behind the PowerBoost, raised above the Sparkle (z 21.2) and
+# clear of the back-left magnet gusset; sockets up. Sparkle -> hub (100 mm); hub -> OLED and hub -> encoder (200 mm
+# each, across the seam, stay plugged in when the hood tips back).
+HUBX0, HUBY0, HUBZ = 17.4, 54.5, 22.3                              # PCB bottom face z
+HUB_HOLES = [(x, y) for x in (2.54, 22.86) for y in (2.54, 15.24)]
+HUB_POSTS = [0, 1, 3]             # 3 posts: the one at (22.86, 2.54) would sit 0.67 from the Sparkle and block its slide-out
+HUB_TOP = HUBZ + 1.57
+hm = load("hub5625.stl")
+parts["STEMMA hub 5625"] = xform(union(comp_hulls(hm, lambda b: (b[1] - b[0])[0] > 25 and (b[1] - b[0])[2] < 1.7)
+                                      + [pcb((25.4, 17.78, 1.57), [(x, y, 1.25) for x, y in HUB_HOLES])]), T((HUBX0, HUBY0, HUBZ)))
+HUB_SOCK = {"to encoder": 7.22, "to Sparkle": 12.30, "to OLED": 22.46}   # socket 1 (x 2.14) would overlap the encoder plug zone      # frame x of the used socket centres
+connectors["STEMMA hub 5625"] = tuple(HUB_SOCK)
+HUB_W = [(HUBX0 + x, HUBY0 + y) for i, (x, y) in enumerate(HUB_HOLES) if i in HUB_POSTS]
+parts["hub screws"] = union([screw((x, y, HUB_TOP), (0, 0, -1), 6.5, ST22) for x, y in HUB_W])
+
 # --- magnets
 for k, (x, y) in MAGS.items():
     parts["magnet %s" % k] = cylinder((x, y, PLATE + MAG_GAP), (x, y, PLATE + MAG_GAP + MAG_H), MAG_R, 48)
@@ -441,6 +457,10 @@ tray_add += [box((12.0, TY0, FLR1 - 0.01), (80.0, TY0 + 1.8, 9.8)),
 for x, y, _ in PB_W:
     tray_add.append(cylinder((x, y, FLR1 - 0.01), (x, y, PB_Z), 2.6, 48))
     tray_cut.append(cylinder((x, y, FLR0 + 1.6), (x, y, PB_Z + 0.1), 0.9, 24))     # 1.6 floor left under the hole
+# hub posts D5.2 from the floor to z 22.3, holes D1.8 (ST2.2 x 6.5 thread-forming)
+for x, y in HUB_W:
+    tray_add.append(cylinder((x, y, FLR1 - 0.01), (x, y, HUBZ), 2.6, 48))
+    tray_cut.append(cylinder((x, y, HUB_TOP - 6.5 - 0.5), (x, y, HUBZ + 0.1), 0.9, 24))
 # Sparkle boss + two corner lips at the terminal end (fixed; board slides +x 1.6 under them)
 tray_add.append(cylinder((SP_SCREW[0], SP_SCREW[1], FLR1 - 0.01), (SP_SCREW[0], SP_SCREW[1], SP_Z), 2.6, 48))
 tray_cut.append(cylinder((SP_SCREW[0], SP_SCREW[1], FLR0 + 1.6), (SP_SCREW[0], SP_SCREW[1], SP_Z + 0.1), 0.9, 24))
@@ -524,6 +544,11 @@ asm.contact("PowerBoost 1000C", "tray", union([cylinder((x, y, PB_Z - E), (x, y,
 asm.contact("PowerBoost screws", "PowerBoost 1000C", union([cylinder((x, y, PB_Z - 0.1), (x, y, PB_TOPZ + 1.6 + E), 2.0 + E) for x, y, _ in PB_W]),
             "screw heads clamp the PCB; shanks pass its D2.5/D2.3 holes")
 thread("PowerBoost screws", "tray", union([cylinder((x, y, FLR0 + 1.5), (x, y, PB_TOPZ + 0.1), 1.1 + E) for x, y, _ in PB_W]), TF)
+# hub
+asm.contact("STEMMA hub 5625", "tray", union([cylinder((x, y, HUBZ - E), (x, y, HUBZ + 0.3), 2.6 + E) for x, y in HUB_W]), "PCB seats on its 4 posts")
+asm.contact("hub screws", "STEMMA hub 5625", union([cylinder((x, y, HUBZ - 0.1), (x, y, HUB_TOP + 1.6 + E), 2.0 + E) for x, y in HUB_W]),
+            "screw heads clamp the PCB; shanks pass its D2.5 holes")
+thread("hub screws", "tray", union([cylinder((x, y, HUB_TOP - 6.6), (x, y, HUBZ + 0.1), 1.1 + E) for x, y in HUB_W]), TF)
 # Sparkle
 asm.contact("Sparkle Motion Mini", "tray", union([cylinder((SP_SCREW[0], SP_SCREW[1], SP_Z - E), (SP_SCREW[0], SP_SCREW[1], SP_Z + 0.3), 2.6 + E)]
             + [xform(box((29.68 - E, y0 - E, -E), (32.58 + E, y1 + E, 1.99 + 0.25 + 1.6 + E)), SP_M) for y0, y1 in LIP_Y]),
@@ -622,6 +647,8 @@ asm.feature("tray", "baffle", box((TX0 + 0.1, HY1 + 1.1, FLR1 + 0.1), (41.9, HY1
 QT = ck.PlugSpec("STEMMA QT (JST-SH 4p) plug + 28 AWG bend", "concept_truewedge 4.5 / acid A6", width=8.0, height=4.5, length=12.0)
 asm.connector("Sparkle Motion Mini", "STEMMA QT", QT, tf(SP_M, [(13.78, 0.57, 1.99 + 1.48)])[0], (0, -1, 0), (0, 0, 1))
 asm.connector("OLED 4741", "STEMMA QT up-slope", QT, tuple((O_M @ [35.12, 23.48, 3.05, 1])[:3]), tuple(P(0, 1, 0) - P(0, 0, 0)), NRM)
+for nm, fx in HUB_SOCK.items():
+    asm.connector("STEMMA hub 5625", nm, QT, (HUBX0 + fx, HUBY0 + 8.82, HUBZ + 5.87), (0, 0, 1), (1, 0, 0))
 asm.connector("Rotary encoder 5880", "STEMMA QT up-slope", QT, tuple((E_M @ [25.34, 12.7, 3.05, 1])[:3]), MP[:3, 1], NRM)
 USBC = ck.PlugSpec("USB-C plug overmold", "survey_usbc (12.34 x 6.5 x 30)", width=12.34, height=6.5, length=30.0)
 asm.connector("USB-C 5993", "USB-C receptacle", USBC, (L - 1.3, USB_MOUTH[0], USB_MOUTH[1]), (1, 0, 0), (0, 0, 1))
@@ -654,7 +681,7 @@ for i, (y, z) in enumerate(USB_W):
 
 # --- retention (each part must be stopped in +-x, +-y, +-z)
 for n in ("PowerBoost 1000C", "Sparkle Motion Mini", "USB-C 5993", "Earbud jack 35RM3LS", "Pod lead TB3M", "Power switch PVB3F230SS3R1",
-          "Rotary encoder 5880", "OLED 4741"):
+          "Rotary encoder 5880", "OLED 4741", "STEMMA hub 5625"):
     asm.retain(n, travel=1.0)
 asm.retain("18650 cell 35E", travel=2.5)
 asm.retain("18650 holder BH-18650-W", travel=1.2, free={"+z": "epoxied to the floor (MPD BH-18650-W: glue or tape mount)"})
@@ -677,10 +704,20 @@ for n, why in (("Sparkle USB-C", "unused: 5 V comes in through MF-R110 to JP1; f
                ("PowerBoost micro-USB", "unused: charging comes from the #5993 on the end wall"),
                ("PowerBoost JST-PH", "unused: the cell is soldered to BAT/GND through an inline JST-PH pair"),
                ("encoder down-slope STEMMA QT", "unused: the OLED cable plugs into the up-slope socket"),
+               ("hub sockets 1 and 4", "spare (passive 5-port hub; 3 sockets used)"),
                ("OLED down-slope STEMMA QT", "unused: the cable uses the up-slope socket (toward the Sparkle)")):
     rep.info("zones", n, why)
 
 # ============================================================== stage assemblies (zones only): S2 = hood off, S3 = hood on the bench
+SOCK_PV = ck.ToolSpec("3/8-in long socket for the PVB3 nut [u]", "Facom J.22LA 60 long (RS 2359706); OD [u], D30 assumed; + extension", od=30.0, length=100.0)
+# S1: power switch nut tightened before the hub goes in (assembly order: switch, then hub)
+s1 = ck.Assembly(report=rep, floor_z=-FEET)
+s1.add_printed("tray", tray)
+for n, g in parts.items():
+    if n not in hood_parts and n not in ("STEMMA hub 5625", "hub screws"):
+        s1.add_part(n, g)
+s1.add_zone(ck.socket_zone("[S1 before the hub] PVB3 nut long socket along the axis", SOCK_PV, (L - EW - 0.01, PV[0], PV[1]), (-1, 0, 0),
+                           owners=("Power switch PVB3F230SS3R1",)))
 s2 = ck.Assembly(report=rep, floor_z=-FEET)
 s2.add_printed("tray", tray)
 for n, g in parts.items():
@@ -688,14 +725,14 @@ for n, g in parts.items():
         s2.add_part(n, g)
 SOCK_TB = ck.ToolSpec("Facom R.9/16 1/4-in socket on an extension", "RS 2360901 (D18.7 x 22); extension modelled at D18.7", od=18.7, length=128.0)
 s2.add_zone(ck.socket_zone("[S2 hood off] TB3M nut socket along the axis", SOCK_TB, (L - EW - 0.5, TB[0], TB[1]), (-1, 0, 0), owners=("Pod lead TB3M",)))
-SOCK_PV = ck.ToolSpec("3/8-in long socket for the PVB3 nut [u]", "Facom J.22LA 60 long (RS 2359706); OD [u], D30 assumed; + extension", od=30.0, length=100.0)
-s2.add_zone(ck.socket_zone("[S2 hood off] PVB3 nut long socket along the axis", SOCK_PV, (L - EW - 0.01, PV[0], PV[1]), (-1, 0, 0),
-                           owners=("Power switch PVB3F230SS3R1",)))
 for i, (x, y, _) in enumerate(PB_W):
     s2.add_zone(driver_zone("[S2 hood off] PowerBoost screw %d driver" % (i + 1), (x, y, PB_TOPZ + 1.6), (0, 0, 1), ("PowerBoost screws",), WIHA,
                             "klium.nl / ehorst.de Wiha 261 listings"))
 s2.add_zone(driver_zone("[S2 hood off] Sparkle screw driver", (SP_SCREW[0], SP_SCREW[1], SP_TOP + 1.6), (0, 0, 1), ("Sparkle screw",), WIHA,
                         "klium.nl / ehorst.de Wiha 261 listings"))
+for i, (x, y) in enumerate(HUB_W):
+    s2.add_zone(driver_zone("[S2 hood off] hub screw %d driver" % (i + 1), (x, y, HUB_TOP + 1.6), (0, 0, 1), ("hub screws",), WIHA,
+                            "klium.nl / ehorst.de Wiha 261 listings"))
 for j, yt in enumerate((4.4, 7.9, 11.4, 14.9)):
     tip = tf(SP_M, [(26.8, yt, 9.85)])[0]
     s2.add_zone(driver_zone("[S2 hood off] terminal screw %d driver" % (j + 1), tip, (0, 0, 1), ("Sparkle Motion Mini",),
@@ -735,8 +772,23 @@ if __name__ == "__main__":
     for ln in summary():
         rep.info("bodies", "summary", ln)
     asm.run_all()
+    s1.check_zones()
     s2.check_zones()
     s3.check_zones()
+    # STEMMA QT cable runs: straight distance between socket mouths + 12 mm plug/bend at each end, x1.2 slack, must fit the cable
+    def tipped(p):
+        q = np.asarray(p, float) + (0, 0, 20.0)
+        c = np.array([0, D, PLATE + 20.0])
+        r = q - c
+        return c + np.array([r[0], r[2], -r[1]])
+    sp = np.asarray(tf(SP_M, [(13.78, 0.57, 1.99 + 1.48)])[0], float)
+    hub = {nm: np.array((HUBX0 + fx, HUBY0 + 8.82, HUBZ + 5.87)) for nm, fx in HUB_SOCK.items()}
+    oled = np.asarray((O_M @ [35.12, 23.48, 3.05, 1])[:3]); enc = np.asarray((E_M @ [25.34, 12.7, 3.05, 1])[:3])
+    for nm, a, b, length in (("Sparkle -> hub", sp, hub["to Sparkle"], 100.0),
+                             ("hub -> OLED (hood closed)", hub["to OLED"], oled, 200.0), ("hub -> OLED (hood tipped back)", hub["to OLED"], tipped(oled), 200.0),
+                             ("hub -> encoder (hood closed)", hub["to encoder"], enc, 200.0), ("hub -> encoder (hood tipped back)", hub["to encoder"], tipped(enc), 200.0)):
+        need = (np.linalg.norm(a - b) + 24.0) * 1.2
+        (rep.ok if need <= length else rep.fail)("paths", "cable " + nm, "needs %.0f mm of %.0f mm cable" % (need, length))
     report_path = os.path.join(OUT_DIR, "truewedge_report.txt")
     txt = rep.text()
     with open(report_path, "w", encoding="utf-8") as f:
