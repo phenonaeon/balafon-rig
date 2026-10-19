@@ -67,6 +67,7 @@ These are, in order:
 Tools: soldering iron; PH0 screwdriver (e.g. Wiha 261 PH0 × 40); 9/16" socket on an extension (mini-XLR nut); a socket for the switch nut (size to confirm on arrival); 1/2" spanner (jack nut).
 
 ## 2. Print (PETG, not PLA)
+- **One upload:** `truewedge_plate.stl` has both parts laid out on one plate, 112 × 168 × 51 mm. It fits all three UVic printers (Ultimaker 3 215 × 215, S5, Bambu X1E); all three do PETG. Ask for **PETG** and **no supports**.
 - `truewedge_tray.stl`: floor down.
 - `truewedge_hood.stl`: UI face down. The STL is already in print orientation.
 - Settings: 4+ walls, 25–40 % infill, **no supports**. About 33 g + 64 g.
