@@ -115,10 +115,10 @@ def release_displays():
 
 
 def open_screen(i2c, dim_ms, now):
-    """The SSD1306 on the shared I2C bus, or an exception if it (or its libraries) is missing."""
+    """The #4741 SSD1327 (1.5" 128x128 grayscale) on the shared I2C bus, or an exception if it (or its libraries) is missing."""
     import displayio
     import terminalio
-    import adafruit_displayio_ssd1306
+    import adafruit_ssd1327
     from adafruit_display_text import label
     from i2cdisplaybus import I2CDisplayBus
 
@@ -132,7 +132,7 @@ def open_screen(i2c, dim_ms, now):
     if not addrs:
         raise RuntimeError("no OLED at 0x3D or 0x3C")
     bus = I2CDisplayBus(i2c, device_address=addrs[0])
-    display = adafruit_displayio_ssd1306.SSD1306(bus, width=128, height=64, auto_refresh=False)
+    display = adafruit_ssd1327.SSD1327(bus, width=128, height=128, auto_refresh=False)
     group = displayio.Group()
     labels = []
     for i in range(4):

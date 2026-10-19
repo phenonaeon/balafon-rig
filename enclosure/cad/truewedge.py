@@ -21,7 +21,7 @@ Part data (mm; [u] = not on a drawing, measure on arrival): see tasks/truewedge_
 | Adafruit #5993 | PCB 30.48 x 15.24 x 1.57; shell 8.94 x 3.17 from 4.00 to 10.87 above the PCB bottom; holes D2.5 at (2.54|27.94, 2.54|12.70) | usbc5993.stl |
 | Mini Sparkle Motion | PCB 30.48 x 19.75 x 1.99; terminal block frame x 23.0..30.6 y 2.9..16.9 top 9.85; QT socket on the y = 0 edge | sparkle.stl, wedge.py |
 | PowerBoost 1000C | frame -0.28..36.10 x 22.86; holes D2.5 (2.54, 2.54/20.32), D2.3 (33.91, 5.18/18.32) | powerboost.stl |
-| #5880 encoder / #938 OLED | Adafruit CAD (encoder.3mf, oled938.stl) | Adafruit |
+| #5880 encoder / #4741 OLED | Adafruit CAD (encoder.3mf, oled4741.stl) | Adafruit |
 | ISO 7049 ST2.2 | dk 4.0, k 1.6; holes 0.82-0.86 d1, bosses D5.2, engagement >= 1.7 d1 | budget sec. 1 |
 """
 import math
@@ -103,7 +103,7 @@ TIE_Z = (10.0, 23.5)
 
 # hood UI (budget sec. 4.4)
 EX0, VE, EW_PCB = WALL + G, 26.0, -8.5
-OX0, VO, OW_PCB = 40.95, 20.0, -3.0
+OX0, VO, OW_PCB = 35.0, 14.0, -3.0      # OLED #4741: left of the switch body; screws on its low edge, fixed lip on its high edge; 1.67 skin over the screw tips
 RIB_X = (25.0, 80.0)
 
 # screws
@@ -346,21 +346,27 @@ parts["knob D25 [u]"] = difference(pcyl(*SHAFT, KNOB_W0, KNOB_W0 + 16.0, 12.5, 6
                                    [pcyl(*SHAFT, KNOB_W0 - 0.1, KNOB_W0 + 12.0, 3.05, 48), pcyl(*SHAFT, KNOB_W0 - 0.1, BUSH_TOP + 1.1, 4.5, 48)])
 hood_parts += ["Rotary encoder 5880", "knob D25 [u]"] + ["encoder screw %d" % (i + 1) for i in ENC_SCREWED]
 
-# --- OLED #938 (landscape; frame x -> x, frame y -> -v, frame z -> -w; glass toward the hood)
-O_M = MP @ np.array([[1, 0, 0, OX0], [0, -1, 0, VO + 33.02], [0, 0, -1, OW_PCB], [0, 0, 0, 1.0]])
-OLED_HOLES = [(x, y) for x in (2.54, 33.02) for y in (2.54, 30.48)]
-om = load("oled938.stl")
-parts["OLED 938"] = xform(union(comp_hulls(om, lambda b: (b[1] - b[0])[0] > 35 and (b[1] - b[0])[2] < 1.7 and b[0][2] > -0.01)
-                                + [pcb((35.56, 33.02, 1.57), [(x, y, 1.25) for x, y in OLED_HOLES])]), O_M)
-connectors["OLED 938"] = ("STEMMA QT left", "STEMMA QT right")
-OLED_W = [(OX0 + x, VO + 33.02 - y) for x, y in OLED_HOLES]
-OLED_SCREWED = [0, 2]            # frame-y 2.54 holes (2.59 from the glass); the 30.48 holes are 2.35 from it: no boss fits
-OLED_LIP_X = (8.0, 28.0)         # frame x of the fixed C-lip over the PCB edge at frame y 33.02 (no parts there on either face)
-GLASS = (OX0 + 0.58, VO + 33.02 - 28.13, OX0 + 34.98, VO + 33.02 - 5.13)
+# --- OLED #4741 1.5" 128x128 grayscale (portrait on the slope; Adafruit CAD shifted +5.08 in frame y so the PCB is
+# y 0..46.99; frame x -> x, frame y -> -v, frame z -> -w; glass 33.8 x 36.5 x 1.1 toward the hood). All 4 holes are
+# 2.45..2.96 from the glass. Low edge (frame y 44.45, v = VO + 2.5): 2 screws, bosses offset 0.1 away from the glass.
+# High edge (frame y 0, v = VO + OL): a fixed C-lip (a real driver can't reach screws that high: back wall).
+OL = 46.99
+O_M = MP @ np.array([[1, 0, 0, OX0], [0, -1, 0, VO + OL], [0, 0, -1, OW_PCB], [0, 0, 0, 1.0]])
+OLED_HOLES = [(x, y) for x in (2.54, 33.02) for y in (2.54, 44.45)]
+om = load("oled4741.stl")
+om.apply_translation((0, 5.08, 0))
+parts["OLED 4741"] = xform(union(comp_hulls(om, lambda b: (b[1] - b[0])[0] > 35 and (b[1] - b[0])[2] < 1.7 and b[0][2] > -0.01)
+                                + [pcb((35.56, OL, 1.57), [(x, y, 1.25) for x, y in OLED_HOLES])]), O_M)
+connectors["OLED 4741"] = ("STEMMA QT right",)
+OLED_W = [(OX0 + x, VO + OL - y) for x, y in OLED_HOLES]
+OLED_SCREWED = [1, 3]
+OLED_LIP_X = (8.0, 28.0)         # frame x of the high-edge C-lip (no parts within 5 mm of that edge on either face)
+VE_EDGE = VO + OL                # high PCB edge in v
+GLASS = (OX0 + 1.01, VO + OL - 42.00, OX0 + 34.81, VO + OL - 5.50)
 for i in OLED_SCREWED:
     x, v = OLED_W[i]
     parts["OLED screw %d" % (i + 1)] = screw(P(x, v, OW_PCB - 1.57), NRM, 5.0, M16)
-hood_parts += ["OLED 938"] + ["OLED screw %d" % (i + 1) for i in OLED_SCREWED]
+hood_parts += ["OLED 4741"] + ["OLED screw %d" % (i + 1) for i in OLED_SCREWED]
 
 # --- magnets
 for k, (x, y) in MAGS.items():
@@ -405,11 +411,10 @@ for i in OLED_SCREWED:
     x, v = OLED_W[i]
     hood_add.append(pcyl(x, v, OW_PCB, 0.2, 1.5, 32))
     hood_cut.append(pcyl(x, v, OW_PCB - 0.1, OW_PCB - 1.57 + 5.0 + 0.3, 0.65, 24))     # 0.3 past the screw tip, 1.67 skin
-# C-lip: seat (hood -> PCB front, frame y 31.2.., 3.07 from the glass), post 0.3 beyond the PCB edge, lip 0.8 over the PCB back (0.25 play)
-OL_V0 = VO + 33.02 - 35.12                                         # post outer face (frame y 35.12)
-oled_lip = union([pbox((OX0 + OLED_LIP_X[0], VO + 33.02 - 35.12, OW_PCB), (OX0 + OLED_LIP_X[1], VO + 33.02 - 31.2, 0.2)),
-                  pbox((OX0 + OLED_LIP_X[0], VO + 33.02 - 35.12, OW_PCB - 1.57 - 0.25 - 1.6), (OX0 + OLED_LIP_X[1], VO + 33.02 - 33.32, 0.2)),
-                  pbox((OX0 + OLED_LIP_X[0], VO + 33.02 - 35.12, OW_PCB - 1.57 - 0.25 - 1.6), (OX0 + OLED_LIP_X[1], VO + 33.02 - 32.22, OW_PCB - 1.57 - 0.25))])
+# C-lip at the high edge: seat under the PCB face (v edge-1.82..), post 0.3 past the edge, lip 0.8 over the PCB back (0.25 play)
+oled_lip = union([pbox((OX0 + OLED_LIP_X[0], VE_EDGE - 1.82, OW_PCB), (OX0 + OLED_LIP_X[1], VE_EDGE + 2.1, 0.2)),
+                  pbox((OX0 + OLED_LIP_X[0], VE_EDGE + 0.3, OW_PCB - 1.57 - 0.25 - 1.6), (OX0 + OLED_LIP_X[1], VE_EDGE + 2.1, 0.2)),
+                  pbox((OX0 + OLED_LIP_X[0], VE_EDGE - 0.8, OW_PCB - 1.57 - 0.25 - 1.6), (OX0 + OLED_LIP_X[1], VE_EDGE + 2.1, OW_PCB - 1.57 - 0.25))])
 hood_add.append(oled_lip)
 hood_cut.append(pbox((GLASS[0] + 1.5, GLASS[1] + 1.5, -1.0), (GLASS[2] - 1.5, GLASS[3] - 1.5, TOP + 1.0)))
 # cell-retention ribs (2.1 above the cell top)
@@ -562,13 +567,17 @@ for i in ENC_SCREWED:
     asm.contact(n, "Rotary encoder 5880", pcyl(x, v, EW_PCB - 1.57 - 1.6 - E, EW_PCB + E, 2.0 + E), "screw head clamps the PCB; shank in its D2.5 hole")
     thread(n, "hood", pcyl(x, v, EW_PCB - 1.57 - 0.1, EW_PCB + 5.5, 1.1 + E), TF)
 asm.contact("knob D25 [u]", "Rotary encoder 5880", pcyl(*SHAFT, KNOB_W0 - 0.2, KNOB_W0 + 12.0 + E, 3.05 + E), "knob bore on the D-shaft")
-asm.contact("OLED 938", "hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 1.57, OW_PCB + 0.3, 1.5 + E) for i in OLED_SCREWED]
-            + [pbox((OX0 + OLED_LIP_X[0] - E, VO + 33.02 - 35.12 - E, OW_PCB - 1.57 - 0.25 - 1.6 - E), (OX0 + OLED_LIP_X[1] + E, VO + 33.02 - 30.0, 0.3))]),
-            "PCB seats on 2 bosses and the C-lip seat; its other edge sits in the fixed C-lip (0.25 play under the lip, 0.3 to the post). Boss zones stop 0.3 into the glass layer and the lip zone 1.87 short of the glass edge, so the glass gaps are still checked")
+asm.contact("OLED 4741", "hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 1.57, OW_PCB + 0.3, 1.5 + E) for i in OLED_SCREWED]
+            + [pbox((OX0 + OLED_LIP_X[0] - E, VE_EDGE - 2.0, OW_PCB - 1.57 - 0.25 - 1.6 - E), (OX0 + OLED_LIP_X[1] + E, VE_EDGE + 2.1 + E, 0.3))]),
+            "PCB seats on 2 low-edge screw bosses and the high-edge C-lip seat; its high edge sits in the fixed lip (0.25 play)")
+asm.clearance_zone("OLED 4741", "hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 0.5, 0.3, 4.0) for i in OLED_SCREWED]), 0.9,
+                   "low-edge screw bosses (D3.0 for M1.6) sit 0.95 from the glass edge: the hole is 2.45 from the glass on #4741; the glass edge is a passive panel frame, nothing moves there")
+asm.allow_overhang("hood", "OLED C-lip", pbox((OX0 + OLED_LIP_X[0] - 0.5, VE_EDGE - 1.3, OW_PCB - 1.57 - 0.25 - 2.2), (OX0 + OLED_LIP_X[1] + 0.5, VE_EDGE + 2.6, OW_PCB - 1.57 + 0.3)),
+                   "fixed lip over the OLED PCB high edge: 1.1 cantilever (prints flat: print-up is -w)", cantilever=1.4)
 for i in OLED_SCREWED:
     x, v = OLED_W[i]
     n = "OLED screw %d" % (i + 1)
-    asm.contact(n, "OLED 938", pcyl(x, v, OW_PCB - 1.57 - 1.3 - E, OW_PCB + 0.3, 1.6 + E), "screw head clamps the PCB; shank in its D2.5 hole")
+    asm.contact(n, "OLED 4741", pcyl(x, v, OW_PCB - 1.57 - 1.3 - E, OW_PCB + 0.3, 1.6 + E), "screw head clamps the PCB; shank in its D2.5 hole")
     thread(n, "hood", pcyl(x, v, OW_PCB - 1.57 - 0.1, OW_PCB - 1.57 + 5.0 + 0.1, 0.8 + E), TF)
 for k, (x, y) in MAGS.items():
     asm.contact("magnet %s" % k, "hood", cylinder((x, y, PLATE + MAG_GAP - 0.1), (x, y, PLATE + MAG_GAP + MAG_H + E), POCKET_R + E),
@@ -586,7 +595,7 @@ asm.hole("encoder bushing hole", "hood", "Rotary encoder 5880", P(*SHAFT, 0.0), 
 
 # --- thin / overhang allowances (typed, with limits; a stale one fails)
 asm.allow_thin("hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 0.2, 0.3, 1.7) for i in OLED_SCREWED]), 0.8,
-               "M1.6 thread-forming boss D3.0 = 1.875 d1 (Screwerk PET 1.85 d1); 1.09 from the OLED glass (A7)")
+               "M1.6 thread-forming boss D3.0 = 1.875 d1 (Screwerk PET 1.85 d1); >=0.95 from the OLED glass (A7)")
 asm.allow_thin("tray", xcyl(USB_PCB_BACK + 1.4, L - CB_D + 0.1, USB_W[0], CB_R + 0.3), 0.5,
                "compression spacer (not threaded) beside the board's 0603 (1.05 clear): D4.2 around the D2.7 + roof bore; its counterbore floor ring is 1.3")
 asm.allow_thin("tray", union([xcyl(USB_PCB_BACK + 1.4, L - EW + 0.2, c, 3.4) for c in USB_W[1:]]), 1.4,
@@ -595,8 +604,6 @@ for nm, cs, br in (("earbud jack hole roof", JK_HOLE, 3.5), ("TB3M hole roof", T
     b = cs.bounds()
     asm.allow_overhang("tray", nm, box((L - EW - 0.5, b[0] - 0.5, (b[1] + b[3]) / 2), (L + 0.5, b[2] + 0.5, b[3] + 0.5)),
                        "horizontal hole roof: teardrop flanks + short flat bridge", cantilever=1.5, bridge=br)
-asm.allow_overhang("hood", "OLED C-lip", pbox((OX0 + OLED_LIP_X[0] - 0.5, VO + 33.02 - 35.6, OW_PCB - 1.57 - 0.25 - 2.2), (OX0 + OLED_LIP_X[1] + 0.5, VO + 33.02 - 31.7, OW_PCB - 1.57 + 0.3)),
-                   "fixed lip over the OLED PCB edge: 1.1 cantilever (prints flat: print-up is -w)", cantilever=1.4)
 asm.allow_overhang("tray", "USB slot + sleeve roof", box((SLEEVE_X0 - 0.5, sb[0] - 0.5, USB_MOUTH[1]), (L + 0.5, sb[2] + 0.5, sb[3] + 0.5)),
                    "flat 9.6 bridge over the USB-C shell slot (survey_usbc: flat top is fine in PETG)", cantilever=1.5, bridge=10.5)
 for i, (y, z) in enumerate(USB_W):
@@ -625,8 +632,7 @@ asm.feature("tray", "baffle", box((TX0 + 0.1, HY1 + 1.1, FLR1 + 0.1), (41.9, HY1
 # --- zones in use (final assembly; hood on)
 QT = ck.PlugSpec("STEMMA QT (JST-SH 4p) plug + 28 AWG bend", "concept_truewedge 4.5 / acid A6", width=8.0, height=4.5, length=12.0)
 asm.connector("Sparkle Motion Mini", "STEMMA QT", QT, tf(SP_M, [(13.78, 0.57, 1.99 + 1.48)])[0], (0, -1, 0), (0, 0, 1))
-asm.connector("OLED 938", "STEMMA QT left", QT, tuple((O_M @ [0.44, 16.51, 3.05, 1])[:3]), (-1, 0, 0), NRM)
-asm.connector("OLED 938", "STEMMA QT right", QT, tuple((O_M @ [35.12, 16.51, 3.05, 1])[:3]), (1, 0, 0), NRM)
+asm.connector("OLED 4741", "STEMMA QT right", QT, tuple((O_M @ [35.12, 23.48, 3.05, 1])[:3]), (1, 0, 0), NRM)
 asm.connector("Rotary encoder 5880", "STEMMA QT up-slope", QT, tuple((E_M @ [25.34, 12.7, 3.05, 1])[:3]), MP[:3, 1], NRM)
 USBC = ck.PlugSpec("USB-C plug overmold", "survey_usbc (12.34 x 6.5 x 30)", width=12.34, height=6.5, length=30.0)
 asm.connector("USB-C 5993", "USB-C receptacle", USBC, (L - 1.3, USB_MOUTH[0], USB_MOUTH[1]), (1, 0, 0), (0, 0, 1))
@@ -659,7 +665,7 @@ for i, (y, z) in enumerate(USB_W):
 
 # --- retention (each part must be stopped in +-x, +-y, +-z)
 for n in ("PowerBoost 1000C", "Sparkle Motion Mini", "USB-C 5993", "Earbud jack 35RM3LS", "Pod lead TB3M", "Power switch PVB3F230SS3R1",
-          "Rotary encoder 5880", "OLED 938"):
+          "Rotary encoder 5880", "OLED 4741"):
     asm.retain(n, travel=1.0)
 asm.retain("18650 cell 35E", travel=2.5)
 asm.retain("18650 holder BH-18650-W", travel=1.2, free={"+z": "epoxied to the floor (MPD BH-18650-W: glue or tape mount)"})
@@ -681,7 +687,8 @@ for n, why in (("Sparkle USB-C", "unused: 5 V comes in through MF-R110 to JP1; f
                ("Sparkle D13 JST-SH", "unused (no piezo)"),
                ("PowerBoost micro-USB", "unused: charging comes from the #5993 on the end wall"),
                ("PowerBoost JST-PH", "unused: the cell is soldered to BAT/GND through an inline JST-PH pair"),
-               ("encoder down-slope STEMMA QT", "unused: the OLED cable plugs into the up-slope socket")):
+               ("encoder down-slope STEMMA QT", "unused: the OLED cable plugs into the up-slope socket"),
+               ("OLED left STEMMA QT", "unused: its plug zone would run into the encoder; the cable uses the right socket")):
     rep.info("zones", n, why)
 
 # ============================================================== stage assemblies (zones only): S2 = hood off, S3 = hood on the bench

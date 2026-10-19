@@ -6,7 +6,7 @@ Each item has a one-line rationale. **Decided** items don't change without the u
 - **12 NeoPixel pods:** one light per blade; tied at the blade's cord crossing (node) so they don't detune it. *Decided.*
 - **Pod lead: mini-XLR (Switchcraft TB3M + TA3FLX):** latches, 5,000 cycles, can't short while plugging in. *Decided.*
 - **Rotary encoder #5880:** one dial for speed, piece and modes; already bought. *Decided.*
-- **1.3" OLED #938:** readable from the seat; plugs in with no soldering. *Decided.*
+- **1.5" OLED #4741 (128×128 grayscale, SSD1327):** bigger than the 1.3", still plugs in with no soldering and has an official CircuitPython library. *Decided 2026-10-18* (the 2.42" #2719 was rejected: SPI kit, resistor rework, unconfirmed driver).
 - **Earbud jack Switchcraft 35RM3LS:** the click must be in the ear to beat the balafon; a metal panel jack survives plugging. *Decided.*
 - **18650 Samsung 35E protected in an MPD holder:** built in, swappable, about 9 h. *Decided.*
 - **PowerBoost 1000C:** charges and runs at once; its USB-C alternative stalls on load steps. *Decided.*

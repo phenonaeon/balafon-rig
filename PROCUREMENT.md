@@ -18,7 +18,7 @@ Revised 2026-10-16 for the clean-sheet wedge box (decisions in `tasks/survey_int
 | Qty | DigiKey # | Part | US$ each |
 |---|---|---|---|
 | 1 | 1528-1349-ND | Adafruit PowerBoost 1000C | 19.95 |
-| 1 | 1528-1512-ND | Adafruit 938 OLED 1.3" 128×64, STEMMA QT | 19.95 |
+| 1 | 1528-4741-ND | Adafruit #4741 OLED 1.5" 128×128 grayscale (SSD1327), STEMMA QT, no soldering | 22.50 |
 | 1 | BH-18650-W-ND | MPD BH-18650-W holder, for protected cells, 6" leads | 3.64 |
 | 2 | 1528-4210-ND | STEMMA QT cable 100 mm | ≈0.95 |
 | 2 | 1528-6406-ND | JST SH 3-pin plug-plug 200 mm (pod chain spares) | ≈0.95 |
@@ -34,7 +34,7 @@ Revised 2026-10-16 for the clean-sheet wedge box (decisions in `tasks/survey_int
 | 1 | TA3FLX-ND | Switchcraft TA3FLX mini-XLR cable female (pins 1 = GND, 2 = 5V, 3 = data) | 14.22 |
 | 1 | 141-PVB3F230SS3R1-ND | E-Switch PVB3 16 mm latching anti-vandal, SPDT: **power**, pressed in = ON (500k cycles, keyed, IP67; LED ring unused) | 20.47 |
 
-Total ≈ US$120, **over the free-shipping line**.
+Total ≈ US$123, **over the free-shipping line**.
 Dropped from earlier lists: #5978 USB-C plug link, EG1218 slide switch, PS1240 piezo (masked by the balafon), the 18650 (DigiKey won't ship it), spare pods.
 Optional: Adafruit #372 10 kΩ thermistor to replace the PowerBoost's 15 kΩ TS resistor (charging only allowed when the cell is about 6–41 °C).
 

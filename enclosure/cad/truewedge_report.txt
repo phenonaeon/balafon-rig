@@ -1,13 +1,13 @@
 == truewedge (true-wedge magnetic clamshell, 2026-10-18) ==
 
-[PASS] bodies  (30.75 s)
+[PASS] bodies  (31.61 s)
   INFO summary: outer: L 112.10 x D 76.20 x H 31.50 (front) / 58.98 (back) mm + 2.5 feet; knob top z 64.69
-  INFO summary: printed volumes: hood 58.7 cm3, tray 24.3 cm3 (PETG ~75 g / 31 g)
+  INFO summary: printed volumes: hood 57.7 cm3, tray 24.3 cm3 (PETG ~73 g / 31 g)
   INFO summary: steel plate 319 g
   INFO summary: hood print box [112.1, 89.5, 51.2]
   PASS tray: one body, 24.30 cm3
   PASS tray: no neck thinner than 0.80 mm (erosion stays one body)
-  PASS hood: one body, 58.67 cm3
+  PASS hood: one body, 57.68 cm3
   PASS hood: no neck thinner than 0.80 mm (erosion stays one body)
 [PASS] interference  (0.29 s)
   PASS tray x PowerBoost screws: overlap only inside the declared zone
@@ -19,14 +19,14 @@
   PASS hood x encoder screw 1: overlap only inside the declared zone
   PASS hood x encoder screw 2: overlap only inside the declared zone
   PASS hood x encoder screw 4: overlap only inside the declared zone
-  PASS hood x OLED screw 1: overlap only inside the declared zone
-  PASS hood x OLED screw 3: overlap only inside the declared zone
-  PASS all: 81 close pairs tested exactly, no overlap > 1e-05 mm3
-[PASS] clearance  (1.31 s)
-  PASS part-part (min 1.00): 28 pairs within reach; tightest: 18650 holder BH-18650-W x Earbud jack 35RM3LS 1.010; 18650 holder BH-18650-W x Rotary encoder 5880 1.010; 18650 holder BH-18650-W x cell lead zone left (outside zones) 1.010
+  PASS hood x OLED screw 2: overlap only inside the declared zone
+  PASS hood x OLED screw 4: overlap only inside the declared zone
+  PASS all: 79 close pairs tested exactly, no overlap > 1e-05 mm3
+[PASS] clearance  (1.43 s)
+  PASS part-part (min 1.00): 28 pairs within reach; tightest: 18650 holder BH-18650-W x Earbud jack 35RM3LS 1.010; 18650 holder BH-18650-W x OLED screw 2 1.010; 18650 holder BH-18650-W x OLED screw 4 1.010
   PASS part-printed (min 1.00): 62 pairs within reach; tightest: hood x knob D25 [u] 1.000; hood x 18650 cell 35E 1.010; hood x 18650 holder BH-18650-W 1.010
   PASS printed-printed (min 0.30): 1 pairs within reach; tightest: tray x hood 0.310
-[PASS] holes  (1.99 s)
+[PASS] holes  (1.98 s)
   PASS earbud jack hole (Earbud jack 35RM3LS in tray): through; min per-side clearance 0.278 (need 0.25), roof +0.20 ok
   PASS TB3M D-hole (Pod lead TB3M in tray): through; min per-side clearance 0.277 (need 0.25), roof +0.20 ok
   PASS PVB3 double-D cutout (Power switch PVB3F230SS3R1 in tray): through; min per-side clearance 0.276 (need 0.25), roof +0.20 ok
@@ -36,10 +36,10 @@
   PASS USB screw 3 through wall + spacer (USB screw 3 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
   PASS USB screw 4 through wall + spacer (USB screw 4 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
   PASS encoder bushing hole (Rotary encoder 5880 in hood): through; min per-side clearance 0.280 (need 0.25)
-[PASS] thickness  (40.40 s)
+[PASS] thickness  (40.05 s)
   PASS tray: 204221 rays (res 0.50), thinnest 0.542, min 1.60
-  PASS hood: 293000 rays (res 0.50), thinnest 0.845, min 1.60
-[PASS] overhang  (1.78 s)
+  PASS hood: 286577 rays (res 0.50), thinnest 0.845, min 1.60
+[PASS] overhang  (2.07 s)
   PASS tray earbud jack hole roof: 1 region(s); worst bridge 2.47
   PASS tray TB3M hole roof: 1 region(s); worst bridge 3.10
   PASS tray PVB3 cutout roof: 7 region(s); worst cantilever 0.37, bridge 7.42
@@ -64,7 +64,7 @@
   PASS hood exhaust slot x38: 4 region(s); worst bridge 2.00, cantilever 0.55
   PASS hood exhaust slot x42: 4 region(s); worst bridge 2.00, cantilever 0.55
   PASS hood: 256 layers of 0.20, 33 overhang region(s), all allowed
-[PASS] features  (0.00 s)
+[PASS] features  (0.01 s)
   PASS hood cell rib x25: present
   PASS hood cell rib x80: present
   PASS hood magnet boss BL: present
@@ -72,15 +72,15 @@
   PASS hood magnet boss FR: present
   PASS tray tie-off bar: present
   PASS tray baffle: present
-[PASS] zones  (0.06 s)
+[PASS] zones  (0.07 s)
   INFO Sparkle USB-C: unused: 5 V comes in through MF-R110 to JP1; firmware is updated over WiFi or with the board out (1 screw)
   INFO Sparkle D13 JST-SH: unused (no piezo)
   INFO PowerBoost micro-USB: unused: charging comes from the #5993 on the end wall
   INFO PowerBoost JST-PH: unused: the cell is soldered to BAT/GND through an inline JST-PH pair
   INFO encoder down-slope STEMMA QT: unused: the OLED cable plugs into the up-slope socket
+  INFO OLED left STEMMA QT: unused: its plug zone would run into the encoder; the cable uses the right socket
   PASS plug zone Sparkle Motion Mini STEMMA QT plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
-  PASS plug zone OLED 938 STEMMA QT left plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
-  PASS plug zone OLED 938 STEMMA QT right plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
+  PASS plug zone OLED 4741 STEMMA QT right plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
   PASS plug zone Rotary encoder 5880 STEMMA QT up-slope plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
   PASS plug zone USB-C 5993 USB-C receptacle plug: clear [USB-C plug overmold (width 12.34, height 6.5, length 30, bend_room 0; survey_usbc (12.34 x 6.5 x 30))]
   PASS plug zone earbud plug: clear [right-angle 3.5 mm earbud plug D14 (width 14, height 14, length 25, bend_room 0; survey_jack (D14 x 25))]
@@ -107,9 +107,9 @@
   PASS tool zone [S3 hood on bench] encoder screw 1 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
   PASS tool zone [S3 hood on bench] encoder screw 2 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
   PASS tool zone [S3 hood on bench] encoder screw 4 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
-  PASS tool zone [S3 hood on bench] OLED screw 1 driver: clear [Wiha PicoFinish 261 PH0 x 40 (fits M1.6 PT pan heads) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
-  PASS tool zone [S3 hood on bench] OLED screw 3 driver: clear [Wiha PicoFinish 261 PH0 x 40 (fits M1.6 PT pan heads) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
-[PASS] retention  (4.40 s)
+  PASS tool zone [S3 hood on bench] OLED screw 2 driver: clear [Wiha PicoFinish 261 PH0 x 40 (fits M1.6 PT pan heads) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S3 hood on bench] OLED screw 4 driver: clear [Wiha PicoFinish 261 PH0 x 40 (fits M1.6 PT pan heads) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+[PASS] retention  (4.61 s)
   PASS PowerBoost 1000C +x: stopped by PowerBoost screws after <= 0.05 mm
   PASS PowerBoost 1000C -x: stopped by PowerBoost screws after <= 0.05 mm
   PASS PowerBoost 1000C +y: stopped by PowerBoost screws after <= 0.05 mm
@@ -152,17 +152,17 @@
   PASS Rotary encoder 5880 -y: stopped by hood after <= 0.05 mm
   PASS Rotary encoder 5880 +z: stopped by hood after <= 0.05 mm
   PASS Rotary encoder 5880 -z: stopped by encoder screw 1 after <= 0.05 mm
-  PASS OLED 938 +x: stopped by OLED screw 1 after <= 0.50 mm
-  PASS OLED 938 -x: stopped by OLED screw 1 after <= 0.50 mm
-  PASS OLED 938 +y: stopped by OLED screw 1 after <= 0.05 mm
-  PASS OLED 938 -y: stopped by hood after <= 0.05 mm
-  PASS OLED 938 +z: stopped by hood after <= 0.05 mm
-  PASS OLED 938 -z: stopped by OLED screw 1 after <= 0.05 mm
+  PASS OLED 4741 +x: stopped by OLED screw 2 after <= 0.50 mm
+  PASS OLED 4741 -x: stopped by OLED screw 2 after <= 0.50 mm
+  PASS OLED 4741 +y: stopped by OLED screw 2 after <= 0.05 mm
+  PASS OLED 4741 -y: stopped by hood after <= 0.05 mm
+  PASS OLED 4741 +z: stopped by hood after <= 0.05 mm
+  PASS OLED 4741 -z: stopped by OLED screw 2 after <= 0.05 mm
   PASS 18650 cell 35E +x: stopped by 18650 holder BH-18650-W after <= 0.05 mm
   PASS 18650 cell 35E -x: stopped by 18650 holder BH-18650-W after <= 0.05 mm
   PASS 18650 cell 35E +y: stopped by 18650 holder BH-18650-W after <= 0.05 mm
   PASS 18650 cell 35E -y: stopped by 18650 holder BH-18650-W after <= 0.05 mm
-  PASS 18650 cell 35E +z: stopped by hood after <= 2.15 mm
+  PASS 18650 cell 35E +z: stopped by OLED screw 2 after <= 1.45 mm
   PASS 18650 cell 35E -z: stopped by 18650 holder BH-18650-W after <= 0.05 mm
   PASS 18650 holder BH-18650-W +x: stopped by 18650 cell 35E after <= 0.05 mm
   PASS 18650 holder BH-18650-W -x: stopped by 18650 cell 35E after <= 0.05 mm
@@ -194,7 +194,7 @@
   PASS hood -z: stopped by steel plate after <= 0.05 mm
 [PASS] snaps  (0.00 s)
   INFO -: no flexing features declared
-[PASS] paths  (30.82 s)
+[PASS] paths  (33.13 s)
   PASS hood lift-off: clear over 500 poses (<= 0.10 mm per step) vs 22 bodies
   PASS hood tip-back onto its back wall: clear over 1723 poses (<= 0.10 mm per step) vs 22 bodies
   PASS cell lift-out (hood off): clear over 300 poses (<= 0.10 mm per step) vs 21 bodies
@@ -210,8 +210,8 @@ EXEMPTIONS (151, every one with its reason):
   [interference] hood x encoder screw 1 inside x 3.69..8.29 y 25.68..32.46 z 28.36..36.67 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
   [interference] hood x encoder screw 2 inside x 24.01..28.61 y 25.68..32.46 z 28.36..36.67 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
   [interference] hood x encoder screw 4 inside x 24.01..28.61 y 44.78..51.55 z 35.31..43.62 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
-  [interference] hood x OLED screw 1 inside x 41.49..45.49 y 45.38..50.91 z 41.14..47.39 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
-  [interference] hood x OLED screw 3 inside x 71.97..75.97 y 45.38..50.91 z 41.14..47.39 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] hood x OLED screw 2 inside x 35.54..39.54 y 13.48..19.02 z 29.53..35.79 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] hood x OLED screw 4 inside x 66.02..70.02 y 13.48..19.02 z 29.53..35.79 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
   [clearance] tray x steel plate zone 0 (min 0.00) at x -1.00..113.10 y -1.00..77.20 z 3.56..6.00 -- tray floor epoxied to the plate (0.04 glue line)
   [clearance] tray x 18650 holder BH-18650-W zone 3 (min 0.00) at x 6.25..86.35 y 4.40..27.70 z 5.60..8.00 -- holder epoxied to the floor (MPD: glue or tape mount)
   [clearance] tray x PowerBoost 1000C zone 7 (min 0.00) at x 2.47..41.44 y 29.14..54.52 z 10.60..12.10 -- PCB seats on its 4 bosses
@@ -244,12 +244,13 @@ EXEMPTIONS (151, every one with its reason):
   [clearance] hood x encoder screw 1 zone 33 (min 0.00) at x 3.69..8.29 y 25.68..32.46 z 28.36..36.67 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
   [clearance] hood x encoder screw 2 zone 35 (min 0.00) at x 24.01..28.61 y 25.68..32.46 z 28.36..36.67 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
   [clearance] hood x encoder screw 4 zone 37 (min 0.00) at x 24.01..28.61 y 44.78..51.55 z 35.31..43.62 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
-  [clearance] hood x OLED 938 zone 39 (min 0.00) at x 40.79..76.67 y 15.59..51.54 z 27.50..44.60 -- PCB seats on 2 bosses and the C-lip seat; its other edge sits in the fixed C-lip (0.25 play under the lip, 0.3 to the post). Boss zones stop 0.3 into the glass layer and the lip zone 1.87 short of the glass edge, so the glass gaps are still checked
-  [clearance] hood x OLED screw 1 zone 41 (min 0.00) at x 41.49..45.49 y 45.38..50.91 z 41.14..47.39 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
-  [clearance] hood x OLED screw 3 zone 43 (min 0.00) at x 71.97..75.97 y 45.38..50.91 z 41.14..47.39 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
-  [clearance] hood x magnet BL zone 44 (min 0.00) at x 2.90..15.70 y 60.50..73.30 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
-  [clearance] hood x magnet BM zone 45 (min 0.00) at x 50.60..63.40 y 60.50..73.30 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
-  [clearance] hood x magnet FR zone 46 (min 0.00) at x 95.45..108.25 y 2.90..15.70 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
+  [clearance] hood x OLED 4741 zone 39 (min 0.00) at x 34.84..70.72 y 13.93..63.02 z 29.39..51.22 -- PCB seats on 2 low-edge screw bosses and the high-edge C-lip seat; its high edge sits in the fixed lip (0.25 play)
+  [clearance] hood x OLED 4741 zone 40 (min 0.90) at x 33.54..72.02 y 11.68..20.50 z 29.95..36.25 -- low-edge screw bosses (D3.0 for M1.6) sit 0.95 from the glass edge: the hole is 2.45 from the glass on #4741; the glass edge is a passive panel frame, nothing moves there
+  [clearance] hood x OLED screw 2 zone 42 (min 0.00) at x 35.54..39.54 y 13.48..19.02 z 29.53..35.79 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] hood x OLED screw 4 zone 44 (min 0.00) at x 66.02..70.02 y 13.48..19.02 z 29.53..35.79 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] hood x magnet BL zone 45 (min 0.00) at x 2.90..15.70 y 60.50..73.30 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
+  [clearance] hood x magnet BM zone 46 (min 0.00) at x 50.60..63.40 y 60.50..73.30 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
+  [clearance] hood x magnet FR zone 47 (min 0.00) at x 95.45..108.25 y 2.90..15.70 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
   [clearance] steel plate x rubber feet zone 2 (min 0.00) at x -1.00..113.10 y -1.00..77.20 z -1.20..1.20 -- adhesive feet under the plate
   [clearance] 18650 holder BH-18650-W x 18650 cell 35E zone 4 (min 0.00) at x 10.35..82.25 y 5.55..26.55 z 7.31..29.31 -- cell sits in the holder's spring contacts (MPD BH-18650-W, made for protected cells)
   [clearance] 18650 holder BH-18650-W x cell lead zone left zone 5 (min 0.00) at x 6.25..8.65 y 11.85..20.25 z 18.80..29.31 -- the lead leaves the holder end here
@@ -266,11 +267,11 @@ EXEMPTIONS (151, every one with its reason):
   [clearance] Rotary encoder 5880 x encoder screw 2 zone 34 (min 0.00) at x 23.11..29.51 y 26.31..34.23 z 25.52..32.94 -- screw head clamps the PCB; shank in its D2.5 hole
   [clearance] Rotary encoder 5880 x encoder screw 4 zone 36 (min 0.00) at x 23.11..29.51 y 45.40..53.32 z 32.47..39.89 -- screw head clamps the PCB; shank in its D2.5 hole
   [clearance] Rotary encoder 5880 x knob D25 [u] zone 38 (min 0.00) at x 11.90..20.40 y 26.69..39.27 z 43.74..59.23 -- knob bore on the D-shaft
-  [clearance] OLED 938 x OLED screw 1 zone 40 (min 0.00) at x 40.69..46.29 y 45.73..52.48 z 38.61..44.63 -- screw head clamps the PCB; shank in its D2.5 hole
-  [clearance] OLED 938 x OLED screw 3 zone 42 (min 0.00) at x 71.17..76.77 y 45.73..52.48 z 38.61..44.63 -- screw head clamps the PCB; shank in its D2.5 hole
+  [clearance] OLED 4741 x OLED screw 2 zone 41 (min 0.00) at x 34.74..40.34 y 13.83..20.59 z 27.00..33.02 -- screw head clamps the PCB; shank in its D2.5 hole
+  [clearance] OLED 4741 x OLED screw 4 zone 43 (min 0.00) at x 65.22..70.82 y 13.83..20.59 z 27.00..33.02 -- screw head clamps the PCB; shank in its D2.5 hole
   [thickness] tray >= 0.50 at x 101.33..110.50 y 41.34..46.54 z 7.79..12.99 -- compression spacer (not threaded) beside the board's 0603 (1.05 clear): D4.2 around the D2.7 + roof bore; its counterbore floor ring is 1.3
   [thickness] tray >= 1.40 at x 101.33..109.30 y 40.54..72.74 z 6.99..23.95 -- compression spacers D6.1 around the D2.7 + 0.2 roof bore (1.5 above it)
-  [thickness] hood >= 0.80 at x 41.79..75.67 y 45.74..50.13 z 42.62..47.07 -- M1.6 thread-forming boss D3.0 = 1.875 d1 (Screwerk PET 1.85 d1); 1.09 from the OLED glass (A7)
+  [thickness] hood >= 0.80 at x 35.84..69.72 y 13.84..18.23 z 31.01..35.47 -- M1.6 thread-forming boss D3.0 = 1.875 d1 (Screwerk PET 1.85 d1); >=0.95 from the OLED glass (A7)
   [overhang] tray earbud jack hole roof (cantilever <= 1.50, bridge <= 3.50) at x 108.60..112.60 y 28.45..39.55 z 15.58..21.70 -- horizontal hole roof: teardrop flanks + short flat bridge
   [overhang] tray TB3M hole roof (cantilever <= 1.50, bridge <= 3.50) at x 108.60..112.60 y 30.66..43.34 z 33.27..39.90 -- horizontal hole roof: teardrop flanks + short flat bridge
   [overhang] tray PVB3 cutout roof (cantilever <= 1.50, bridge <= 7.50) at x 108.60..112.60 y 52.97..70.53 z 38.60..46.78 -- horizontal hole roof: teardrop flanks + short flat bridge
@@ -283,7 +284,7 @@ EXEMPTIONS (151, every one with its reason):
   [overhang] tray tie slot 2 roof (bridge <= 3.50) at x 108.60..112.60 y 23.00..27.00 z 23.00..24.00 -- 3.0 flat bridge over the strap slot
   [overhang] tray Sparkle lip 1 (cantilever <= 1.40) at x 72.71..76.61 y 38.85..41.55 z 6.29..15.74 -- fixed lip over the PCB corner: 1.1 cantilever
   [overhang] tray Sparkle lip 2 (cantilever <= 1.40) at x 72.71..76.61 y 56.65..59.35 z 6.29..15.74 -- fixed lip over the PCB corner: 1.1 cantilever
-  [overhang] hood OLED C-lip (cantilever <= 1.40) at x 48.45..69.45 y 17.83..22.44 z 28.31..32.23 -- fixed lip over the OLED PCB edge: 1.1 cantilever (prints flat: print-up is -w)
+  [overhang] hood OLED C-lip (cantilever <= 1.40) at x 42.50..63.50 y 57.55..62.16 z 42.76..46.68 -- fixed lip over the OLED PCB high edge: 1.1 cantilever (prints flat: print-up is -w)
   [overhang] hood inlet slot y17.5 (cantilever <= 0.80, bridge <= 2.60) at x -0.50..2.90 y 17.00..20.00 z 7.00..9.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
   [overhang] hood inlet slot y21.5 (cantilever <= 0.80, bridge <= 2.60) at x -0.50..2.90 y 21.00..24.00 z 7.00..9.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
   [overhang] hood inlet slot y25.5 (cantilever <= 0.80, bridge <= 2.60) at x -0.50..2.90 y 25.00..28.00 z 7.00..9.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
@@ -294,8 +295,7 @@ EXEMPTIONS (151, every one with its reason):
   [overhang] hood exhaust slot x38 (cantilever <= 0.80, bridge <= 2.60) at x 37.50..40.50 y 73.30..76.70 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
   [overhang] hood exhaust slot x42 (cantilever <= 0.80, bridge <= 2.60) at x 41.50..44.50 y 73.30..76.70 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
   [zones] Sparkle Motion Mini STEMMA QT plug may touch Sparkle Motion Mini -- owner (the zone serves this part)
-  [zones] OLED 938 STEMMA QT left plug may touch OLED 938 -- owner (the zone serves this part)
-  [zones] OLED 938 STEMMA QT right plug may touch OLED 938 -- owner (the zone serves this part)
+  [zones] OLED 4741 STEMMA QT right plug may touch OLED 4741 -- owner (the zone serves this part)
   [zones] Rotary encoder 5880 STEMMA QT up-slope plug may touch Rotary encoder 5880 -- owner (the zone serves this part)
   [zones] USB-C 5993 USB-C receptacle plug may touch USB-C 5993 -- owner (the zone serves this part)
   [zones] earbud plug may touch Earbud jack 35RM3LS -- owner (the zone serves this part)
@@ -316,9 +316,9 @@ EXEMPTIONS (151, every one with its reason):
   [paths] cell lift-out (hood off) ignores encoder screw 1 -- removed first (path 'hood lift-off')
   [paths] cell lift-out (hood off) ignores encoder screw 2 -- removed first (path 'hood lift-off')
   [paths] cell lift-out (hood off) ignores encoder screw 4 -- removed first (path 'hood lift-off')
-  [paths] cell lift-out (hood off) ignores OLED 938 -- removed first (path 'hood lift-off')
-  [paths] cell lift-out (hood off) ignores OLED screw 1 -- removed first (path 'hood lift-off')
-  [paths] cell lift-out (hood off) ignores OLED screw 3 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores OLED 4741 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores OLED screw 2 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores OLED screw 4 -- removed first (path 'hood lift-off')
   [paths] cell lift-out (hood off) ignores magnet BL -- removed first (path 'hood lift-off')
   [paths] cell lift-out (hood off) ignores magnet BM -- removed first (path 'hood lift-off')
   [paths] cell lift-out (hood off) ignores magnet FR -- removed first (path 'hood lift-off')
@@ -328,9 +328,9 @@ EXEMPTIONS (151, every one with its reason):
   [paths] Sparkle removal (screw out, hood off) ignores encoder screw 1 -- removed first (path 'hood lift-off')
   [paths] Sparkle removal (screw out, hood off) ignores encoder screw 2 -- removed first (path 'hood lift-off')
   [paths] Sparkle removal (screw out, hood off) ignores encoder screw 4 -- removed first (path 'hood lift-off')
-  [paths] Sparkle removal (screw out, hood off) ignores OLED 938 -- removed first (path 'hood lift-off')
-  [paths] Sparkle removal (screw out, hood off) ignores OLED screw 1 -- removed first (path 'hood lift-off')
-  [paths] Sparkle removal (screw out, hood off) ignores OLED screw 3 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores OLED 4741 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores OLED screw 2 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores OLED screw 4 -- removed first (path 'hood lift-off')
   [paths] Sparkle removal (screw out, hood off) ignores magnet BL -- removed first (path 'hood lift-off')
   [paths] Sparkle removal (screw out, hood off) ignores magnet BM -- removed first (path 'hood lift-off')
   [paths] Sparkle removal (screw out, hood off) ignores magnet FR -- removed first (path 'hood lift-off')
@@ -350,7 +350,7 @@ EXEMPTIONS (151, every one with its reason):
   [zones] [S3 hood on bench] encoder screw 1 driver may touch encoder screw 1 -- owner (the zone serves this part)
   [zones] [S3 hood on bench] encoder screw 2 driver may touch encoder screw 2 -- owner (the zone serves this part)
   [zones] [S3 hood on bench] encoder screw 4 driver may touch encoder screw 4 -- owner (the zone serves this part)
-  [zones] [S3 hood on bench] OLED screw 1 driver may touch OLED screw 1 -- owner (the zone serves this part)
-  [zones] [S3 hood on bench] OLED screw 3 driver may touch OLED screw 3 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] OLED screw 2 driver may touch OLED screw 2 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] OLED screw 4 driver may touch OLED screw 4 -- owner (the zone serves this part)
 
 SUMMARY: 11 checks run, 0 FAIL lines, 151 exemptions -> PASS

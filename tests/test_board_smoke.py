@@ -44,7 +44,7 @@ class Rig:
         self.pwm_log = []         # (t, pin, frequency, duty_cycle) on every duty change
         self.lbo_low = False
         self.wifi_enabled = True
-        self.screen = None        # the fake SSD1306, once code.py opens it
+        self.screen = None        # the fake SSD1327, once code.py opens it
 
     # --- fake modules ------------------------------------------------------------------
     def modules(self):
@@ -193,7 +193,7 @@ class Rig:
         wifi = types.ModuleType("wifi")
         wifi.radio = Radio()
 
-        # --- OLED (displayio + SSD1306 driver + text labels) -------------------------------
+        # --- OLED (displayio + SSD1327 driver + text labels) -------------------------------
         displayio = types.ModuleType("displayio")
         displayio.release_displays = lambda: None
         displayio.Group = type("Group", (list,), {})
@@ -205,9 +205,9 @@ class Rig:
         i2cdisplaybus = types.ModuleType("i2cdisplaybus")
         i2cdisplaybus.I2CDisplayBus = I2CDisplayBus
 
-        class SSD1306:
+        class SSD1327:
             def __init__(self, bus, width, height, auto_refresh=True):
-                assert (width, height, auto_refresh) == (128, 64, False)
+                assert (width, height, auto_refresh) == (128, 128, False)
                 self.brightness = 1.0
                 self.root_group = None
                 self.refreshes = 0
@@ -219,8 +219,8 @@ class Rig:
             def lines(self):
                 return [lb.text for lb in self.root_group]
 
-        ssd = types.ModuleType("adafruit_displayio_ssd1306")
-        ssd.SSD1306 = SSD1306
+        ssd = types.ModuleType("adafruit_ssd1327")
+        ssd.SSD1327 = SSD1327
         terminalio = types.ModuleType("terminalio")
         terminalio.FONT = "font"
 
@@ -239,7 +239,7 @@ class Rig:
             "adafruit_seesaw.seesaw": ss_mod, "adafruit_seesaw.rotaryio": rot_mod,
             "adafruit_seesaw.digitalio": dio_mod,
             "pwmio": pwmio, "digitalio": digitalio, "wifi": wifi, "displayio": displayio,
-            "i2cdisplaybus": i2cdisplaybus, "adafruit_displayio_ssd1306": ssd,
+            "i2cdisplaybus": i2cdisplaybus, "adafruit_ssd1327": ssd,
             "terminalio": terminalio, "adafruit_display_text": dt_pkg,
             "adafruit_display_text.label": dt_label,
         }
