@@ -206,8 +206,8 @@ class Rig:
         i2cdisplaybus.I2CDisplayBus = I2CDisplayBus
 
         class SSD1327:
-            def __init__(self, bus, width, height, auto_refresh=True):
-                assert (width, height, auto_refresh) == (128, 128, False)
+            def __init__(self, bus, width, height, auto_refresh=True, rotation=0):
+                assert (width, height, auto_refresh, rotation) == (128, 128, False, 90)
                 self.brightness = 1.0
                 self.root_group = None
                 self.refreshes = 0

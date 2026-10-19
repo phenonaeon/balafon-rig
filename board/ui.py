@@ -114,6 +114,9 @@ def release_displays():
         pass
 
 
+OLED_ROTATION = 90   # the #4741 sits landscape on the slope (sockets up/down the slope); use 270 if the text is upside down
+
+
 def open_screen(i2c, dim_ms, now):
     """The #4741 SSD1327 (1.5" 128x128 grayscale) on the shared I2C bus, or an exception if it (or its libraries) is missing."""
     import displayio
@@ -132,7 +135,7 @@ def open_screen(i2c, dim_ms, now):
     if not addrs:
         raise RuntimeError("no OLED at 0x3D or 0x3C")
     bus = I2CDisplayBus(i2c, device_address=addrs[0])
-    display = adafruit_ssd1327.SSD1327(bus, width=128, height=128, auto_refresh=False)
+    display = adafruit_ssd1327.SSD1327(bus, width=128, height=128, auto_refresh=False, rotation=OLED_ROTATION)
     group = displayio.Group()
     labels = []
     for i in range(4):

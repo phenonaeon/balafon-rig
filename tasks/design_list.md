@@ -22,7 +22,7 @@ Each item has a one-line rationale. **Decided** items don't change without the u
 ## Box
 - **True wedge:** one continuous slope, with the dial and screen facing the player. *Decided by the user.*
 - **Magnetic clamshell:** opening it is the cell swap; no plastic latches, no hinge. *Decided by the user.*
-- **3 × 10×5 magnets in the lid:** hold-down only. *Decided.*
+- **2 × 10×5 magnets in the hood (back-left + front-right diagonal, ~17 N):** hold-down only; the third (back-middle) was dropped because it blocked the OLED cable path. *2026-10-18.*
 - **Steel floor plate:** the floor is a steel plate; it is both the magnet keeper and the ballast. *Decided 2026-10-18.*
 - **2 printed parts (tray + wedge lid with dial and screen):** fewest parts that work. *Decided.*
 - **All I/O on the right end wall:** cables leave away from the instrument. *Decided by the user.*
