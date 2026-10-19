@@ -44,9 +44,10 @@ Optional: Adafruit #372 10 kΩ thermistor to replace the PowerBoost's 15 kΩ TS 
 | Qty | Abra code | Part | CA$ each |
 |---|---|---|---|
 | 2 | BAT-18650-S35E-BP | Samsung 35E 3500 mAh **protected button-top** 18650 (one in, one charged spare) | 24.95, in stock |
+| 1 | MAG-N-10X5 | 10 × 5 mm N35 magnets, pack of 10 (2 used, in the hood) | 4.99, in stock |
 | 1 | CC3-22 | 3-conductor 22 AWG cable for the 500 mm pod lead | 0.79, in stock |
 
-Total CA$50.69 + shipping (just over the CA$50 minimum). Holder leads solder to the PowerBoost's BAT/GND pins.
+Total CA$55.68 + shipping. Holder leads solder to the PowerBoost's BAT/GND pins.
 Runtime with the 35E: 3500 mAh × 3.7 V × 0.85 / 5 V ≈ 2.2 Ah → **≈9 h**.
 
 **Magnet alternative (Amazon.ca, only if you want 6 × 3):** N52 6 × 3 only comes in a 150-pack (AplysiaTech, CA$43.30).
@@ -55,7 +56,7 @@ The 40-pack at CA$11.99 (MEALOS) is really 6 × 2.6 mm and doesn't state a grade
 ### Box: wedge console (2026-10-17), PETG, 3 printed parts
 Local/hardware store: **2 × M3 pan-head screws (6–8 mm) + 2 × M3×4 heat-set inserts** (UI panel), **4 × 3 mm rubber feet**,
 **5-minute epoxy** (holder). The connector nuts and washers come with the parts. See `enclosure/README.md`.
-The Abra magnets are no longer needed (the hatch latches and the panel screws down); drop MAG-N-10X5 from the Abra order.
+Superseded by the true-wedge box: see **BUILD.md** for the current shopping list (magnets are needed again: 2 in the hood).
 
 ### Checked and rejected
 - Abra for the Adafruit boards: PowerBoost CA$38.37 vs US$19.95 at DigiKey. PiShop.ca CA$30.95.
