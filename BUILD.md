@@ -48,7 +48,7 @@ These are, in order:
 ### Battery, magnets, lead cable (not Abra: too pricey; buy to these specs)
 | Qty | Part | Must have |
 |---|---|---|
-| 2 | 18650 cell (Battery Canada; one spare) | **Name brand** (Samsung 35E, Molicel M35A, Sony/Murata, LG), **protected, button top**, **length ≤ 70 mm** (the model has 69.5; protected cells run 68–71 mm, so check the listing), Ø18.6 max. 3000–3500 mAh. No "5000 mAh" no-name cells |
+| 2 | 18650 cell ([batterycanada.com](https://www.batterycanada.com); one spare) | **Name brand** (Samsung 35E, Molicel M35A, Sony/Murata, LG), **protected, button top**, **length ≤ 70 mm** (the model has 69.5; protected cells run 68–71 mm, so check the listing), Ø18.6 max. 3000–3500 mAh. No "5000 mAh" no-name cells |
 | 2 + spare | Disc magnet **10 mm Ø × 5 mm**, N42 or better, nickel plated, axially magnetised | The pocket is Ø10.4, so Ø10.0 ± 0.1. 4–5 mm thick fits; thinner pulls less (the ~17 N lid pull assumes 10 × 5 N42) |
 | ~0.6 m | 3-conductor cable, **22–24 AWG** stranded, **round jacket OD 3–4.8 mm** | That's the TA3FLX clamp range. Shielded mic cable is fine (shield → pin 1 GND). 3 separate wires won't clamp |
 

@@ -61,3 +61,7 @@
 ### Survey all-in-one boards before picking a core part (2026-10-21)
 - **Mistake:** Chose the controller by searching "ESP32 boards for NeoPixels" only. I never looked at integrated boards (e.g. LILYGO T-Display-C5: ESP32 + colour screen + Li-ion charger + USB-C + Qwiic, ~US$12) that could have replaced several separate parts. The user found it, after the design was done.
 - **Rule:** For any core part, search the categories *around* it too: boards that integrate the neighbouring functions (display, charger, power, I/O). List them in the comparison with why they win or lose (e.g. 3.3 V-only outputs, no 5 V boost, firmware support) before choosing.
+
+### When the user names a store, try its obvious domain first (2026-10-21)
+- **Mistake:** The user said "Battery Canada". I ran two web searches, then told them I "couldn't find a store called Battery Canada" and pointed them at a different store. batterycanada.com exists, and the user was already on it.
+- **Rule:** For a named vendor, fetch `<name>.com` / `<name>.ca` before searching. Never say it doesn't exist; ask for the link.
