@@ -41,6 +41,8 @@ Dropped from earlier lists: #5978 USB-C plug link, EG1218 slide switch, PS1240 p
 Optional: Adafruit #372 10 kΩ thermistor to replace the PowerBoost's 15 kΩ TS resistor (charging only allowed when the cell is about 6–41 °C).
 
 ### Abra Electronics (CA$50 minimum, Canada Post rates at checkout)
+**2026-10-21: not ordering from Abra (too pricey).** DigiKey round 2 is ordered. Cells come from Battery Canada; the user sources the magnets and lead cable. Specs: BUILD.md §1. The list below is kept for reference.
+
 | Qty | Abra code | Part | CA$ each |
 |---|---|---|---|
 | 2 | BAT-18650-S35E-BP | Samsung 35E 3500 mAh **protected button-top** 18650 (one in, one charged spare) | 24.95, in stock |

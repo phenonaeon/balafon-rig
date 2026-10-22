@@ -15,7 +15,7 @@
 **Next actions:**
 1. **Test-fit the print now with what's on hand** (Sparkle, encoder #5880): Sparkle under its 2 lips + screw post; encoder bushing hole and its 3 posts; hood seats square on the tray. Measure with calipers: overall size, the 16 mm switch hole, TB3M D-hole, jack hole, USB-C sleeve, magnet pockets (10 × 5), screw pilot holes (0.82–0.86 × screw d). Note any warp or droop. Record results here.
 2. **When DigiKey arrives:** fit PowerBoost, OLED, hub, holder, USB-C #5993, switch, TB3M, jack against the print; measure the switch nut, mini-XLR plug and encoder bushing (not on drawings; BUILD.md §2). Fix the CAD, then the final print.
-3. **Still to buy (confirm):** Abra (35E cells, 10 × 5 magnets, CC3-22 cable), steel bar cut to 112 mm, screws (BUILD.md §1 "Local"), epoxy, feet.
+3. **Still to buy:** not Abra (too pricey): 2 cells from Battery Canada, magnets and lead cable sourced by the user, specs in BUILD.md §1; steel bar cut to 112 mm, screws (BUILD.md §1 "Local"), epoxy, feet.
 4. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.
 5. **Wire 3 pods** (README "M1" step 5; capacitor at the first pod); tie at the blade's node with an O-ring or thread, no adhesive on the wood.
 6. Bench tests (BUILD.md §6): tuner on the lightest blade with/without a pod; temperature while charging + playing; lid pull; WiFi on/off current.
