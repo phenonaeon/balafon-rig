@@ -1,0 +1,385 @@
+== truewedge_hybrid (true wedge + CoreS3 SE, branch hybrid-cores3, 2026-10-21) ==
+
+[PASS] bodies  (31.64 s)
+  INFO summary: outer: L 112.10 x D 85.50 x H 39.00 (front) / 69.86 (back) mm + 2.5 feet; knob top z 72.19
+  INFO summary: printed volumes: hood 64.3 cm3, tray 29.9 cm3 (PETG ~82 g / 38 g)
+  INFO summary: steel plate 358 g
+  INFO summary: hood print box [112.1, 102.0, 61.4]
+  PASS tray: one body, 29.94 cm3
+  PASS tray: no neck thinner than 0.80 mm (erosion stays one body)
+  PASS hood: one body, 64.34 cm3
+  PASS hood: no neck thinner than 0.80 mm (erosion stays one body)
+[PASS] interference  (0.29 s)
+  PASS tray x PowerBoost screws: overlap only inside the declared zone
+  PASS tray x Sparkle screw: overlap only inside the declared zone
+  PASS tray x USB screw 1: overlap only inside the declared zone
+  PASS tray x USB screw 2: overlap only inside the declared zone
+  PASS tray x USB screw 3: overlap only inside the declared zone
+  PASS tray x USB screw 4: overlap only inside the declared zone
+  PASS hood x encoder screw 1: overlap only inside the declared zone
+  PASS hood x encoder screw 2: overlap only inside the declared zone
+  PASS hood x encoder screw 3: overlap only inside the declared zone
+  PASS hood x encoder screw 4: overlap only inside the declared zone
+  PASS CoreS3 SE x CoreS3 screw 1: overlap only inside the declared zone
+  PASS CoreS3 SE x CoreS3 screw 2: overlap only inside the declared zone
+  PASS CoreS3 SE x CoreS3 screw 3: overlap only inside the declared zone
+  PASS CoreS3 SE x CoreS3 screw 4: overlap only inside the declared zone
+  PASS all: 87 close pairs tested exactly, no overlap > 1e-05 mm3
+[PASS] clearance  (1.37 s)
+  PASS part-part (min 1.00): 28 pairs within reach; tightest: 18650 holder BH-18650-W x Earbud jack 35RM3LS 1.010; 18650 holder BH-18650-W x cell lead zone left (outside zones) 1.010; 18650 holder BH-18650-W x cell lead zone right (outside zones) 1.010
+  PASS part-printed (min 1.00): 66 pairs within reach; tightest: hood x knob D25 [u] 1.000; hood x 18650 cell 35E 1.010; hood x 18650 holder BH-18650-W 1.010
+  PASS printed-printed (min 0.30): 1 pairs within reach; tightest: tray x hood 0.310
+[PASS] holes  (1.97 s)
+  PASS earbud jack hole (Earbud jack 35RM3LS in tray): through; min per-side clearance 0.278 (need 0.25), roof +0.20 ok
+  PASS TB3M D-hole (Pod lead TB3M in tray): through; min per-side clearance 0.277 (need 0.25), roof +0.20 ok
+  PASS PVB3 double-D cutout (Power switch PVB3F230SS3R1 in tray): through; min per-side clearance 0.276 (need 0.25), roof +0.20 ok
+  PASS USB-C slot + sleeve (USB-C 5993 in tray): through; min per-side clearance 0.280 (need 0.25), roof +0.20 ok
+  PASS USB screw 1 through wall + spacer (USB screw 1 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
+  PASS USB screw 2 through wall + spacer (USB screw 2 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
+  PASS USB screw 3 through wall + spacer (USB screw 3 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
+  PASS USB screw 4 through wall + spacer (USB screw 4 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
+  PASS encoder bushing hole (Rotary encoder 5880 in hood): through; min per-side clearance 0.280 (need 0.25)
+[PASS] thickness  (47.91 s)
+  PASS tray: 234775 rays (res 0.50), thinnest 0.542, min 1.60
+  PASS hood: 319604 rays (res 0.50), thinnest 1.645, min 1.60
+[PASS] overhang  (1.93 s)
+  PASS tray earbud jack hole roof: 1 region(s); worst bridge 2.47
+  PASS tray TB3M hole roof: 1 region(s); worst bridge 3.10
+  PASS tray PVB3 cutout roof: 7 region(s); worst cantilever 0.37, bridge 7.42
+  PASS tray USB slot + sleeve roof: 1 region(s); worst bridge 9.18
+  PASS tray USB screw 1 bore + counterbore: 6 region(s); worst cantilever 0.39, bridge 1.09
+  PASS tray USB screw 2 bore + counterbore: 6 region(s); worst cantilever 0.39, bridge 1.09
+  PASS tray USB screw 3 bore + counterbore: 5 region(s); worst cantilever 0.57, bridge 1.01
+  PASS tray USB screw 4 bore + counterbore: 5 region(s); worst cantilever 0.57, bridge 1.01
+  PASS tray tie slot 1 roof: 1 region(s); worst bridge 3.00
+  PASS tray tie slot 2 roof: 1 region(s); worst bridge 3.00
+  PASS tray Sparkle lip 1: 1 region(s); worst cantilever 1.10
+  PASS tray Sparkle lip 2: 1 region(s); worst cantilever 1.10
+  PASS tray: 304 layers of 0.20, 36 overhang region(s), all allowed
+  PASS hood inlet slot y17.5: 3 region(s); worst cantilever 0.55
+  PASS hood inlet slot y21.5: 3 region(s); worst cantilever 0.55
+  PASS hood inlet slot y25.5: 3 region(s); worst cantilever 0.55
+  PASS hood exhaust slot x22: 4 region(s); worst bridge 2.00, cantilever 0.55
+  PASS hood exhaust slot x26: 4 region(s); worst bridge 2.00, cantilever 0.55
+  PASS hood exhaust slot x30: 4 region(s); worst bridge 2.00, cantilever 0.55
+  PASS hood exhaust slot x34: 4 region(s); worst bridge 2.00, cantilever 0.55
+  PASS hood exhaust slot x38: 4 region(s); worst bridge 2.00, cantilever 0.55
+  PASS hood exhaust slot x42: 4 region(s); worst bridge 2.00, cantilever 0.55
+  PASS hood driver window 1 floor: 4 region(s); worst bridge 0.85, cantilever 0.55
+  PASS hood driver window 2 floor: 4 region(s); worst bridge 4.00, cantilever 0.55
+  PASS hood: 307 layers of 0.20, 41 overhang region(s), all allowed
+[PASS] features  (0.00 s)
+  PASS hood cell rib x14: present
+  PASS hood cell rib x83: present
+  PASS hood magnet boss BL: present
+  PASS hood magnet boss FR: present
+  PASS tray tie-off bar: present
+  PASS hood CoreS3 seat rail left: present
+  PASS hood CoreS3 seat rail right: present
+  PASS tray baffle: present
+[PASS] zones  (0.07 s)
+  INFO Sparkle USB-C: unused: 5 V comes in through MF-R110 to JP1; firmware is updated over WiFi or with the board out (1 screw)
+  INFO Sparkle D13 JST-SH: unused (no piezo)
+  INFO PowerBoost micro-USB: unused: charging comes from the #5993 on the end wall
+  INFO PowerBoost JST-PH: unused: the cell is soldered to BAT/GND through an inline JST-PH pair
+  INFO encoder down-slope STEMMA QT: unused: the Sparkle cable plugs into the up-slope socket
+  INFO CoreS3 power button: inside the box (down-slope face, x 16.8): the SE starts on USB 5 V [u: confirm on arrival]
+  INFO CoreS3 microSD / M5-Bus / reset: unused (M5-Bus header faces the rails' gap; PORT.B/C exist only on the M5-Bus on the SE)
+  PASS plug zone Sparkle Motion Mini STEMMA QT plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
+  PASS plug zone CoreS3 SE USB-C (5 V in) plug: clear [Adafruit #5978 USB-C plug breakout 24.1 x 14.3 x 3.1 (6.65 mated) + 2 soldered leads (width 15, height 5, length 24, bend_room 0; adafruit.com/product/5978 (2026-10-21); USB Type-C plug mating length 6.65; zone 17.45 out + 6.5 lead bend)]
+  PASS plug zone CoreS3 SE Grove PORT.A (UART) plug: clear [Grove HY2.0-4P plug + 4-wire bend (width 10.5, height 5.5, length 16, bend_room 0; Seeed Grove cable housing ~9.9 x 5 x 8.5 [u]; CoreS3 PORT.A opening 10.3 x 5.3 (CoreS3-SE.stl))]
+  PASS plug zone Rotary encoder 5880 STEMMA QT up-slope plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
+  PASS plug zone USB-C 5993 USB-C receptacle plug: clear [USB-C plug overmold (width 12.34, height 6.5, length 30, bend_room 0; survey_usbc (12.34 x 6.5 x 30))]
+  PASS plug zone earbud plug: clear [right-angle 3.5 mm earbud plug D14 (width 14, height 14, length 25, bend_room 0; survey_jack (D14 x 25))]
+  PASS plug zone TA3FLX pod-lead plug: clear [Switchcraft TA3FLX D10.5 x 35.9 + boot (width 18, height 18, length 45, bend_room 0; TA_FX rev H (zone D18 x 45))]
+  PASS finger zone PVB3 press: clear [fingertip on the PVB3 actuator (diameter 20, length 25; MIL-STD-1472H pushbutton practice (single finger, min 13 between buttons); D20 for a 95th-pct fingertip)]
+  PASS finger zone knob grip: clear [thumb + finger on a D25 knob (diameter 45, length 16; MIL-STD-1472H knob practice (D25 knob + 10 per finger pad))]
+  PASS tool zone jack nut socket (outside): clear [1/2 in socket on the jack nut (outside) (od 18.7, length 100; Facom R.9/16 D18.7 x 22 used as the upper bound (RS 2360901) + extension)]
+  PASS tool zone USB screw 1 driver (outside): clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone USB screw 2 driver (outside): clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone USB screw 3 driver (outside): clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone USB screw 4 driver (outside): clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S1 hood off] PVB3 nut long socket along the axis: clear [3/8-in long socket for the PVB3 nut [u] (od 30, length 100; Facom J.22LA 60 long (RS 2359706); OD [u], D30 assumed; + extension)]
+  PASS tool zone [S2 hood off] TB3M nut socket along the axis: clear [Facom R.9/16 1/4-in socket on an extension (od 18.7, length 128; RS 2360901 (D18.7 x 22); extension modelled at D18.7)]
+  PASS tool zone [S2 hood off] PowerBoost screw 1 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S2 hood off] PowerBoost screw 2 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S2 hood off] PowerBoost screw 3 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S2 hood off] PowerBoost screw 4 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S2 hood off] Sparkle screw driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S2 hood off] terminal screw 1 driver: clear [Wiha PicoFinish 260 slotted 2.0 x 40 (OAL 140) (blade 3, blade_len 40, handle 15, handle_len 94; tequipment.net Wiha 26029)]
+  PASS tool zone [S2 hood off] terminal screw 2 driver: clear [Wiha PicoFinish 260 slotted 2.0 x 40 (OAL 140) (blade 3, blade_len 40, handle 15, handle_len 94; tequipment.net Wiha 26029)]
+  PASS tool zone [S2 hood off] terminal screw 3 driver: clear [Wiha PicoFinish 260 slotted 2.0 x 40 (OAL 140) (blade 3, blade_len 40, handle 15, handle_len 94; tequipment.net Wiha 26029)]
+  PASS tool zone [S2 hood off] terminal screw 4 driver: clear [Wiha PicoFinish 260 slotted 2.0 x 40 (OAL 140) (blade 3, blade_len 40, handle 15, handle_len 94; tequipment.net Wiha 26029)]
+  PASS other zone [S2] tie-off strap path behind the bar: clear [hook-and-loop tie 12.7 x 2 (width 12.7, thickness 2; VELCRO ONE-WRAP 1/2 in)]
+  PASS tool zone [S3 hood on bench] encoder screw 1 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S3 hood on bench] encoder screw 2 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S3 hood on bench] encoder screw 3 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S3 hood on bench] encoder screw 4 driver: clear [Wiha PicoFinish 261 PH0 x 40 (OAL 134; handle modelled D15, listed 9-13) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
+  PASS tool zone [S3 hood on bench] CoreS3 screw 1 driver: clear [Wiha PicoFinish 263 hex 2.0 x 40 [u: envelope taken as the 261 PH0 x 40: blade D3 x 40, handle D15 x 94] (blade 3, blade_len 40, handle 15, handle_len 94; wiha.com PicoFinish 263 range)]
+  PASS tool zone [S3 hood on bench] CoreS3 screw 2 driver (through its back-wall slot): clear [Wiha PicoFinish 263 hex 2.0 x 40 [u: envelope taken as the 261 PH0 x 40: blade D3 x 40, handle D15 x 94] (blade 3, blade_len 40, handle 15, handle_len 94; wiha.com PicoFinish 263 range)]
+  PASS tool zone [S3 hood on bench] CoreS3 screw 3 driver: clear [Wiha PicoFinish 263 hex 2.0 x 40 [u: envelope taken as the 261 PH0 x 40: blade D3 x 40, handle D15 x 94] (blade 3, blade_len 40, handle 15, handle_len 94; wiha.com PicoFinish 263 range)]
+  PASS tool zone [S3 hood on bench] CoreS3 screw 4 driver (through its back-wall slot): clear [Wiha PicoFinish 263 hex 2.0 x 40 [u: envelope taken as the 261 PH0 x 40: blade D3 x 40, handle D15 x 94] (blade 3, blade_len 40, handle 15, handle_len 94; wiha.com PicoFinish 263 range)]
+[PASS] retention  (3.86 s)
+  PASS PowerBoost 1000C +x: stopped by PowerBoost screws after <= 0.05 mm
+  PASS PowerBoost 1000C -x: stopped by PowerBoost screws after <= 0.05 mm
+  PASS PowerBoost 1000C +y: stopped by PowerBoost screws after <= 0.05 mm
+  PASS PowerBoost 1000C -y: stopped by PowerBoost screws after <= 0.05 mm
+  PASS PowerBoost 1000C +z: stopped by PowerBoost screws after <= 0.05 mm
+  PASS PowerBoost 1000C -z: stopped by tray after <= 0.05 mm
+  PASS Sparkle Motion Mini +x: stopped by Sparkle terminal wires after <= 0.05 mm
+  PASS Sparkle Motion Mini -x: stopped by Sparkle screw after <= 0.20 mm
+  PASS Sparkle Motion Mini +y: stopped by Sparkle screw after <= 0.20 mm
+  PASS Sparkle Motion Mini -y: stopped by Sparkle screw after <= 0.20 mm
+  PASS Sparkle Motion Mini +z: stopped by Sparkle screw after <= 0.05 mm
+  PASS Sparkle Motion Mini -z: stopped by tray after <= 0.05 mm
+  PASS USB-C 5993 +x: stopped by tray after <= 0.05 mm
+  PASS USB-C 5993 -x: stopped by tray after <= 0.05 mm
+  PASS USB-C 5993 +y: stopped by USB screw 1 after <= 0.20 mm
+  PASS USB-C 5993 -y: stopped by USB screw 1 after <= 0.20 mm
+  PASS USB-C 5993 +z: stopped by USB screw 1 after <= 0.20 mm
+  PASS USB-C 5993 -z: stopped by USB screw 1 after <= 0.20 mm
+  PASS Earbud jack 35RM3LS +x: stopped by tray after <= 0.05 mm
+  PASS Earbud jack 35RM3LS -x: stopped by tray after <= 0.05 mm
+  PASS Earbud jack 35RM3LS +y: stopped by tray after <= 0.30 mm
+  PASS Earbud jack 35RM3LS -y: stopped by tray after <= 0.30 mm
+  PASS Earbud jack 35RM3LS +z: stopped by tray after <= 0.60 mm
+  PASS Earbud jack 35RM3LS -z: stopped by tray after <= 0.30 mm
+  PASS Pod lead TB3M +x: stopped by tray after <= 0.05 mm
+  PASS Pod lead TB3M -x: stopped by tray after <= 0.05 mm
+  PASS Pod lead TB3M +y: stopped by tray after <= 0.30 mm
+  PASS Pod lead TB3M -y: stopped by tray after <= 0.30 mm
+  PASS Pod lead TB3M +z: stopped by tray after <= 0.60 mm
+  PASS Pod lead TB3M -z: stopped by tray after <= 0.30 mm
+  PASS Power switch PVB3F230SS3R1 +x: stopped by tray after <= 0.05 mm
+  PASS Power switch PVB3F230SS3R1 -x: stopped by tray after <= 0.05 mm
+  PASS Power switch PVB3F230SS3R1 +y: stopped by tray after <= 0.30 mm
+  PASS Power switch PVB3F230SS3R1 -y: stopped by tray after <= 0.30 mm
+  PASS Power switch PVB3F230SS3R1 +z: stopped by tray after <= 0.50 mm
+  PASS Power switch PVB3F230SS3R1 -z: stopped by tray after <= 0.30 mm
+  PASS Rotary encoder 5880 +x: stopped by knob D25 [u] after <= 0.10 mm
+  PASS Rotary encoder 5880 -x: stopped by knob D25 [u] after <= 0.10 mm
+  PASS Rotary encoder 5880 +y: stopped by encoder screw 1 after <= 0.05 mm
+  PASS Rotary encoder 5880 -y: stopped by hood after <= 0.05 mm
+  PASS Rotary encoder 5880 +z: stopped by hood after <= 0.05 mm
+  PASS Rotary encoder 5880 -z: stopped by encoder screw 1 after <= 0.05 mm
+  PASS CoreS3 SE +x: stopped by CoreS3 screw 1 after <= 0.05 mm
+  PASS CoreS3 SE -x: stopped by CoreS3 screw 1 after <= 0.05 mm
+  PASS CoreS3 SE +y: stopped by CoreS3 screw 1 after <= 0.05 mm
+  PASS CoreS3 SE -y: stopped by CoreS3 screw 1 after <= 0.05 mm
+  PASS CoreS3 SE +z: stopped by CoreS3 screw 1 after <= 0.05 mm
+  PASS CoreS3 SE -z: stopped by CoreS3 screw 1 after <= 0.05 mm
+  PASS 18650 cell 35E +x: stopped by 18650 holder BH-18650-W after <= 0.05 mm
+  PASS 18650 cell 35E -x: stopped by 18650 holder BH-18650-W after <= 0.05 mm
+  PASS 18650 cell 35E +y: stopped by 18650 holder BH-18650-W after <= 0.05 mm
+  PASS 18650 cell 35E -y: stopped by 18650 holder BH-18650-W after <= 0.05 mm
+  PASS 18650 cell 35E +z: stopped by hood after <= 2.15 mm
+  PASS 18650 cell 35E -z: stopped by 18650 holder BH-18650-W after <= 0.05 mm
+  PASS 18650 holder BH-18650-W +x: stopped by 18650 cell 35E after <= 0.05 mm
+  PASS 18650 holder BH-18650-W -x: stopped by 18650 cell 35E after <= 0.05 mm
+  PASS 18650 holder BH-18650-W +y: stopped by 18650 cell 35E after <= 0.05 mm
+  PASS 18650 holder BH-18650-W -y: stopped by 18650 cell 35E after <= 0.05 mm
+  PASS 18650 holder BH-18650-W -z: stopped by tray after <= 0.05 mm
+  PASS magnet BL +x: stopped by hood after <= 0.25 mm
+  PASS magnet BL -x: stopped by hood after <= 0.25 mm
+  PASS magnet BL +y: stopped by hood after <= 0.25 mm
+  PASS magnet BL -y: stopped by hood after <= 0.25 mm
+  PASS magnet BL +z: stopped by hood after <= 0.05 mm
+  PASS magnet BL -z: stopped by steel plate after <= 1.25 mm
+  PASS magnet FR +x: stopped by hood after <= 0.25 mm
+  PASS magnet FR -x: stopped by hood after <= 0.25 mm
+  PASS magnet FR +y: stopped by hood after <= 0.25 mm
+  PASS magnet FR -y: stopped by hood after <= 0.25 mm
+  PASS magnet FR +z: stopped by hood after <= 0.05 mm
+  PASS magnet FR -z: stopped by steel plate after <= 1.25 mm
+  PASS hood +x: stopped by encoder screw 1 after <= 0.05 mm
+  PASS hood -x: stopped by encoder screw 1 after <= 0.05 mm
+  PASS hood +y: stopped by Rotary encoder 5880 after <= 0.05 mm
+  PASS hood -y: stopped by encoder screw 1 after <= 0.05 mm
+  PASS hood -z: stopped by steel plate after <= 0.05 mm
+[PASS] snaps  (0.00 s)
+  INFO -: no flexing features declared
+[PASS] paths  (27.34 s)
+  PASS hood lift-off: clear over 500 poses (<= 0.10 mm per step) vs 22 bodies
+  PASS hood tip-back onto its back wall (lift 25): clear over 1961 poses (<= 0.10 mm per step) vs 22 bodies
+  PASS cell lift-out (hood off): clear over 300 poses (<= 0.10 mm per step) vs 21 bodies
+  PASS Sparkle removal (screw out, hood off): clear over 541 poses (<= 0.10 mm per step) vs 19 bodies
+  PASS cable Sparkle QT -> encoder, STEMMA QT 200 mm #4401 (hood closed): needs 70 mm of 200 mm cable
+  PASS cable Sparkle QT -> encoder, STEMMA QT 200 mm #4401 (hood tipped back): needs 147 mm of 200 mm cable
+  PASS cable Sparkle TX/RX -> CoreS3 PORT.A, Grove 200 mm (hood closed): needs 74 mm of 200 mm cable
+  PASS cable Sparkle TX/RX -> CoreS3 PORT.A, Grove 200 mm (hood tipped back): needs 154 mm of 200 mm cable
+  PASS cable 5 V branch -> CoreS3 USB-C via #5978, 200 mm leads (hood closed): needs 88 mm of 200 mm cable
+  PASS cable 5 V branch -> CoreS3 USB-C via #5978, 200 mm leads (hood tipped back): needs 176 mm of 200 mm cable
+
+EXEMPTIONS (170, every one with its reason):
+  [interference] tray x PowerBoost screws inside x 3.97..39.94 y 30.64..53.02 z 6.30..13.47 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] tray x Sparkle screw inside x 43.77..48.37 y 54.05..58.65 z 6.30..13.49 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] tray x USB screw 1 inside x 93.93..102.70 y 41.64..46.24 z 8.09..12.69 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] tray x USB screw 2 inside x 93.93..102.70 y 67.04..71.64 z 8.09..12.69 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] tray x USB screw 3 inside x 93.93..102.70 y 41.64..46.24 z 18.25..22.85 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] tray x USB screw 4 inside x 93.93..102.70 y 67.04..71.64 z 18.25..22.85 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] hood x encoder screw 1 inside x 60.29..64.89 y 25.68..32.46 z 35.86..44.17 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] hood x encoder screw 2 inside x 80.61..85.21 y 25.68..32.46 z 35.86..44.17 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] hood x encoder screw 3 inside x 60.29..64.89 y 44.78..51.55 z 42.81..51.12 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] hood x encoder screw 4 inside x 80.61..85.21 y 44.78..51.55 z 42.81..51.12 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [interference] CoreS3 SE x CoreS3 screw 1 inside x 4.55..10.95 y 27.27..36.81 z 32.54..44.41 -- M3 passes the back cover's D3.2 hole into the corner insert (STL: insert pocket Y 0.8..6.8; tip at Y 4.8, 4.0 engaged) [u: M3 per CNX; M5 lists the bundled hex key for M2.5]
+  [interference] CoreS3 SE x CoreS3 screw 2 inside x 4.55..10.95 y 68.62..78.15 z 47.59..59.46 -- M3 passes the back cover's D3.2 hole into the corner insert (STL: insert pocket Y 0.8..6.8; tip at Y 4.8, 4.0 engaged) [u: M3 per CNX; M5 lists the bundled hex key for M2.5]
+  [interference] CoreS3 SE x CoreS3 screw 3 inside x 48.55..54.95 y 27.27..36.81 z 32.54..44.41 -- M3 passes the back cover's D3.2 hole into the corner insert (STL: insert pocket Y 0.8..6.8; tip at Y 4.8, 4.0 engaged) [u: M3 per CNX; M5 lists the bundled hex key for M2.5]
+  [interference] CoreS3 SE x CoreS3 screw 4 inside x 48.55..54.95 y 68.62..78.15 z 47.59..59.46 -- M3 passes the back cover's D3.2 hole into the corner insert (STL: insert pocket Y 0.8..6.8; tip at Y 4.8, 4.0 engaged) [u: M3 per CNX; M5 lists the bundled hex key for M2.5]
+  [clearance] tray x steel plate zone 0 (min 0.00) at x -1.00..113.10 y -1.00..86.50 z 3.56..6.00 -- tray floor epoxied to the plate (0.04 glue line)
+  [clearance] tray x 18650 holder BH-18650-W zone 3 (min 0.00) at x 6.25..86.35 y 4.40..27.70 z 5.60..8.00 -- holder epoxied to the floor (MPD: glue or tape mount)
+  [clearance] tray x PowerBoost 1000C zone 7 (min 0.00) at x 2.47..41.44 y 29.14..54.52 z 10.60..12.10 -- PCB seats on its 4 bosses
+  [clearance] tray x PowerBoost screws zone 9 (min 0.00) at x 3.97..39.94 y 30.64..53.02 z 6.30..13.47 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] tray x Sparkle Motion Mini zone 10 (min 0.00) at x 42.27..77.31 y 38.15..60.15 z 10.20..16.44 -- PCB seats on its boss; its corners sit on the lip seats under fixed lips (0.25 vertical play, PCB end 0.3 from the posts)
+  [clearance] tray x Sparkle screw zone 12 (min 0.00) at x 43.77..48.37 y 54.05..58.65 z 6.30..13.49 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] tray x USB-C 5993 zone 26 (min 0.00) at x 98.73..102.70 y 39.64..73.64 z 6.70..24.85 -- board clamped between the wall-side spacers and the back bosses (and their webs)
+  [clearance] tray x USB-C 5993 hole USB-C slot + sleeve (min 0.25) at x 103.63..111.83 y 50.81..62.47 z 9.61..21.28 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x USB screw 1 zone 14 (min 0.00) at x 109.20..112.15 y 40.44..47.44 z 6.89..13.89 -- screw head bears on its counterbore floor
+  [clearance] tray x USB screw 1 zone 15 (min 0.00) at x 93.93..102.70 y 41.64..46.24 z 8.09..12.69 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] tray x USB screw 1 hole USB screw 1 through wall + spacer (min 0.25) at x 100.40..111.50 y 41.49..46.39 z 7.94..12.84 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x USB screw 2 zone 17 (min 0.00) at x 109.20..112.15 y 65.84..72.84 z 6.89..13.89 -- screw head bears on its counterbore floor
+  [clearance] tray x USB screw 2 zone 18 (min 0.00) at x 93.93..102.70 y 67.04..71.64 z 8.09..12.69 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] tray x USB screw 2 hole USB screw 2 through wall + spacer (min 0.25) at x 100.40..111.50 y 66.89..71.79 z 7.94..12.84 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x USB screw 3 zone 20 (min 0.00) at x 109.20..112.15 y 40.44..47.44 z 17.05..24.05 -- screw head bears on its counterbore floor
+  [clearance] tray x USB screw 3 zone 21 (min 0.00) at x 93.93..102.70 y 41.64..46.24 z 18.25..22.85 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] tray x USB screw 3 hole USB screw 3 through wall + spacer (min 0.25) at x 100.40..111.50 y 41.49..46.39 z 18.10..23.00 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x USB screw 4 zone 23 (min 0.00) at x 109.20..112.15 y 65.84..72.84 z 17.05..24.05 -- screw head bears on its counterbore floor
+  [clearance] tray x USB screw 4 zone 24 (min 0.00) at x 93.93..102.70 y 67.04..71.64 z 18.25..22.85 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] tray x USB screw 4 hole USB screw 4 through wall + spacer (min 0.25) at x 100.40..111.50 y 66.89..71.79 z 18.10..23.00 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x Earbud jack 35RM3LS zone 28 (min 0.00) at x 107.90..113.30 y 25.47..42.53 z 6.47..23.53 -- flange inside and washer outside clamp the wall
+  [clearance] tray x Earbud jack 35RM3LS hole earbud jack hole (min 0.25) at x 108.00..113.20 y 25.65..42.35 z 6.65..23.35 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x Pod lead TB3M zone 29 (min 0.00) at x 107.90..113.30 y 27.60..46.40 z 23.00..41.80 -- flange outside and washer inside clamp the wall
+  [clearance] tray x Pod lead TB3M hole TB3M D-hole (min 0.25) at x 108.00..113.20 y 29.74..44.26 z 25.14..39.66 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] tray x Power switch PVB3F230SS3R1 zone 30 (min 0.00) at x 107.90..113.30 y 58.85..83.25 z 26.30..50.70 -- bezel outside and nut inside clamp the wall
+  [clearance] tray x Power switch PVB3F230SS3R1 hole PVB3 double-D cutout (min 0.25) at x 108.00..113.20 y 60.70..81.40 z 28.15..48.85 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] hood x steel plate zone 1 (min 0.00) at x -1.00..113.10 y -1.00..86.50 z 3.56..5.96 -- hood walls and magnet bosses stand on the steel
+  [clearance] hood x Rotary encoder 5880 zone 31 (min 0.00) at x 58.79..86.71 y 25.74..52.49 z 36.64..47.60 -- PCB seats on its 4 hood bosses
+  [clearance] hood x Rotary encoder 5880 hole encoder bushing hole (min 0.25) at x 68.00..77.50 y 30.71..41.21 z 47.02..54.60 -- hole fit: the bore is held to the hole check's 0.25/side allowance
+  [clearance] hood x encoder screw 1 zone 33 (min 0.00) at x 60.29..64.89 y 25.68..32.46 z 35.86..44.17 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] hood x encoder screw 2 zone 35 (min 0.00) at x 80.61..85.21 y 25.68..32.46 z 35.86..44.17 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] hood x encoder screw 3 zone 37 (min 0.00) at x 60.29..64.89 y 44.78..51.55 z 42.81..51.12 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] hood x encoder screw 4 zone 39 (min 0.00) at x 80.61..85.21 y 44.78..51.55 z 42.81..51.12 -- thread-forming screw: its thread is formed into the printed hole (hole 0.82-0.86 d1, EJOT/Screwerk PET guidance)
+  [clearance] hood x CoreS3 SE zone 41 (min 0.00) at x 1.20..58.30 y 21.56..81.68 z 30.36..67.65 -- located by the 54.7 pocket (0.35/side, a slip fit for a 54.0 body) and seated on the two 45-deg rails along its back-cover edges (0.02 line gap): the inward stop for touch presses
+  [clearance] hood x CoreS3 screw 1 zone 42 (min 0.00) at x 3.70..11.80 y 32.93..41.93 z 20.36..26.94 -- button head bears on the rail top
+  [clearance] hood x CoreS3 screw 1 zone 43 (min 0.25) at x 4.77..10.73 y 30.93..39.99 z 23.31..34.84 -- shank in its D3.56 rail clearance hole (0.28/side) and past the rail's 45-deg underside
+  [clearance] hood x CoreS3 screw 2 zone 45 (min 0.00) at x 3.70..11.80 y 74.28..83.28 z 35.41..41.99 -- button head bears on the rail top
+  [clearance] hood x CoreS3 screw 2 zone 46 (min 0.25) at x 4.77..10.73 y 72.28..81.33 z 38.36..49.89 -- shank in its D3.56 rail clearance hole (0.28/side) and past the rail's 45-deg underside
+  [clearance] hood x CoreS3 screw 3 zone 48 (min 0.00) at x 47.70..55.80 y 32.93..41.93 z 20.36..26.94 -- button head bears on the rail top
+  [clearance] hood x CoreS3 screw 3 zone 49 (min 0.25) at x 48.77..54.73 y 30.93..39.99 z 23.31..34.84 -- shank in its D3.56 rail clearance hole (0.28/side) and past the rail's 45-deg underside
+  [clearance] hood x CoreS3 screw 4 zone 51 (min 0.00) at x 47.70..55.80 y 74.28..83.28 z 35.41..41.99 -- button head bears on the rail top
+  [clearance] hood x CoreS3 screw 4 zone 52 (min 0.25) at x 48.77..54.73 y 72.28..81.33 z 38.36..49.89 -- shank in its D3.56 rail clearance hole (0.28/side) and past the rail's 45-deg underside
+  [clearance] hood x magnet BL zone 54 (min 0.00) at x 2.90..15.70 y 69.80..82.60 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
+  [clearance] hood x magnet FR zone 55 (min 0.00) at x 95.45..108.25 y 2.90..15.70 z 5.86..12.16 -- magnet epoxied at the top of its D10.4 pocket (0.2/side)
+  [clearance] steel plate x rubber feet zone 2 (min 0.00) at x -1.00..113.10 y -1.00..86.50 z -1.20..1.20 -- adhesive feet under the plate
+  [clearance] 18650 holder BH-18650-W x 18650 cell 35E zone 4 (min 0.00) at x 10.35..82.25 y 5.55..26.55 z 7.31..29.31 -- cell sits in the holder's spring contacts (MPD BH-18650-W, made for protected cells)
+  [clearance] 18650 holder BH-18650-W x cell lead zone left zone 5 (min 0.00) at x 6.25..8.65 y 11.85..20.25 z 18.80..29.31 -- the lead leaves the holder end here
+  [clearance] 18650 holder BH-18650-W x cell lead zone right zone 6 (min 0.00) at x 83.95..86.35 y 11.85..20.25 z 18.80..29.31 -- the lead leaves the holder end here
+  [clearance] PowerBoost 1000C x PowerBoost screws zone 8 (min 0.00) at x 3.07..40.84 y 29.74..53.92 z 11.70..16.17 -- screw heads clamp the PCB; shanks pass its D2.5/D2.3 holes
+  [clearance] Sparkle Motion Mini x Sparkle screw zone 11 (min 0.00) at x 42.87..49.27 y 53.15..59.55 z 11.30..16.19 -- screw head clamps the PCB
+  [clearance] Sparkle Motion Mini x Sparkle terminal wires zone 13 (min 0.00) at x 72.95..75.35 y 40.90..57.30 z 12.19..22.45 -- wires enter the terminal block
+  [clearance] USB-C 5993 x USB screw 1 zone 16 (min 0.00) at x 98.73..102.70 y 41.64..46.24 z 8.09..12.69 -- shank passes the board's D2.5 hole (0.15/side)
+  [clearance] USB-C 5993 x USB screw 2 zone 19 (min 0.00) at x 98.73..102.70 y 67.04..71.64 z 8.09..12.69 -- shank passes the board's D2.5 hole (0.15/side)
+  [clearance] USB-C 5993 x USB screw 3 zone 22 (min 0.00) at x 98.73..102.70 y 41.64..46.24 z 18.25..22.85 -- shank passes the board's D2.5 hole (0.15/side)
+  [clearance] USB-C 5993 x USB screw 4 zone 25 (min 0.00) at x 98.73..102.70 y 67.04..71.64 z 18.25..22.85 -- shank passes the board's D2.5 hole (0.15/side)
+  [clearance] USB-C 5993 x USB-C wires zone 27 (min 0.00) at x 98.28..101.13 y 46.40..66.90 z 7.65..23.25 -- VBUS/GND wires soldered to the header pads
+  [clearance] Rotary encoder 5880 x encoder screw 1 zone 32 (min 0.00) at x 59.39..65.79 y 26.31..34.23 z 33.02..40.44 -- screw head clamps the PCB; shank in its D2.5 hole
+  [clearance] Rotary encoder 5880 x encoder screw 2 zone 34 (min 0.00) at x 79.71..86.11 y 26.31..34.23 z 33.02..40.44 -- screw head clamps the PCB; shank in its D2.5 hole
+  [clearance] Rotary encoder 5880 x encoder screw 3 zone 36 (min 0.00) at x 59.39..65.79 y 45.40..53.32 z 39.97..47.39 -- screw head clamps the PCB; shank in its D2.5 hole
+  [clearance] Rotary encoder 5880 x encoder screw 4 zone 38 (min 0.00) at x 79.71..86.11 y 45.40..53.32 z 39.97..47.39 -- screw head clamps the PCB; shank in its D2.5 hole
+  [clearance] Rotary encoder 5880 x knob D25 [u] zone 40 (min 0.00) at x 68.50..77.00 y 26.69..39.27 z 51.24..66.73 -- knob bore on the D-shaft
+  [clearance] CoreS3 SE x CoreS3 screw 1 zone 44 (min 0.00) at x 4.55..10.95 y 27.27..36.81 z 32.54..44.41 -- screw inside the CoreS3's own corner hole and insert (modelled as a solid hull)
+  [clearance] CoreS3 SE x CoreS3 screw 2 zone 47 (min 0.00) at x 4.55..10.95 y 68.62..78.15 z 47.59..59.46 -- screw inside the CoreS3's own corner hole and insert (modelled as a solid hull)
+  [clearance] CoreS3 SE x CoreS3 screw 3 zone 50 (min 0.00) at x 48.55..54.95 y 27.27..36.81 z 32.54..44.41 -- screw inside the CoreS3's own corner hole and insert (modelled as a solid hull)
+  [clearance] CoreS3 SE x CoreS3 screw 4 zone 53 (min 0.00) at x 48.55..54.95 y 68.62..78.15 z 47.59..59.46 -- screw inside the CoreS3's own corner hole and insert (modelled as a solid hull)
+  [thickness] tray >= 0.50 at x 101.33..110.50 y 41.34..46.54 z 7.79..12.99 -- compression spacer (not threaded) beside the board's 0603 (1.05 clear): D4.2 around the D2.7 + roof bore; its counterbore floor ring is 1.3
+  [thickness] tray >= 1.40 at x 101.33..109.30 y 40.54..72.74 z 6.99..23.95 -- compression spacers D6.1 around the D2.7 + 0.2 roof bore (1.5 above it)
+  [overhang] tray earbud jack hole roof (cantilever <= 1.50, bridge <= 3.50) at x 108.60..112.60 y 28.45..39.55 z 15.58..21.70 -- horizontal hole roof: teardrop flanks + short flat bridge
+  [overhang] tray TB3M hole roof (cantilever <= 1.50, bridge <= 3.50) at x 108.60..112.60 y 30.66..43.34 z 33.27..39.90 -- horizontal hole roof: teardrop flanks + short flat bridge
+  [overhang] tray PVB3 cutout roof (cantilever <= 1.50, bridge <= 7.50) at x 108.60..112.60 y 62.27..79.83 z 38.60..46.78 -- horizontal hole roof: teardrop flanks + short flat bridge
+  [overhang] tray USB slot + sleeve roof (cantilever <= 1.50, bridge <= 10.50) at x 104.18..112.60 y 51.39..61.89 z 15.45..18.01 -- flat 9.6 bridge over the USB-C shell slot (survey_usbc: flat top is fine in PETG)
+  [overhang] tray USB screw 1 bore + counterbore (cantilever <= 1.50, bridge <= 3.00) at x 93.43..112.60 y 40.94..46.94 z 10.39..13.59 -- D2.7 bore bridge, D1.9 thread-hole bridge, teardrop counterbore
+  [overhang] tray USB screw 2 bore + counterbore (cantilever <= 1.50, bridge <= 3.00) at x 93.43..112.60 y 66.34..72.34 z 10.39..13.59 -- D2.7 bore bridge, D1.9 thread-hole bridge, teardrop counterbore
+  [overhang] tray USB screw 3 bore + counterbore (cantilever <= 1.50, bridge <= 3.00) at x 93.43..112.60 y 40.94..46.94 z 20.55..23.75 -- D2.7 bore bridge, D1.9 thread-hole bridge, teardrop counterbore
+  [overhang] tray USB screw 4 bore + counterbore (cantilever <= 1.50, bridge <= 3.00) at x 93.43..112.60 y 66.34..72.34 z 20.55..23.75 -- D2.7 bore bridge, D1.9 thread-hole bridge, teardrop counterbore
+  [overhang] tray tie slot 1 roof (bridge <= 3.50) at x 108.60..112.60 y 16.50..20.50 z 23.00..24.00 -- 3.0 flat bridge over the strap slot
+  [overhang] tray tie slot 2 roof (bridge <= 3.50) at x 108.60..112.60 y 23.00..27.00 z 23.00..24.00 -- 3.0 flat bridge over the strap slot
+  [overhang] tray Sparkle lip 1 (cantilever <= 1.40) at x 72.71..76.61 y 38.85..41.55 z 6.29..15.74 -- fixed lip over the PCB corner: 1.1 cantilever
+  [overhang] tray Sparkle lip 2 (cantilever <= 1.40) at x 72.71..76.61 y 56.65..59.35 z 6.29..15.74 -- fixed lip over the PCB corner: 1.1 cantilever
+  [overhang] hood inlet slot y17.5 (cantilever <= 0.80, bridge <= 2.60) at x -0.50..2.90 y 17.00..20.00 z 7.00..9.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood inlet slot y21.5 (cantilever <= 0.80, bridge <= 2.60) at x -0.50..2.90 y 21.00..24.00 z 7.00..9.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood inlet slot y25.5 (cantilever <= 0.80, bridge <= 2.60) at x -0.50..2.90 y 25.00..28.00 z 7.00..9.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood exhaust slot x22 (cantilever <= 0.80, bridge <= 2.60) at x 21.50..24.50 y 82.60..86.00 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood exhaust slot x26 (cantilever <= 0.80, bridge <= 2.60) at x 25.50..28.50 y 82.60..86.00 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood exhaust slot x30 (cantilever <= 0.80, bridge <= 2.60) at x 29.50..32.50 y 82.60..86.00 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood exhaust slot x34 (cantilever <= 0.80, bridge <= 2.60) at x 33.50..36.50 y 82.60..86.00 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood exhaust slot x38 (cantilever <= 0.80, bridge <= 2.60) at x 37.50..40.50 y 82.60..86.00 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood exhaust slot x42 (cantilever <= 0.80, bridge <= 2.60) at x 41.50..44.50 y 82.60..86.00 z 37.00..39.00 -- 2.0 bridge over a vent slot (its ends lean 20 deg in print)
+  [overhang] hood driver window 1 floor (cantilever <= 2.20, bridge <= 4.50) at x 5.25..10.25 y 82.60..86.00 z 14.90..15.90 -- 4.0 bridge under the back-wall driver window (its face leans 20 deg in print)
+  [overhang] hood driver window 2 floor (cantilever <= 2.20, bridge <= 4.50) at x 49.25..54.25 y 82.60..86.00 z 14.90..15.90 -- 4.0 bridge under the back-wall driver window (its face leans 20 deg in print)
+  [zones] Sparkle Motion Mini STEMMA QT plug may touch Sparkle Motion Mini -- owner (the zone serves this part)
+  [zones] CoreS3 SE USB-C (5 V in) plug may touch CoreS3 SE -- owner (the zone serves this part)
+  [zones] CoreS3 SE Grove PORT.A (UART) plug may touch CoreS3 SE -- owner (the zone serves this part)
+  [zones] Rotary encoder 5880 STEMMA QT up-slope plug may touch Rotary encoder 5880 -- owner (the zone serves this part)
+  [zones] USB-C 5993 USB-C receptacle plug may touch USB-C 5993 -- owner (the zone serves this part)
+  [zones] earbud plug may touch Earbud jack 35RM3LS -- owner (the zone serves this part)
+  [zones] TA3FLX pod-lead plug may touch Pod lead TB3M -- owner (the zone serves this part)
+  [zones] PVB3 press may touch Power switch PVB3F230SS3R1 -- owner (the zone serves this part)
+  [zones] knob grip may touch knob D25 [u] -- owner (the zone serves this part)
+  [zones] knob grip may touch Rotary encoder 5880 -- owner (the zone serves this part)
+  [zones] jack nut socket (outside) may touch Earbud jack 35RM3LS -- owner (the zone serves this part)
+  [zones] USB screw 1 driver (outside) may touch USB screw 1 -- owner (the zone serves this part)
+  [zones] USB screw 2 driver (outside) may touch USB screw 2 -- owner (the zone serves this part)
+  [zones] USB screw 3 driver (outside) may touch USB screw 3 -- owner (the zone serves this part)
+  [zones] USB screw 4 driver (outside) may touch USB screw 4 -- owner (the zone serves this part)
+  [retention] 18650 holder BH-18650-W free in +z -- epoxied to the floor (MPD BH-18650-W: glue or tape mount)
+  [retention] hood free in +z -- held down by 2 magnets (~17 N); lifting it is the cell swap
+  [paths] cell lift-out (hood off) ignores hood -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores Rotary encoder 5880 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores knob D25 [u] -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores encoder screw 1 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores encoder screw 2 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores encoder screw 3 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores encoder screw 4 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores CoreS3 SE -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores CoreS3 screw 1 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores CoreS3 screw 2 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores CoreS3 screw 3 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores CoreS3 screw 4 -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores magnet BL -- removed first (path 'hood lift-off')
+  [paths] cell lift-out (hood off) ignores magnet FR -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores hood -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores Rotary encoder 5880 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores knob D25 [u] -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores encoder screw 1 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores encoder screw 2 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores encoder screw 3 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores encoder screw 4 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores CoreS3 SE -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores CoreS3 screw 1 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores CoreS3 screw 2 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores CoreS3 screw 3 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores CoreS3 screw 4 -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores magnet BL -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores magnet FR -- removed first (path 'hood lift-off')
+  [paths] Sparkle removal (screw out, hood off) ignores Sparkle screw -- removed first
+  [paths] Sparkle removal (screw out, hood off) ignores Sparkle terminal wires -- pod wires unscrewed from the terminal block first
+  [zones] [S1 hood off] PVB3 nut long socket along the axis may touch Power switch PVB3F230SS3R1 -- owner (the zone serves this part)
+  [zones] [S2 hood off] TB3M nut socket along the axis may touch Pod lead TB3M -- owner (the zone serves this part)
+  [zones] [S2 hood off] PowerBoost screw 1 driver may touch PowerBoost screws -- owner (the zone serves this part)
+  [zones] [S2 hood off] PowerBoost screw 2 driver may touch PowerBoost screws -- owner (the zone serves this part)
+  [zones] [S2 hood off] PowerBoost screw 3 driver may touch PowerBoost screws -- owner (the zone serves this part)
+  [zones] [S2 hood off] PowerBoost screw 4 driver may touch PowerBoost screws -- owner (the zone serves this part)
+  [zones] [S2 hood off] Sparkle screw driver may touch Sparkle screw -- owner (the zone serves this part)
+  [zones] [S2 hood off] terminal screw 1 driver may touch Sparkle Motion Mini -- owner (the zone serves this part)
+  [zones] [S2 hood off] terminal screw 2 driver may touch Sparkle Motion Mini -- owner (the zone serves this part)
+  [zones] [S2 hood off] terminal screw 3 driver may touch Sparkle Motion Mini -- owner (the zone serves this part)
+  [zones] [S2 hood off] terminal screw 4 driver may touch Sparkle Motion Mini -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] encoder screw 1 driver may touch encoder screw 1 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] encoder screw 2 driver may touch encoder screw 2 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] encoder screw 3 driver may touch encoder screw 3 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] encoder screw 4 driver may touch encoder screw 4 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] CoreS3 screw 1 driver may touch CoreS3 screw 1 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] CoreS3 screw 2 driver (through its back-wall slot) may touch CoreS3 screw 2 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] CoreS3 screw 3 driver may touch CoreS3 screw 3 -- owner (the zone serves this part)
+  [zones] [S3 hood on bench] CoreS3 screw 4 driver (through its back-wall slot) may touch CoreS3 screw 4 -- owner (the zone serves this part)
+
+SUMMARY: 11 checks run, 0 FAIL lines, 170 exemptions -> PASS

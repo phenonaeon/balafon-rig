@@ -5,7 +5,7 @@ Base: `tasks/design_list.md` (main). Everything there still applies **except** t
 - **Screen and touch UI: M5Stack CoreS3 SE (K128-SE, DigiKey US$38.90)**, docked in a pocket on the slope with its screen flush to the hood surface. It replaces the 1.5" OLED #4741 and its window.
   - 54.0 × 54.0 × 15.5 mm, 37.8 g; 2" 320×240 IPS with FT6336U capacitive touch at 0x38 (supported by `adafruit_focaltouch`); 1 W speaker; no battery (it is powered from the box).
   - Sources: M5 SE docs, circuitpython.org/board/m5stack_cores3 (CircuitPython 10.3.1 with `busio.UART`, `espnow`, `displayio`).
-- **Link: UART.** Sparkle TX/RX pads (GPIO25/26) ↔ CoreS3 Grove **port C (G17/G18, UART)** over a Grove cable. Both sides are 3.3 V logic. The CoreS3 sends commands (piece, tempo, mode, click); the Sparkle sends state (position, battery).
+- **Link: UART.** Sparkle TX/RX pads (GPIO25/26) ↔ CoreS3 SE Grove **PORT.A (G1/G2)**, the SE's only Grove socket, with the UART opened on G1/G2 in firmware. Wire GND/TX/RX only, not the Grove 5 V. Both sides are 3.3 V logic. The CoreS3 sends commands (piece, tempo, mode, click); the Sparkle sends state (position, battery).
 - **CoreS3 power:** PowerBoost 5Vo → the polyfuse branch → an Adafruit #5978 USB-C *plug* breakout into the CoreS3's USB-C. The box's 18650 runs everything.
 - **Dial #5880 stays** (mallet-hand control). It is now the Sparkle's only I2C device, so the **hub and the 2 × 200 mm cables are dropped**; one 200 mm STEMMA QT cable runs Sparkle → dial across the seam.
 - **Cables crossing the seam:** STEMMA QT (dial), Grove UART (CoreS3), USB-C 5 V (CoreS3). All plug-in, all stay connected when the hood tips back (lengths checked).
@@ -28,3 +28,11 @@ Base: `tasks/design_list.md` (main). Everything there still applies **except** t
 ## Open (to settle in the budget before modelling)
 - Where the CoreS3 pocket and the dial go on the slope. The CoreS3 body (15.5 deep) must clear the power-switch body, which sits high at the back right, and the dial/knob.
 - How the CoreS3 is held in the pocket: it has M3 screw holes on its back.
+
+## Modelled (2026-10-21): `enclosure/cad/truewedge_hybrid.py`, all checks pass
+- **Size:** 112.1 × 85.5 × 39.0 (front) / 69.9 (back) mm; +9.3 deep and +7.5 tall vs main.
+- **CoreS3 SE:** portrait, flush at the back-left of the slope. Held by 2 printed 45° rails plus 4 M3 machine screws into its own rear inserts (size to confirm), 2 driver windows in the back wall.
+- **Dial:** to its right, now with 4 screws.
+- **Cables:** 3 × 200 mm across the seam, length-checked closed and tipped back.
+- **Power button:** the CoreS3's power button ends up inside; it should start on USB 5 V (unconfirmed).
+- Budget: `tasks/hybrid_budget.md`.
