@@ -2,21 +2,17 @@
 
 **Goal:** One LED per balafon blade. The LED lights to show where the next mallet stroke lands. Runs on an **Adafruit Mini Sparkle Motion** (ESP32). Decided 2026-09-22; the original brief said a Pi 3. It should be easy to build and able to play existing balafon pieces.
 
-## ▶ RESUME HERE (state as of 2026-10-15)
+## ▶ RESUME HERE (state as of 2026-11-09)
 
-**Done:** plan; round-1 parts arrived 2026-10-13; **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, v1 code deployed. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
-2026-10-15: design review (`reports/Balafon LED rig design review.md`) applied: **firmware v1.1** (guide modes that fade, click, loop + speed ladder, OLED, low battery, WiFi auto-off; 68 tests) and **box draft 5** (removable boards on snap hooks, inside-loaded epoxied magnets, piezo, vents). How it was done: `tasks/todo.md`.
+**Design (current): the MULTI-SCREEN HOOD, branch `hybrid-cores3`.** The main true-wedge tray (printed, `enclosure/cad/truewedge.py`) on the steel base, closed by the multi-screen hood (`prints/balafon_hybrid_hood_PETG.stl`, printed; model `enclosure/cad/truewedge_hybrid_lid.py`, budget `tasks/hybrid_lid_budget.md`). On the 28° slope: **CoreS3 SE** touch screen (left, library + editor), **1.5" OLED #4741** (front-right, glance), **dial #5880** (back-right). The Sparkle is the real-time engine; the CoreS3 talks to it over a 3-wire UART (Sparkle 25/26 ↔ CoreS3 PORT.A).
 
-**v1 scope (fixed):** the pods play a fixed sequence; no note detection. Controls: README "Controls".
-
-**Hardware design (current):** **wedge console** control box, 112.5 × 82.55 mm, 24.5 → 36.5 mm tall, sitting on the player's right with all I/O on its right end (USB-C charge, earbud jack, mini-XLR pod lead); locking power toggle on the sloped panel. Model: `enclosure/cad/wedge.py`; a 500 mm lead to the 12 pods. (all checks run on every build; old clamshell in `box_sketch.py`). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts: `PROCUREMENT.md` (round 2 not yet ordered).
+**Done:** v1.1+ firmware written and tested on the laptop (88 tests on `main`); board flashed (CircuitPython 10.3.1) and on WiFi. Both DigiKey orders arrived (SO 101809230, and SO 102406070 with the CoreS3, #5978 and Grove jumpers added). Tray, base and multi-screen hood printed. 2 protected 18650s on hand. **All parts on the bench (2026-11-09).**
 
 **Next actions:**
-1. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.
-2. **Wire 3 pods** (README "M1" step 5; capacitor at the first pod). **Mount pods at the blade's cord crossing (node)** with an O-ring or thread, or on a frame strip; no adhesive on the wood (design review).
-3. **Order round 2:** `digikey_order.csv` + Abra (cells, magnets, lead cable) + 5-minute epoxy.
-4. When it arrives: print a test coupon (magnet slot, hook, peg) in PETG, check the real boards against the CAD, then print the box.
-5. Bench tests from the review: tuner reading on the lightest blade with/without a pod; box temperature while charging + playing; lid pull force; WiFi on/off current.
+1. **Assemble: `ASSEMBLY.md`** (inventory, dry fit, harnesses, build, first power, pods).
+2. **Open item before the hood closes:** the CoreS3 power button ends up inside the box. Every model since 2026-10-21 carried "the SE starts on USB 5 V [u: confirm on arrival]", and it was never confirmed. ASSEMBLY.md §2.7 tests it.
+3. **Roll-out:** `tasks/timing_protocol_plan.md`, A → D → B → D → C → D, then the feature list in ASSEMBLY.md §10.
+4. Bench tests: tuner on the lightest blade with/without a pod; temperature while charging + playing; lid pull; current with both boards lit.
 
 **Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm`; loop rate (~55 Hz expected); OLED address (0x3D vs 0x3C); PWM glitch when the click changes pitch; D14 low level through the diode; Kpanlogo tempo (100 bpm is a guess).
 
