@@ -2,21 +2,23 @@
 
 **Goal:** One LED per balafon blade. The LED lights to show where the next mallet stroke lands. Runs on an **Adafruit Mini Sparkle Motion** (ESP32). Decided 2026-09-22; the original brief said a Pi 3. It should be easy to build and able to play existing balafon pieces.
 
-## ▶ RESUME HERE (state as of 2026-10-15)
+## ▶ RESUME HERE (state as of 2026-10-21)
 
-**Done:** plan; round-1 parts arrived 2026-10-13; **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, v1 code deployed. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
-2026-10-15: design review (`reports/Balafon LED rig design review.md`) applied: **firmware v1.1** (guide modes that fade, click, loop + speed ladder, OLED, low battery, WiFi auto-off; 68 tests) and **box draft 5** (removable boards on snap hooks, inside-loaded epoxied magnets, piezo, vents). How it was done: `tasks/todo.md`.
+**Done:** plan; round-1 parts arrived 2026-10-13 (Sparkle #6314, pods #5975, encoder #5880); **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, v1 code deployed. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
+2026-10-15: design review applied: **firmware v1.1** and **box draft 5**. 2026-10-18: **true wedge** box + `BUILD.md`.
+**2026-10-21: prototype print of `truewedge_plate.stl` arrived; round-2 DigiKey order placed** (the `main` list in `digikey_order.csv` / BUILD.md §1, i.e. the OLED #4741 + hub design, not the `hybrid-cores3` fork).
 
 **v1 scope (fixed):** the pods play a fixed sequence; no note detection. Controls: README "Controls".
 
-**Hardware design (current):** **wedge console** control box, 112.5 × 82.55 mm, 24.5 → 36.5 mm tall, sitting on the player's right with all I/O on its right end (USB-C charge, earbud jack, mini-XLR pod lead); locking power toggle on the sloped panel. Model: `enclosure/cad/wedge.py`; a 500 mm lead to the 12 pods. (all checks run on every build; old clamshell in `box_sketch.py`). 3D viewer: https://claude.ai/artifact/9ZMh6jHutGuBeXTXCF95yH. Parts: `PROCUREMENT.md` (round 2 not yet ordered).
+**Hardware design (current):** **true wedge** magnetic clamshell, 112 × 76 mm, 31.5 → 59 mm tall, on the player's right with all plugs on its right end. Model: `enclosure/cad/truewedge.py` (report `truewedge_report.txt`). Build steps: `BUILD.md`. A hybrid fork (CoreS3 SE touch UI) lives on branch `hybrid-cores3`, not ordered.
 
 **Next actions:**
-1. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.
-2. **Wire 3 pods** (README "M1" step 5; capacitor at the first pod). **Mount pods at the blade's cord crossing (node)** with an O-ring or thread, or on a frame strip; no adhesive on the wood (design review).
-3. **Order round 2:** `digikey_order.csv` + Abra (cells, magnets, lead cable) + 5-minute epoxy.
-4. When it arrives: print a test coupon (magnet slot, hook, peg) in PETG, check the real boards against the CAD, then print the box.
-5. Bench tests from the review: tuner reading on the lightest blade with/without a pod; box temperature while charging + playing; lid pull force; WiFi on/off current.
+1. **Test-fit the print now with what's on hand** (Sparkle, encoder #5880): Sparkle under its 2 lips + screw post; encoder bushing hole and its 3 posts; hood seats square on the tray. Measure with calipers: overall size, the 16 mm switch hole, TB3M D-hole, jack hole, USB-C sleeve, magnet pockets (10 × 5), screw pilot holes (0.82–0.86 × screw d). Note any warp or droop. Record results here.
+2. **When DigiKey arrives:** fit PowerBoost, OLED, hub, holder, USB-C #5993, switch, TB3M, jack against the print; measure the switch nut, mini-XLR plug and encoder bushing (not on drawings; BUILD.md §2). Fix the CAD, then the final print.
+3. **Still to buy (confirm):** Abra (35E cells, 10 × 5 magnets, CC3-22 cable), steel bar cut to 112 mm, screws (BUILD.md §1 "Local"), epoxy, feet.
+4. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.
+5. **Wire 3 pods** (README "M1" step 5; capacitor at the first pod); tie at the blade's node with an O-ring or thread, no adhesive on the wood.
+6. Bench tests (BUILD.md §6): tuner on the lightest blade with/without a pod; temperature while charging + playing; lid pull; WiFi on/off current.
 
 **Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm`; loop rate (~55 Hz expected); OLED address (0x3D vs 0x3C); PWM glitch when the click changes pitch; D14 low level through the diode; Kpanlogo tempo (100 bpm is a guess).
 
