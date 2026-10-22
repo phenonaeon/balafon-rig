@@ -57,3 +57,7 @@
 ### Carry every user decision into the requirements, verbatim (2026-10-17)
 - **Mistake:** The clean-sheet requirements doc listed closure as "magnets or anything better" and never recorded "one clam, no battery door". The concept then added a plastic latch hatch and a stepped deck, and I built and presented a "wedge + box" the user hadn't agreed to.
 - **Rule:** A requirements doc starts with a "User decisions (do not change)" section quoting each explicit decision and its date. Concepts and builds are checked against that list before they're presented. "Open" means only what the user left open.
+
+### Survey all-in-one boards before picking a core part (2026-10-21)
+- **Mistake:** Chose the controller by searching "ESP32 boards for NeoPixels" only. I never looked at integrated boards (e.g. LILYGO T-Display-C5: ESP32 + colour screen + Li-ion charger + USB-C + Qwiic, ~US$12) that could have replaced several separate parts. The user found it, after the design was done.
+- **Rule:** For any core part, search the categories *around* it too: boards that integrate the neighbouring functions (display, charger, power, I/O). List them in the comparison with why they win or lose (e.g. 3.3 V-only outputs, no 5 V boost, firmware support) before choosing.
