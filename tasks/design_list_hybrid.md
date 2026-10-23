@@ -36,3 +36,28 @@ Base: `tasks/design_list.md` (main). Everything there still applies **except** t
 - **Cables:** 3 × 200 mm across the seam, length-checked closed and tipped back.
 - **Power button:** the CoreS3's power button ends up inside; it should start on USB 5 V (unconfirmed).
 - Budget: `tasks/hybrid_budget.md`.
+
+## Roles, link, UI, power (decided 2026-10-23)
+- **Sparkle = real-time engine (worker).**
+  - Owns the clock, pods, click, dial and the 1.5" OLED.
+  - Runs the rig on its own if the CoreS3 is unplugged or off.
+- **CoreS3 SE = onboard controller / editor.**
+  - Holds the piece library on its microSD.
+  - Lets you browse and edit by touch, and sends the active piece to the Sparkle.
+  - No laptop or phone needed.
+- **Link:**
+  - UART, 115200 baud, 3 wires (GND/TX/RX); Sparkle TX/RX pads ↔ CoreS3 PORT.A.
+  - One JSON object per line:
+    - CoreS3 → Sparkle: `load` (piece text), `tempo`, `mode`, `loop`, `click`, `play`.
+    - Sparkle → CoreS3: `state` at 10–20 Hz (position, bar, playing, speed, battery).
+  - Readable in any serial monitor; no WiFi needed.
+- **UI split:**
+  - **Dial + OLED:** in-play controls with a mallet in hand (tempo, play/pause, loop, guide mode).
+  - **Touch:** between patterns (piece list, 16-cell grid editor, tempo ladder, settings).
+- **Optimization:**
+  - WiFi off on both boards except for a deliberate upload.
+  - CoreS3 backlight dims/sleeps when idle and redraws only on state change; the Sparkle loop is unchanged.
+- **Power share:**
+  - Both boards on the PowerBoost 5 V (1 A continuous).
+  - Estimated 0.5–0.8 A with the CoreS3 lit, so about 4–5 h (not measured); backlight sleep recovers most of it. Measure on the bench.
+- **Bench tool:** `adafruit/llm-recipes@circuitpython-runner` (installed): USB runner for the CoreS3, Web Workflow runner for the Sparkle.
