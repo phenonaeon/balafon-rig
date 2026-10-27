@@ -1,16 +1,16 @@
 == truewedge_hybrid_lid (main's printed tray + new hood: OLED + dial + CoreS3 SE, branch hybrid-cores3, 2026-10-23) ==
 
-[PASS] bodies  (31.21 s)
+[PASS] bodies  (30.23 s)
   PASS frozen tray == main's printed tray: tray 25.647 cm3 vs main's truewedge_tray.stl 25.647 cm3 (|dV| 0.0009 mm3); bounds (bed-aligned) max diff 0.00000 mm; extents [109.35, 70.7, 49.874]
   INFO summary: outer: L 112.10 x D 76.20 x H 37.80 (front) / 77.94 (back) mm + 2.5 feet; slope 28 deg; knob top z 87.47 (main: 31.5 / 58.98, 20 deg)
-  INFO summary: printed volumes: hood 61.3 cm3, tray 25.6 cm3 (PETG ~78 g / 33 g)
+  INFO summary: printed volumes: hood 61.2 cm3, tray 25.6 cm3 (PETG ~78 g / 33 g)
   INFO summary: steel plate 319 g
   INFO summary: hood print box [112.1, 101.0, 64.9]
   PASS tray: one body, 25.65 cm3
   PASS tray: no neck thinner than 0.80 mm (erosion stays one body)
-  PASS hood: one body, 61.29 cm3
+  PASS hood: one body, 61.23 cm3
   PASS hood: no neck thinner than 0.80 mm (erosion stays one body)
-[PASS] interference  (0.35 s)
+[PASS] interference  (0.33 s)
   PASS tray x PowerBoost screws: overlap only inside the declared zone
   PASS tray x Sparkle screw: overlap only inside the declared zone
   PASS tray x USB screw 1: overlap only inside the declared zone
@@ -29,7 +29,7 @@
   PASS CoreS3 SE x CoreS3 screw front-left: overlap only inside the declared zone
   PASS CoreS3 SE x CoreS3 screw front-right: overlap only inside the declared zone
   PASS all: 102 close pairs tested exactly, no overlap > 1e-05 mm3
-[PASS] clearance  (1.54 s)
+[PASS] clearance  (1.76 s)
   PASS part-part (min 1.00): 39 pairs within reach; tightest: 18650 cell 35E x CoreS3 screw front-left 1.010; 18650 cell 35E x CoreS3 screw front-right 1.010; 18650 holder BH-18650-W x CoreS3 screw front-left 1.010
   PASS part-printed (min 1.00): 73 pairs within reach; tightest: hood x knob D25 [u] 1.000; hood x 18650 cell 35E 1.010; hood x 18650 holder BH-18650-W 1.010
   PASS printed-printed (min 0.30): 1 pairs within reach; tightest: tray x hood 0.310
@@ -43,10 +43,10 @@
   PASS USB screw 3 through wall + spacer (USB screw 3 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
   PASS USB screw 4 through wall + spacer (USB screw 4 in tray): through; min per-side clearance 0.279 (need 0.25), roof +0.20 ok
   PASS encoder bushing hole (Rotary encoder 5880 in hood): through; min per-side clearance 0.280 (need 0.25)
-[PASS] thickness  (40.14 s)
+[PASS] thickness  (42.33 s)
   PASS tray: 227400 rays (res 0.50), thinnest 0.542, min 1.60
-  PASS hood: 316897 rays (res 0.50), thinnest 0.845, min 1.60
-[PASS] overhang  (1.89 s)
+  PASS hood: 321130 rays (res 0.50), thinnest 0.845, min 1.60
+[PASS] overhang  (2.02 s)
   PASS tray earbud jack hole roof: 1 region(s); worst bridge 2.47
   PASS tray TB3M hole roof: 1 region(s); worst bridge 3.10
   PASS tray PVB3 cutout roof: 7 region(s); worst cantilever 0.37, bridge 7.42
@@ -82,7 +82,7 @@
   PASS hood magnet boss FR: present
   PASS tray tie-off bar: present
   PASS tray baffle: present
-[PASS] zones  (0.09 s)
+[PASS] zones  (0.08 s)
   INFO Sparkle USB-C: unused: 5 V comes in through MF-R110 to JP1; firmware is updated over WiFi or with the board out (1 screw)
   INFO Sparkle D13 JST-SH: unused (no piezo)
   INFO PowerBoost micro-USB: unused: charging comes from the #5993 on the end wall
@@ -136,7 +136,7 @@
   PASS tool zone [S3 hood on bench] OLED screw 4 driver: clear [Wiha PicoFinish 261 PH0 x 40 (fits M1.6 PT pan heads) (blade 3, blade_len 40, handle 15, handle_len 94; klium.nl / ehorst.de Wiha 261 listings)]
   PASS tool zone [S3 hood on bench] CoreS3 screw front-left driver: clear [Wiha PicoFinish 263 hex 2.0 x 40 [u: envelope taken as the 261 PH0 x 40: blade D3 x 40, handle D15 x 94] (blade 3, blade_len 40, handle 15, handle_len 94; wiha.com PicoFinish 263 range)]
   PASS tool zone [S3 hood on bench] CoreS3 screw front-right driver: clear [Wiha PicoFinish 263 hex 2.0 x 40 [u: envelope taken as the 261 PH0 x 40: blade D3 x 40, handle D15 x 94] (blade 3, blade_len 40, handle 15, handle_len 94; wiha.com PicoFinish 263 range)]
-[PASS] retention  (4.57 s)
+[PASS] retention  (4.29 s)
   PASS PowerBoost 1000C +x: stopped by PowerBoost screws after <= 0.05 mm
   PASS PowerBoost 1000C -x: stopped by PowerBoost screws after <= 0.05 mm
   PASS PowerBoost 1000C +y: stopped by PowerBoost screws after <= 0.05 mm
@@ -227,7 +227,7 @@
   PASS hood -z: stopped by steel plate after <= 0.05 mm
 [PASS] snaps  (0.00 s)
   INFO -: no flexing features declared
-[PASS] paths  (28.67 s)
+[PASS] paths  (26.84 s)
   PASS hood lift-off: clear over 500 poses (<= 0.10 mm per step) vs 24 bodies
   PASS hood tip-back onto its back wall (lift 25): clear over 2017 poses (<= 0.10 mm per step) vs 24 bodies
   PASS cell lift-out (hood off): clear over 300 poses (<= 0.10 mm per step) vs 23 bodies

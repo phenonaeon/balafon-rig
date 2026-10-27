@@ -459,10 +459,10 @@ def mag_boss(c, kind):
     cyl = cylinder((x, y, PLATE), (x, y, BOSS_TOP), MR, 64)
     if kind == "front":      # gusset rising 35 deg toward the front wall (prints for >= 25 deg)
         zt = BOSS_TOP + 2 * MR * math.tan(math.radians(35))
-        return hull_of([cyl, box((x - MR, 0.5, PLATE), (x + MR, WALL, zt))])
+        return hull_of([cyl, box((x - MR, 0.5, PLATE), (x + MR, WALL - 0.3, zt))])   # 0.3 inside the wall: no flush pinch edges in the STL
     if kind == "left":       # gusset rising 50 deg toward the left wall (prints for >= 41.2 deg)
         zt = BOSS_TOP + 2 * MR * math.tan(math.radians(50))
-        return hull_of([cyl, box((0.5, y - MR, PLATE), (WALL, y + MR, zt))])
+        return hull_of([cyl, box((0.5, y - MR, PLATE), (WALL - 0.3, y + MR, zt))])   # 0.3 inside the wall: no flush pinch edges in the STL
     # back wall: a pillar up to the top plate (a back-wall gusset would need >= 65 deg)
     return cylinder((x, y, PLATE), (x, y, zh_out(y + MR) + 1.0), MR, 64)
 
@@ -472,6 +472,11 @@ def hull_of(ms):
 
 
 hood_add += [mag_boss(MAGS["BL"], "left"), mag_boss(MAGS["FR"], "front")]
+# The BL boss rim is tangent to the left and back walls (touching at points, which merge into non-manifold edges in the
+# STL). Fuse those tangent spots with 1 mm wide tabs that sit inside the walls/boss, away from the tray (>= 2.5 mm).
+_bx, _by = MAGS["BL"]
+hood_add += [box((WALL - 0.4, _by - 0.5, PLATE), (WALL + 0.3, _by + 0.5, BOSS_TOP)),
+             box((_bx - 0.5, D - WALL - 0.3, PLATE), (_bx + 0.5, D - WALL + 0.4, BOSS_TOP))]
 for k, (x, y) in MAGS.items():
     hood_cut.append(cylinder((x, y, PLATE - 0.1), (x, y, PLATE + MAG_GAP + MAG_H), POCKET_R, 48))
 # encoder bosses (D5.2, holes D1.8), shaft hole D7.3
