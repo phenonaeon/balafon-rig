@@ -122,3 +122,17 @@ Tools: soldering iron; PH0 screwdriver (e.g. Wiha 261 PH0 × 40); 9/16" socket o
 3. Plug in USB-C: it charges (PowerBoost LED). Check the box doesn't get warm to the touch after 30 min of charging while playing.
 4. Tune the lightest blade with and without its pod tied on (should be within a few cents).
 5. Lid pull with a luggage scale (expect about 17 N), and earbud volume (`EARBUD_DUTY` in `board/code.py`).
+
+## Hybrid retrofit print (branch `hybrid-cores3`, 2026-10-28)
+Only the **hood** is new; the tray you already printed is reused unchanged (checked in the model).
+- **File:** `prints/balafon_hybrid_hood_PETG.stl` (= `enclosure/cad/truewedge_hybrid_lid_hood.stl`), already in print orientation (UI face down).
+- **Size:** 112.1 × 101.0 × 64.9 mm; fits every UVic printer (smallest bed 215 × 215 × 200).
+- **Settings:** **PETG**, 0.2 mm layers, 0.4 nozzle, 4+ walls, 25–40 % infill, **no supports**.
+- **Material:** about 78 g, so about **CA$7.80** at UVic's 10¢/g.
+- **Slicer note:** the file has 2 tiny non-manifold edges on the bottom face where a magnet post meets the wall; Cura/Bambu Studio auto-repair them on import.
+- **Hardware for the hood:**
+  - 2 × M3 × 20 button-head (CoreS3 front corners; check M3 vs M2.5 on arrival)
+  - 4 × 2.2 × 6.5 thread-forming (dial)
+  - 4 × 1.6 × 5 (OLED)
+  - 2 magnets (10 × 5 mm)
+- **Dial screws:** they go in through the small openings in the back wall, using a long PH0 driver (Wiha 261P PH0 × 75).
