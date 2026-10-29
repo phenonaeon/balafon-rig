@@ -129,7 +129,7 @@ Only the **hood** is new; the tray you already printed is reused unchanged (chec
 - **Size:** 112.1 × 101.0 × 64.9 mm; fits every UVic printer (smallest bed 215 × 215 × 200).
 - **Settings:** **PETG**, 0.2 mm layers, 0.4 nozzle, 4+ walls, 25–40 % infill, **no supports**.
 - **Material:** about 78 g, so about **CA$7.80** at UVic's 10¢/g.
-- **Slicer note:** the file has 2 tiny non-manifold edges on the bottom face where a magnet post meets the wall; Cura/Bambu Studio auto-repair them on import.
+- **Mesh:** watertight, 0 non-manifold edges (checked at export).
 - **Hardware for the hood:**
   - 2 × M3 × 20 button-head (CoreS3 front corners; check M3 vs M2.5 on arrival)
   - 4 × 2.2 × 6.5 thread-forming (dial)

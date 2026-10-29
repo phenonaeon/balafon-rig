@@ -472,11 +472,6 @@ def hull_of(ms):
 
 
 hood_add += [mag_boss(MAGS["BL"], "left"), mag_boss(MAGS["FR"], "front")]
-# The BL boss rim is tangent to the left and back walls (touching at points, which merge into non-manifold edges in the
-# STL). Fuse those tangent spots with 1 mm wide tabs that sit inside the walls/boss, away from the tray (>= 2.5 mm).
-_bx, _by = MAGS["BL"]
-hood_add += [box((WALL - 0.4, _by - 0.5, PLATE), (WALL + 0.3, _by + 0.5, BOSS_TOP)),
-             box((_bx - 0.5, D - WALL - 0.3, PLATE), (_bx + 0.5, D - WALL + 0.4, BOSS_TOP))]
 for k, (x, y) in MAGS.items():
     hood_cut.append(cylinder((x, y, PLATE - 0.1), (x, y, PLATE + MAG_GAP + MAG_H), POCKET_R, 48))
 # encoder bosses (D5.2, holes D1.8), shaft hole D7.3
@@ -937,6 +932,11 @@ def export():
     import truewedge_export as te
     h = ck.mesh(xform(hood, PRINT_HOOD))
     h.apply_translation((0, 0, -h.bounds[0][2]))
+    h.merge_vertices()                                       # weld as a slicer does; faces that collapse onto a repeated
+    f = h.faces                                              # vertex (where features meet exactly) are dropped, no geometry change
+    h.update_faces((f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]))
+    h.remove_unreferenced_vertices()
+    assert h.is_watertight, "hood STL not watertight after cleanup"
     h.export(os.path.join(OUT_DIR, "truewedge_hybrid_lid_hood.stl"))
     col = lambda n: (0.13, 0.13, 0.15) if n == "CoreS3 SE" else te.color_of(n)
     sc = trimesh.Scene()
