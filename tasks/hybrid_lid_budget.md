@@ -182,3 +182,12 @@ Versus main: +6.3 front, +18.7 back (main 31.5 / 59.2). Knob top ≈ 95.
   - §5b dial driver openings + PH0 × 75
   - §7 skirt zone dropped
   - feature boxes re-drawn off the U-slots and under the skirt
+
+## 13. Dry-fit fix: OLED window and depth (2026-11-13)
+Bench: the 1.5" screen was "not centred in the cutout, set back from the cutout".
+- **Centre.** Build 2 cut the window 1.5 inside the *glass*. The lit area (26.86 square) is centred across the 33.8 width but sits 1.9 from the free end and 7.74 from the flex end of the 36.5 length (RiTdisplay P22102 module drawing), so it was 2.92 off-centre toward the right end. The window is now the lit area + 1.2: x 73.59..102.85, v 6.03..35.29.
+- **Depth.** PCB face w −3.0 → −2.13: the M1.6 × 5 screw tip stays 0.8 under the outer face (skin 1.67 → 0.8, declared). Nominal glass face is then 3.0 below the outer surface (was 3.9). M1.6 × 4 screws would allow w −1.13 with a 0.9 glass relief in the inner face (`OLED_SCREW_L`).
+- **Bezel.** 45° chamfer on the outer 1.2 of the plate around the window.
+- **v-chain.** At the new depth the PCB corner needs VO ≥ 2.72 for 1.0 to the front wall → VO 2.75; OLED QT zone then reaches 49.83, so VE 50.00 (encoder back clearance 1.19 → 1.10).
+- Glass modelled at its real maximum (1.9 with tape; the vendor CAD has 1.1).
+- Result: 11 checks, 0 FAIL, 198 exemptions.

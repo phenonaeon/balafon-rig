@@ -10,7 +10,7 @@
 
 **Next actions:**
 1. **Assemble: `ASSEMBLY.md`** (inventory, dry fit, harnesses, build, first power, pods).
-2. **Open item before the hood closes:** the CoreS3 power button ends up inside the box. Every model since 2026-10-21 carried "the SE starts on USB 5 V [u: confirm on arrival]", and it was never confirmed. ASSEMBLY.md §2.7 tests it.
+2. ~~CoreS3 power button inside the box~~ **Closed 2026-11-09:** the CoreS3 boots when USB 5 V is applied, so the rig switch turns it on and off.
 3. **Roll-out:** `tasks/timing_protocol_plan.md`, A → D → B → D → C → D, then the feature list in ASSEMBLY.md §10.
 4. Bench tests: tuner on the lightest blade with/without a pod; temperature while charging + playing; lid pull; current with both boards lit.
 

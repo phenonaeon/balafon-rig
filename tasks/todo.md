@@ -212,3 +212,22 @@ Root cause: the requirements doc dropped earlier user decisions (now fixed: "Use
 3. [ ] Review the concept against the decisions myself; then the user OKs it.
 4. [ ] Build with the new harness, one pass.
 5. [ ] Independent acid test + my stand-back review with renders (simple? meets every criterion?).
+
+---
+
+## 2026-11-12: bench booklet (done) and hood dry-fit review (open)
+
+### Bench booklet
+- [x] Inventory every joint from ASSEMBLY.md and the W1-W17 / C1-C5 wire list (37 soldered joints in the box, 3 screw clamps, 6 on the pod lead)
+- [x] Technique pages T1-T10 with drawings (tools/booklet/figs.py), numbers from NASA workmanship sections 407 / 615 / 616
+- [x] Build steps 2-8 rewritten as tick-off actions with strip lengths, sleeve sizes and meter checks (tools/booklet/content.py)
+- [x] Landscape Letter PDF, 32 pages, build fails on any overflowing page (tools/booklet/build.py -> guide/)
+- [x] Audit pass: sleeve-over-part order (W8 resistor sleeve must come from the brain side), stagger order matches the drawing, checks use pads not connector shells, no invented board orientations
+
+**Review.** Not verified on real parts: wire lengths (estimates, string test printed on the cut list), Grove colour order, pad order on the #5993 and #5978 boards (the booklet tells the reader to trust the print on the board).
+
+### Hood dry-fit review (interrupted, findings so far)
+- [x] CoreS3 mount: **left as is by the user's decision 2026-11-13 ("don't change, I can improv")**. For the record: the 45-degree rails touch only the back cover's edge; at the screw holes the rail is 4.6 mm behind the back (by design, `seat_w`). Flat seats cannot print unsupported from the wall. Options: bridged corner tabs, or flat ledges with slicer supports.
+- [ ] CoreS3 screws: M5's stacking guide uses M3 screws for Core2/CoreS3, so the 2026-11-12 "M2.5 x 20" decision in ASSEMBLY.md is doubtful. Measure a stock screw.
+- [ ] CoreS3 model vs M5 drawing: 54 x 54, R5, 44 mm hole pitch, 15.5 body + 1.0 cover = 16.5: all match the hood.
+- [x] OLED #4741 (bench symptom 2026-11-13: "not centred in the cutout, set back from the cutout"). Cause: the window was centred on the glass, but the lit area is 2.92 mm off the glass centre along its length (RiTdisplay P22102: 1.9 from the free end, 7.74 from the flex end). Fixed in `truewedge_hybrid_lid.py`: window = lit area + 1.2 (29.26 square), 45-degree bezel chamfer, board 0.87 closer to the plate (as far as the M1.6 x 5 screw tips allow; `OLED_SCREW_L = 4.0` gives 1.0 more). OLED v +0.45 and dial v +0.10 to keep 1.0 to the front wall. All 11 checks pass (198 exemptions). **Issued 2026-11-13: `prints/balafon_hybrid_hood_PETG.stl` (watertight, 112.1 x 101.0 x 64.9, 61.5 cm3).**

@@ -129,8 +129,14 @@ def zh_out(y):
 
 
 # OLED #4741 landscape, front-right; dial #5880 above its QT zone (down-slope socket); CoreS3 SE left, ports +x (sec. 2-3)
-OX0, VO, OW_PCB = 61.55, 2.30, -3.0     # OLED x 61.55..108.54, v 2.30..37.86 (PCB top corner 1.0 normal to the front wall)
-EX0, VE, EW_PCB = 82.5, 49.90, -8.5     # encoder x 82.5..107.9, v 49.90..75.30
+# OLED depth (2026-11-13, dry fit: "set back from the cutout"): the board sits as close to the top plate as its screws allow.
+# The M1.6 screw tip must stay OLED_SKIN under the outer face: OW_PCB = TOP - skin - 0.3 (hole past the tip) - (length - 1.57 PCB).
+OLED_SCREW_L, OLED_SKIN = 5.0, 0.8      # M1.6 x 5 (on the bench). With M1.6 x 4 the board comes 1.0 further forward: change this one number.
+OLED_GLASS_T = 1.9                      # glass + polarizer + tape above the PCB, max (RiTdisplay P22102: module 1.41 +- 0.1; tape [u] <= 0.4)
+OW_PCB = round(TOP - OLED_SKIN - 0.3 - (OLED_SCREW_L - 1.57), 2)     # -2.13 (was -3.0)
+OLED_POCKET = max(0.0, round(OW_PCB + OLED_GLASS_T + 0.3, 2))         # relief in the inner face if the glass would come within 0.3 of it
+OX0, VO = 61.55, 2.75                   # OLED x 61.55..108.54, v 2.75..38.31 (PCB top corner 1.0 normal to the front wall at the new depth)
+EX0, VE, EW_PCB = 82.5, 50.00, -8.5     # encoder x 82.5..107.9, v 50.00..75.40
 C3_X0, C3_V0 = WALL + 0.35, 21.0        # CoreS3 body x 2.75..56.75, v 21..75 (ports face +x)
 C3_XC, C3_VC = C3_X0 + 27.0, C3_V0 + 27.0
 C3_FACE = TOP                           # screen face flush with the outer surface (w = TOP)
@@ -397,9 +403,17 @@ connectors["OLED 4741"] = ("STEMMA QT up-slope",)
 OLED_W = [(OX0 + y, VO + x) for x, y in OLED_HOLES]
 OLED_SCREWED = [0, 1, 2, 3]
 GLASS = (OX0 + 5.50, VO + 1.01, OX0 + 42.00, VO + 34.81)
+# Lit area (2026-11-13, dry fit: "not centred in the cutout"). RiTdisplay P22102 module drawing: active area 26.86 x 26.86,
+# centred across the 33.8 width (3.47 each side) but NOT along the 36.5 length: 1.9 from the free end, 7.74 from the flex end.
+# On #4741 the flex end is the end away from the header (fab print: glass 0.20 in below the header edge) = low frame y = low x here.
+ACTIVE = (GLASS[0] + 7.74, GLASS[1] + 3.47, GLASS[0] + 7.74 + 26.86, GLASS[1] + 3.47 + 26.86)
+WIN_M = 1.2                             # window = lit area + 1.2 all round (the panel's own viewing area is + 1.0)
+WINDOW = (ACTIVE[0] - WIN_M, ACTIVE[1] - WIN_M, ACTIVE[2] + WIN_M, ACTIVE[3] + WIN_M)
+WIN_CH = 1.2                            # 45-deg bezel chamfer on the outer 1.2 of the plate: less shadow on the recessed panel
+parts["OLED 4741"] = union([parts["OLED 4741"], xform(box((1.01, 5.50, -OLED_GLASS_T), (34.81, 42.00, 0.0)), O_M)])   # glass at its real max thickness (the CAD's is 1.1)
 for i in OLED_SCREWED:
     x, v = OLED_W[i]
-    parts["OLED screw %d" % (i + 1)] = screw(P(x, v, OW_PCB - 1.57), NRM, 5.0, M16)
+    parts["OLED screw %d" % (i + 1)] = screw(P(x, v, OW_PCB - 1.57), NRM, OLED_SCREW_L, M16)
 hood_parts += ["OLED 4741"] + ["OLED screw %d" % (i + 1) for i in OLED_SCREWED]
 
 # --- M5Stack CoreS3 SE (hybrid_lid_budget sec. 2, 5). STL frame: X, Z in-plane (device top = -Z), Y depth (screen face
@@ -484,8 +498,12 @@ hood_cut.append(pcyl(*SHAFT, -1.0, TOP + 1.0, 3.40 + 0.25 + 0.03, 96))
 for i in OLED_SCREWED:
     x, v = OLED_W[i]
     hood_add.append(pcyl(x, v, OW_PCB, 0.2, 1.5, 32))
-    hood_cut.append(pcyl(x, v, OW_PCB - 0.1, OW_PCB - 1.57 + 5.0 + 0.3, 0.65, 24))     # 0.3 past the screw tip, 1.67 skin
-hood_cut.append(pbox((GLASS[0] + 1.5, GLASS[1] + 1.5, -1.0), (GLASS[2] - 1.5, GLASS[3] - 1.5, TOP + 1.0)))
+    hood_cut.append(pcyl(x, v, OW_PCB - 0.1, OW_PCB - 1.57 + OLED_SCREW_L + 0.3, 0.65, 24))     # 0.3 past the screw tip, OLED_SKIN left
+hood_cut.append(pbox((WINDOW[0], WINDOW[1], -1.0), (WINDOW[2], WINDOW[3], TOP + 1.0)))                 # window centred on the LIT AREA
+hood_cut.append(hull([tuple(P(x + sx * g, v + sv * g, w)) for w, g in ((TOP - WIN_CH, 0.0), (TOP + 0.01, WIN_CH + 0.01))
+                      for x, sx in ((WINDOW[0], -1), (WINDOW[2], 1)) for v, sv in ((WINDOW[1], -1), (WINDOW[3], 1))]))
+if OLED_POCKET > 0:                                          # glass relief in the inner face (glass + 0.4 a side)
+    hood_cut.append(pbox((GLASS[0] - 0.4, GLASS[1] - 0.4, -1.0), (GLASS[2] + 0.4, GLASS[3] + 0.4, OLED_POCKET)))
 # cell-retention fins from the front wall (sec. 6): 2.1 above the cell top, bounded 1.05 below the CoreS3's down-slope face
 RIB_Z0 = CELL_AX[2] + CELL_R + 2.1
 FIN_Y1 = CELL_AX[1] + 5.0
@@ -704,11 +722,14 @@ asm.contact("OLED 4741", "hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB 
             "PCB seats on its 4 corner screw bosses")
 asm.clearance_zone("OLED 4741", "hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 0.5, 0.3, 4.0) for i in OLED_SCREWED]), 0.9,
                    "corner screw bosses (D3.0 for M1.6) sit 0.95 from the glass edge: the hole is 2.45 from the glass on #4741; the glass edge is a passive panel frame, nothing moves there")
+asm.clearance_zone("OLED 4741", "hood", pbox((GLASS[0] - 1.5, GLASS[1] - 1.5, OW_PCB - 0.2), (GLASS[2] + 1.5, GLASS[3] + 1.5, TOP + 1.5)), 0.2,
+                   "glass face %.2f under the top plate's inner face (max-thickness glass %.1f; nominal 1.5 leaves %.2f): a static panel behind its window, "
+                   "brought forward as far as the M1.6 x %g screws allow" % (-(OW_PCB + OLED_GLASS_T) + OLED_POCKET, OLED_GLASS_T, -(OW_PCB + 1.5) + OLED_POCKET, OLED_SCREW_L))
 for i in OLED_SCREWED:
     x, v = OLED_W[i]
     n = "OLED screw %d" % (i + 1)
     asm.contact(n, "OLED 4741", pcyl(x, v, OW_PCB - 1.57 - 1.3 - E, OW_PCB + 0.3, 1.6 + E), "screw head clamps the PCB; shank in its D2.5 hole")
-    thread(n, "hood", pcyl(x, v, OW_PCB - 1.57 - 0.1, OW_PCB - 1.57 + 5.0 + 0.1, 0.8 + E), TF)
+    thread(n, "hood", pcyl(x, v, OW_PCB - 1.57 - 0.1, OW_PCB - 1.57 + OLED_SCREW_L + 0.1, 0.8 + E), TF)
 for k, (x, y) in MAGS.items():
     asm.contact("magnet %s" % k, "hood", cylinder((x, y, PLATE + MAG_GAP - 0.1), (x, y, PLATE + MAG_GAP + MAG_H + E), POCKET_R + E),
                 "magnet epoxied at the top of its D10.4 pocket (0.2/side)")
@@ -738,8 +759,11 @@ for i, (y, z) in enumerate(USB_W):
 asm.hole("encoder bushing hole", "hood", "Rotary encoder 5880", P(*SHAFT, 0.0), NRM, (0, TOP), up=PRINT_UP_HOOD)
 
 # --- thin / overhang allowances (typed, with limits; a stale one fails)
-asm.allow_thin("hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 0.2, 0.3, 1.7) for i in OLED_SCREWED]), 0.8,
-               "M1.6 thread-forming boss D3.0 = 1.875 d1 (Screwerk PET 1.85 d1); >=0.95 from the OLED glass (A7)")
+asm.allow_thin("hood", union([pcyl(OLED_W[i][0], OLED_W[i][1], OW_PCB - 0.2, TOP + 0.2, 1.7) for i in OLED_SCREWED]), 0.75,
+               "M1.6 thread-forming boss D3.0 = 1.875 d1 (Screwerk PET 1.85 d1); >=0.95 from the OLED glass (A7); "
+               "0.8 skin (4 layers) left over each blind screw hole so the board can sit close under the top plate")
+asm.allow_thin("hood", pbox((WINDOW[0] - WIN_CH - 1.5, WINDOW[1] - WIN_CH - 1.5, -0.2), (WINDOW[2] + WIN_CH + 1.5, WINDOW[3] + WIN_CH + 1.5, TOP + 0.2)), 1.1,
+               "OLED window bezel: 1.2 straight lip + 45-deg chamfer on the outer 1.2 (6 layers at the edge; a passive frame, nothing bears on it)")
 asm.allow_thin("tray", xcyl(USB_PCB_BACK + 1.4, L - CB_D + 0.1, USB_W[0], CB_R + 0.3), 0.5,
                "compression spacer (not threaded) beside the board's 0603 (1.05 clear): D4.2 around the D2.7 + roof bore; its counterbore floor ring is 1.3")
 asm.allow_thin("tray", union([xcyl(USB_PCB_BACK + 1.4, L - EW + 0.2, c, 3.4) for c in USB_W[1:]]), 1.4,
@@ -855,7 +879,7 @@ for n, why in (("Sparkle USB-C", "unused: 5 V comes in through MF-R110 to JP1; f
                ("encoder up-slope STEMMA QT", "unused: the hub cable plugs into the down-slope socket (the up-slope zone would run into the back wall)"),
                ("hub sockets 1 and 4", "spare (passive 5-port hub; 3 sockets used)"),
                ("OLED down-slope STEMMA QT", "unused: the cable uses the up-slope socket"),
-               ("CoreS3 power button", "inside the box (port-side face, v %.1f): the SE starts on USB 5 V [u: confirm on arrival]" % (C3_VC - 13.0)),
+               ("CoreS3 power button", "inside the box (port-side face, v %.1f): the SE starts on USB 5 V (CONFIRMED 2026-11-09: the SE boots when USB 5 V is applied)" % (C3_VC - 13.0)),
                ("CoreS3 back screw holes", "keep the CoreS3's 2 stock case screws (front screws only, hybrid_lid_budget sec. 5)"),
                ("CoreS3 microSD / M5-Bus / reset", "unused while docked (piece library is edited on the touch UI)")):
     rep.info("zones", n, why)

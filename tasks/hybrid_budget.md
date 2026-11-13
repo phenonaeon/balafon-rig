@@ -98,7 +98,7 @@ boss, which is now far). Up-slope QT socket used.
 2. Screen portrait (CoreS3 rotated so its ports face down-slope).
 3. Grove link on PORT.A (UART on G1/G2), not "port C" (S1).
 4. M3 screws thread into the CoreS3's own inserts (machine screws), heads on printed rails, not thread-forming into bosses.
-5. Two Ø4 driver slots in the back wall. CoreS3 power button is inside (the SE boots on USB 5 V [u]).
+5. Two Ø4 driver slots in the back wall. CoreS3 power button is inside (the SE boots on USB 5 V, confirmed 2026-11-09).
 
 ## 8. Result (build 2, 2026-10-21)
 `python truewedge_hybrid.py`: 11 checks, **0 FAIL**, 170 declared exemptions → PASS. Outer 112.1 × 85.5 × 39.0 / 69.9 (+2.5 feet),

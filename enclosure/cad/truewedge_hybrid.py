@@ -726,7 +726,7 @@ for n, why in (("Sparkle USB-C", "unused: 5 V comes in through MF-R110 to JP1; f
                ("PowerBoost micro-USB", "unused: charging comes from the #5993 on the end wall"),
                ("PowerBoost JST-PH", "unused: the cell is soldered to BAT/GND through an inline JST-PH pair"),
                ("encoder down-slope STEMMA QT", "unused: the Sparkle cable plugs into the up-slope socket"),
-               ("CoreS3 power button", "inside the box (down-slope face, x %.1f): the SE starts on USB 5 V [u: confirm on arrival]" % (C3_XC - 13.0)),
+               ("CoreS3 power button", "inside the box (down-slope face, x %.1f): the SE starts on USB 5 V (CONFIRMED 2026-11-09: the SE boots when USB 5 V is applied)" % (C3_XC - 13.0)),
                ("CoreS3 microSD / M5-Bus / reset", "unused (M5-Bus header faces the rails' gap; PORT.B/C exist only on the M5-Bus on the SE)")):
     rep.info("zones", n, why)
 

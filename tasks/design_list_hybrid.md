@@ -1,4 +1,9 @@
 # Design list: HYBRID fork (branch `hybrid-cores3`, 2026-10-21)
+> **Superseded in parts (2026-11-09). The built design is the multi-screen hood (`tasks/hybrid_lid_budget.md`, `ASSEMBLY.md`):**
+> - The **hub #5625 and both 200 mm cables are back** (Sparkle → hub → OLED + dial), and the **1.5" OLED stays** next to the CoreS3. All were ordered.
+> - The link protocol is **compact text lines, not JSON** (`tasks/timing_protocol_plan.md`, 2026-10-27).
+> - The CoreS3 5 V comes from its **own MF-R110** (the second one ordered), not a shared branch, so a CoreS3 fault can't drop the pods (`ASSEMBLY.md` §3.1).
+> - The CoreS3 power button is inside the box. **Confirmed on the bench 2026-11-09: it boots as soon as USB 5 V is applied**, so the rig switch turns it on and off.
 Base: `tasks/design_list.md` (main). Everything there still applies **except** the changes below.
 
 ## Changes vs main
@@ -34,7 +39,7 @@ Base: `tasks/design_list.md` (main). Everything there still applies **except** t
 - **CoreS3 SE:** portrait, flush at the back-left of the slope. Held by 2 printed 45° rails plus 4 M3 machine screws into its own rear inserts (size to confirm), 2 driver windows in the back wall.
 - **Dial:** to its right, now with 4 screws.
 - **Cables:** 3 × 200 mm across the seam, length-checked closed and tipped back.
-- **Power button:** the CoreS3's power button ends up inside; it should start on USB 5 V (unconfirmed).
+- **Power button:** the CoreS3's power button ends up inside; it starts on USB 5 V (confirmed 2026-11-09).
 - Budget: `tasks/hybrid_budget.md`.
 
 ## Roles, link, UI, power (decided 2026-10-23)

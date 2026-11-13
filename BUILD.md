@@ -57,7 +57,7 @@ These are, in order:
 |---|---|---|
 | 1 | Steel flat bar 3" × 3/16" (76.2 × 4.76 mm), cut to **112 mm** | The floor, ballast and magnet keeper. Deburr and paint it |
 | 11 | Pan-head thread-forming screws **2.2 × 6.5 mm** (ST2.2, "PT"/plastite style) | PowerBoost 4, Sparkle 1, encoder 3, hub 3 |
-| 4 | Pan-head thread-forming screws **2.2 × 16 mm** | USB-C board, driven from outside |
+| 4 + 4 nuts | **M2 × 12** pan-head machine screws + M2 hex nuts | USB-C board, driven **from inside** (changed 2026-11-12: from outside the board can't be fitted; see ASSEMBLY.md §5.1) |
 | 4 | Pan-head thread-forming screws **1.6 × 5 mm** | OLED |
 | 4 | Rubber bump-on feet, about 2.5 mm | Under the plate |
 | 1 | 5-minute epoxy | Tray to plate, magnets, holder |
@@ -80,7 +80,7 @@ Tools: soldering iron; PH0 screwdriver (e.g. Wiha 261 PH0 × 40); 9/16" socket o
    1. **Power switch (PVB3):** from outside, nut inside. **Tighten before the hub goes in** (the socket passes where the hub sits).
    2. **Mini-XLR (TB3M):** flange outside, nut inside (9/16" socket from inside). Flat of the D-hole down, so the latch button faces up.
    3. **Earbud jack:** flange inside, washer + nut outside, finger-tight + 1/8 turn. A dab of CA on the nut only (no Loctite on PETG).
-   4. **USB-C board (#5993):** its shell goes through the sleeve. Fix it with 4 × 2.2 × 16 screws driven **from outside**; the bosses behind it back it up.
+   4. **USB-C board (#5993):** trim off the 4 small posts behind it if present, push its shell into the sleeve from inside, and fix it with 4 × M2 × 12 screws driven **from inside**, nuts in the outside recesses (ASSEMBLY.md §5.1). The original from-outside design can't be assembled: the shell blocks the board from dropping in.
 4. **Holder:** epoxy it between its rails in the front bay.
 5. **Wire it** (solder before mounting the boards; short leads, heat shrink):
    - Holder leads → PowerBoost **BAT / GND**. The holder is the cell disconnect.
@@ -124,14 +124,16 @@ Tools: soldering iron; PH0 screwdriver (e.g. Wiha 261 PH0 × 40); 9/16" socket o
 5. Lid pull with a luggage scale (expect about 17 N), and earbud volume (`EARBUD_DUTY` in `board/code.py`).
 
 ## Hybrid retrofit print (branch `hybrid-cores3`, 2026-10-28)
+**This multi-screen hood is the design being built. Assemble it from `ASSEMBLY.md`**, not §3 above: it adds the CoreS3 wiring, puts the dial on 4 screws (so **12** × 2.2 × 6.5 in all, not 11) and sets a different hood order.
 Only the **hood** is new; the tray you already printed is reused unchanged (checked in the model).
+**Revised 2026-11-13** after the dry fit: the small screen's window is centred on its lit area, chamfered, and the screen sits 0.9 mm closer to the surface. A hood printed before that date has the old window.
 - **File:** `prints/balafon_hybrid_hood_PETG.stl` (= `enclosure/cad/truewedge_hybrid_lid_hood.stl`), already in print orientation (UI face down).
 - **Size:** 112.1 × 101.0 × 64.9 mm; fits every UVic printer (smallest bed 215 × 215 × 200).
 - **Settings:** **PETG**, 0.2 mm layers, 0.4 nozzle, 4+ walls, 25–40 % infill, **no supports**.
 - **Material:** about 78 g, so about **CA$7.80** at UVic's 10¢/g.
 - **Mesh:** watertight, 0 non-manifold edges (checked at export).
 - **Hardware for the hood:**
-  - 2 × M3 × 20 button-head (CoreS3 front corners; check M3 vs M2.5 on arrival)
+  - 2 × M2.5 × 20 button-head, 1.5 mm hex (CoreS3 front corners; decided 2026-11-12, as M5 ships an M2.5 key)
   - 4 × 2.2 × 6.5 thread-forming (dial)
   - 4 × 1.6 × 5 (OLED)
   - 2 magnets (10 × 5 mm)

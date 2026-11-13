@@ -65,3 +65,15 @@
 ### When the user names a store, try its obvious domain first (2026-10-21)
 - **Mistake:** The user said "Battery Canada". I ran two web searches, then told them I "couldn't find a store called Battery Canada" and pointed them at a different store. batterycanada.com exists, and the user was already on it.
 - **Rule:** For a named vendor, fetch `<name>.com` / `<name>.ca` before searching. Never say it doesn't exist; ask for the link.
+
+### Build docs come from the current design and the actual inventory (2026-11-09)
+- **Mistake:** Asked for an assembly guide, I trusted a stale memory ("ordered from the main list") and wrote two hood variants, treating the multi-screen hood as optional. It was the current design: the CoreS3, #5978 and Grove cable had been added to the order, the hood was printed, and the software rollout had been planned.
+- **Rule:** Before writing any build/assembly doc, establish (1) the latest design from the active branch's newest commits and the latest session transcripts, and (2) the real inventory from the packing lists/invoices. Build exactly that. No "pick your variant" branches for decisions the user already made.
+
+### Follow a confirmed fact through to its consequences (2026-11-09)
+- **Mistake:** Right after confirming the CoreS3 boots when power is applied, I wrote that only its inside button could wake it from a software power-off. The confirmed fact itself means a power cycle (rig switch off/on) wakes it too.
+- **Rule:** When an unknown gets confirmed, re-derive every rule that depended on it before writing new constraints. Don't carry over the worst-case assumption the unknown used to force.
+
+### A build guide says how, not only what (2026-11-12)
+- **Mistake:** The assembly guide listed which wire goes where ("solder", "heat shrink every joint") and stopped. It never said how to make a pad joint, a splice, a solder cup or a lug, never mentioned sleeve sizes or that the sleeve goes on first, and gave no strip lengths. The user called it highly incomplete.
+- **Rule:** Write a build guide from the position of the person at the bench. For every action, give the hand movements in order: tool, length, which side, how long, what it looks like when right, how to test it, what to do if wrong. List every joint in the build, give each joint type its own how-to, and check each step physically (will this sleeve pass over that part? is there room to park it?). Follow a workmanship standard (NASA-STD-8739, IPC) for the numbers and cite it.

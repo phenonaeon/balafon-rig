@@ -83,7 +83,7 @@
   INFO PowerBoost micro-USB: unused: charging comes from the #5993 on the end wall
   INFO PowerBoost JST-PH: unused: the cell is soldered to BAT/GND through an inline JST-PH pair
   INFO encoder down-slope STEMMA QT: unused: the Sparkle cable plugs into the up-slope socket
-  INFO CoreS3 power button: inside the box (down-slope face, x 16.8): the SE starts on USB 5 V [u: confirm on arrival]
+  INFO CoreS3 power button: inside the box (down-slope face, x 16.8): the SE starts on USB 5 V (CONFIRMED 2026-11-09: the SE boots when USB 5 V is applied)
   INFO CoreS3 microSD / M5-Bus / reset: unused (M5-Bus header faces the rails' gap; PORT.B/C exist only on the M5-Bus on the SE)
   PASS plug zone Sparkle Motion Mini STEMMA QT plug: clear [STEMMA QT (JST-SH 4p) plug + 28 AWG bend (width 8, height 4.5, length 12, bend_room 0; concept_truewedge 4.5 / acid A6)]
   PASS plug zone CoreS3 SE USB-C (5 V in) plug: clear [Adafruit #5978 USB-C plug breakout 24.1 x 14.3 x 3.1 (6.65 mated) + 2 soldered leads (width 15, height 5, length 24, bend_room 0; adafruit.com/product/5978 (2026-10-21); USB Type-C plug mating length 6.65; zone 17.45 out + 6.5 lead bend)]
