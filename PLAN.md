@@ -2,23 +2,17 @@
 
 **Goal:** One LED per balafon blade. The LED lights to show where the next mallet stroke lands. Runs on an **Adafruit Mini Sparkle Motion** (ESP32). Decided 2026-09-22; the original brief said a Pi 3. It should be easy to build and able to play existing balafon pieces.
 
-## ▶ RESUME HERE (state as of 2026-10-21)
+## ▶ RESUME HERE (state as of 2026-11-09)
 
-**Done:** plan; round-1 parts arrived 2026-10-13 (Sparkle #6314, pods #5975, encoder #5880); **board flashed** (CircuitPython 10.3.1, COM8, CH343 on the Windows built-in driver), **on WiFi** at 10.0.0.158, v1 code deployed. Repo: https://github.com/phenonaeon/balafon-rig (private, `main`).
-2026-10-15: design review applied: **firmware v1.1** and **box draft 5**. 2026-10-18: **true wedge** box + `BUILD.md`.
-**2026-10-21: prototype print of `truewedge_plate.stl` arrived; round-2 DigiKey order placed** (the `main` list in `digikey_order.csv` / BUILD.md §1, i.e. the OLED #4741 + hub design, not the `hybrid-cores3` fork).
+**Design (current): the MULTI-SCREEN HOOD, branch `hybrid-cores3`.** The main true-wedge tray (printed, `enclosure/cad/truewedge.py`) on the steel base, closed by the multi-screen hood (`prints/balafon_hybrid_hood_PETG.stl`, printed; model `enclosure/cad/truewedge_hybrid_lid.py`, budget `tasks/hybrid_lid_budget.md`). On the 28° slope: **CoreS3 SE** touch screen (left, library + editor), **1.5" OLED #4741** (front-right, glance), **dial #5880** (back-right). The Sparkle is the real-time engine; the CoreS3 talks to it over a 3-wire UART (Sparkle 25/26 ↔ CoreS3 PORT.A).
 
-**v1 scope (fixed):** the pods play a fixed sequence; no note detection. Controls: README "Controls".
-
-**Hardware design (current):** **true wedge** magnetic clamshell, 112 × 76 mm, 31.5 → 59 mm tall, on the player's right with all plugs on its right end. Model: `enclosure/cad/truewedge.py` (report `truewedge_report.txt`). Build steps: `BUILD.md`. A hybrid fork (CoreS3 SE touch UI) lives on branch `hybrid-cores3`, not ordered.
+**Done:** v1.1+ firmware written and tested on the laptop (88 tests on `main`); board flashed (CircuitPython 10.3.1) and on WiFi. Both DigiKey orders arrived (SO 101809230, and SO 102406070 with the CoreS3, #5978 and Grove jumpers added). Tray, base and multi-screen hood printed. 2 protected 18650s on hand. **All parts on the bench (2026-11-09).**
 
 **Next actions:**
-1. **Test-fit the print now with what's on hand** (Sparkle, encoder #5880): Sparkle under its 2 lips + screw post; encoder bushing hole and its 3 posts; hood seats square on the tray. Measure with calipers: overall size, the 16 mm switch hole, TB3M D-hole, jack hole, USB-C sleeve, magnet pockets (10 × 5), screw pilot holes (0.82–0.86 × screw d). Note any warp or droop. Record results here.
-2. **When DigiKey arrives:** fit PowerBoost, OLED, hub, holder, USB-C #5993, switch, TB3M, jack against the print; measure the switch nut, mini-XLR plug and encoder bushing (not on drawings; BUILD.md §2). Fix the CAD, then the final print.
-3. **Still to buy:** not Abra (too pricey): 2 cells from Battery Canada, magnets and lead cable sourced by the user, specs in BUILD.md §1; steel bar cut to 112 mm, screws (BUILD.md §1 "Local"), epoxy, feet.
-4. **Deploy v1.1:** pause NordVPN, `python tools/deploy.py`, watch serial.
-5. **Wire 3 pods** (README "M1" step 5; capacitor at the first pod); tie at the blade's node with an O-ring or thread, no adhesive on the wood.
-6. Bench tests (BUILD.md §6): tuner on the lightest blade with/without a pod; temperature while charging + playing; lid pull; WiFi on/off current.
+1. **Assemble: `ASSEMBLY.md`** (inventory, dry fit, harnesses, build, first power, pods).
+2. ~~CoreS3 power button inside the box~~ **Closed 2026-11-09:** the CoreS3 boots when USB 5 V is applied, so the rig switch turns it on and off.
+3. **Roll-out:** `tasks/timing_protocol_plan.md`, A → D → B → D → C → D, then the feature list in ASSEMBLY.md §10.
+4. Bench tests: tuner on the lightest blade with/without a pod; temperature while charging + playing; lid pull; current with both boards lit.
 
 **Verify on hardware (unknowns):** pod colour order (GRB?); `DIAL_DIRECTION`; `microcontroller.nvm`; loop rate (~55 Hz expected); OLED address (0x3D vs 0x3C); PWM glitch when the click changes pitch; D14 low level through the diode; Kpanlogo tempo (100 bpm is a guess).
 
