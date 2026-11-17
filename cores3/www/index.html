@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balafon rig</title>
+<style>
+:root { --bg:#0c0c0e; --panel:#202026; --fg:#ebebeb; --dim:#8a8a94; --acc:#ffbe28; --ok:#3ccf6e; --bad:#ff5a5a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,sans-serif; }
+main { max-width:640px; margin:0 auto; padding:12px 16px 40px; }
+h1 { font-size:20px; margin:4px 0; overflow-wrap:anywhere; }
+h2 { font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin:22px 0 8px; }
+button, input, textarea { font:inherit; color:var(--fg); background:var(--panel); border:1px solid #3a3a44; border-radius:10px; }
+button { padding:10px 14px; min-height:44px; cursor:pointer; }
+button.on { border-color:var(--acc); color:var(--acc); }
+button:disabled { opacity:.4; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.grow { flex:1 1 auto; }
+#speed { font-size:40px; font-weight:700; min-width:3.2em; text-align:center; }
+#status { color:var(--dim); font-size:14px; }
+#msg { min-height:1.4em; margin:8px 0; overflow-wrap:anywhere; }
+#msg.err { color:var(--bad); }
+#msg.note { color:var(--ok); }
+.chip { flex:1 1 30%; text-align:left; }
+.chip small { display:block; color:var(--dim); font-size:11px; }
+#pieces button { width:100%; text-align:left; margin-bottom:6px; overflow-wrap:anywhere; }
+textarea { width:100%; height:260px; padding:8px; font:13px/1.35 ui-monospace,Menlo,Consolas,monospace; white-space:pre; overflow:auto; }
+input[type=text] { padding:10px; width:100%; }
+pre { background:var(--panel); padding:8px; border-radius:10px; overflow:auto; font-size:12px; max-height:240px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+#errors { color:var(--bad); font-size:14px; white-space:pre-wrap; margin:6px 0; }
+.score b { font-size:22px; }
+.score span { margin-right:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="name">Balafon rig</h1>
+  <div id="status">connecting…</div>
+  <div id="msg"></div>
+
+  <div class="row">
+    <button id="slower" aria-label="slower">−</button>
+    <div id="speed" class="grow">–</div>
+    <button id="faster" aria-label="faster">+</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="play" class="grow">Play</button>
+    <button id="restart">From the top</button>
+  </div>
+
+  <h2>Practice</h2>
+  <div class="row">
+    <button class="chip" id="mode"><small>Guide</small><span>–</span></button>
+    <button class="chip" id="loop"><small>Loop</small><span>–</span></button>
+    <button class="chip" id="listen"><small>Listen</small><span>–</span></button>
+    <button class="chip" id="click"><small>Click</small><span>–</span></button>
+    <button class="chip" id="hear"><small>Hear it</small><span>–</span></button>
+    <button class="chip" id="countin"><small>Count-in</small><span>–</span></button>
+  </div>
+  <p class="score"><span>hit <b id="ok">0</b></span><span>missed <b id="miss">0</b></span><span>wrong <b id="wrong">0</b></span><span>streak <b id="streak">0</b></span></p>
+
+  <h2>Pieces</h2>
+  <div id="pieces"></div>
+  <div class="row"><button id="new">New piece</button><button id="edit">Edit selected</button></div>
+
+  <div id="editor" hidden>
+    <h2>Editor</h2>
+    <input type="text" id="ename" placeholder="name (letters, digits, spaces, - _)" maxlength="40">
+    <textarea id="etext" spellcheck="false" style="margin-top:8px"></textarea>
+    <div id="errors"></div>
+    <div class="row">
+      <button id="echeck">Check</button><button id="esave">Save</button>
+      <button id="edelete">Delete</button><button id="eclose">Close</button>
+      <input type="file" id="efile" accept=".txt,text/plain" aria-label="load a text file">
+    </div>
+  </div>
+
+  <h2>Setup</h2>
+  <div class="row">
+    <button id="sens-">−</button><div>Mic sensitivity <b id="sens">5</b></div><button id="sens+">+</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="cal">Calibrate blades</button><button id="calredo" hidden>Redo last</button><button id="calcancel" hidden>Cancel</button>
+    <span id="calmsg"></span>
+  </div>
+  <h2>Practice log</h2>
+  <div class="row"><button id="showlog">Show</button></div>
+  <pre id="log" hidden></pre>
+  <h2>Diagnostics</h2>
+  <pre id="diag">–</pre>
+</main>
+<script>
+"use strict";
+const GUIDE = ["full", "beats", "alternate bars", "fading", "off"];
+const LOOP = ["off", "section", "section + ladder"];
+const LISTEN = ["off", "score", "wait"];
+const $ = id => document.getElementById(id);
+let S = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const type = r.headers.get("content-type") || "";
+  return type.includes("json") ? r.json() : r.text();
+}
+async function cmd(c, v) {
+  try {
+    const r = await api("/api/cmd", {method: "POST", headers: {"content-type": "application/json"},
+                                     body: JSON.stringify({c: c, v: v === undefined ? null : v})});
+    show(r.error || "", !!r.error);
+  } catch (e) { show("the rig did not answer", true); }
+  refresh();
+}
+function show(text, isError) {
+  const m = $("msg");
+  m.textContent = text;
+  m.className = text ? (isError ? "err" : "note") : "";
+}
+function chip(id, text, on) {
+  $(id).querySelector("span").textContent = text;
+  $(id).classList.toggle("on", !!on);
+}
+function render(s) {
+  S = s;
+  const name = s.name.startsWith("link:") ? s.name.slice(5) : s.name.replace(/\.txt$/, "");
+  $("name").textContent = s.up ? (name || "Balafon rig") : "Balafon rig";
+  $("status").textContent = !s.up ? "no link to the player (is the rig switched on?)"
+    : (s.low ? "LOW BATTERY · " : "") + (s.uploading ? "loading piece… · " : "") + (s.counting ? "count-in… · " : "")
+      + "bar " + s.bar + " of " + s.bars + ", beat " + s.beat;
+  $("speed").textContent = s.up ? s.speed + "%" : "–";
+  $("play").textContent = s.counting ? "Cancel count-in" : (s.play ? "Pause" : "Play");
+  $("play").classList.toggle("on", !!s.play);
+  chip("mode", GUIDE[s.mode] || "?", s.mode !== 4);
+  chip("loop", LOOP[s.loop] || "?", s.loop > 0);
+  chip("listen", LISTEN[s.want_listen] + (s.calibrated ? "" : " (calibrate first)"), s.want_listen > 0);
+  chip("click", s.click ? "on" : "off", s.click);
+  chip("hear", s.hear ? "on" : "off", s.hear);
+  chip("countin", s.count_in ? "on" : "off", s.count_in);
+  $("ok").textContent = s.run.ok; $("miss").textContent = s.run.miss;
+  $("wrong").textContent = s.run.wrong; $("streak").textContent = s.run.streak;
+  $("sens").textContent = s.sensitivity;
+  const box = $("pieces");
+  const want = JSON.stringify([s.pieces, s.selected]);
+  if (box.dataset.key !== want) {
+    box.dataset.key = want;
+    box.textContent = "";
+    for (const p of s.pieces) {
+      const b = document.createElement("button");
+      b.textContent = p;
+      b.classList.toggle("on", p === s.selected);
+      b.onclick = () => cmd("select", p);
+      box.appendChild(b);
+    }
+    if (!s.pieces.length) box.textContent = "No pieces yet: make one with New piece.";
+  }
+  const cal = s.cal;
+  $("cal").hidden = !!cal; $("calredo").hidden = !cal; $("calcancel").hidden = !cal;
+  $("calmsg").textContent = cal ? "Strike the lit blade once: " + (cal[0] + 1) + " of " + cal[1]
+    : (s.calibrated ? "calibrated" : "not calibrated yet");
+  $("diag").textContent = "player loop " + s.info[0] + " Hz, worst gap " + s.info[1] + " ms, bad link lines " + s.info[2]
+    + "\nselected: " + (s.selected || "-") + "   playing: " + (s.name || "-");
+  if (!$("msg").textContent && s.error) show(s.error, true);
+  else if (!$("msg").textContent && s.notice) show(s.notice, false);
+}
+async function refresh() {
+  try { render(await api("/api/state")); }
+  catch (e) { $("status").textContent = "the rig did not answer"; }
+}
+$("slower").onclick = () => cmd("nudge", -1);
+$("faster").onclick = () => cmd("nudge", 1);
+$("play").onclick = () => cmd("toggle");
+$("restart").onclick = () => cmd("restart");
+$("mode").onclick = () => cmd("mode_next");
+$("loop").onclick = () => cmd("loop_next");
+$("listen").onclick = () => cmd("listen_next");
+$("click").onclick = () => cmd("click_toggle");
+$("hear").onclick = () => cmd("hear", S && S.hear ? 0 : 1);
+$("countin").onclick = () => cmd("count_in", S && S.count_in ? 0 : 1);
+$("sens-").onclick = () => cmd("sensitivity", (S ? S.sensitivity : 5) - 1);
+$("sens+").onclick = () => cmd("sensitivity", (S ? S.sensitivity : 5) + 1);
+$("cal").onclick = () => cmd("cal_start");
+$("calredo").onclick = () => cmd("cal_redo");
+$("calcancel").onclick = () => cmd("cal_cancel");
+
+const TEMPLATE = "title: New piece\nmeter: 4/4\nbpm: 100\ncells_per_beat: 4\n\nsection: A\n"
+  + "R: .  .  .  .  | .  .  .  .  | .  .  .  .  | .  .  .  .\n"
+  + "L: .  .  .  .  | .  .  .  .  | .  .  .  .  | .  .  .  .\n";
+function openEditor(name, text) {
+  $("editor").hidden = false;
+  $("ename").value = name; $("etext").value = text; $("errors").textContent = "";
+  $("editor").scrollIntoView();
+}
+$("new").onclick = () => openEditor("", TEMPLATE);
+$("edit").onclick = async () => {
+  if (!S || !S.selected) return show("select a piece first", true);
+  openEditor(S.selected, await api("/api/piece?name=" + encodeURIComponent(S.selected)));
+};
+$("eclose").onclick = () => { $("editor").hidden = true; };
+$("echeck").onclick = async () => {
+  const r = await api("/api/check", {method: "POST", body: $("etext").value});
+  $("errors").textContent = r.errors.length ? r.errors.join("\n") : "";
+  if (!r.errors.length) show("the piece is fine", false);
+};
+$("esave").onclick = async () => {
+  const r = await api("/api/piece?name=" + encodeURIComponent($("ename").value), {method: "POST", body: $("etext").value});
+  $("errors").textContent = r.errors.join("\n");
+  if (r.ok) show("saved " + $("ename").value, false);
+  refresh();
+};
+$("edelete").onclick = async () => {
+  if (!confirm("Delete " + $("ename").value + "?")) return;
+  const r = await api("/api/delete?name=" + encodeURIComponent($("ename").value), {method: "POST"});
+  show(r.error || "deleted", !!r.error);
+  if (r.ok) $("editor").hidden = true;
+  refresh();
+};
+$("efile").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("etext").value = await f.text();
+  if (!$("ename").value) $("ename").value = f.name.replace(/\.txt$/i, "").replace(/[^A-Za-z0-9 _-]/g, " ").trim().slice(0, 40);
+};
+$("showlog").onclick = async () => {
+  const text = await api("/api/log");
+  $("log").hidden = false;
+  $("log").textContent = "date, time, piece, seconds, speed %, listen, hit, missed, wrong\n" + (text || "(nothing yet)");
+};
+(async () => {
+  const d = new Date();
+  try {
+    await api("/api/time", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({t: [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]})});
+  } catch (e) { /* the log just stays undated */ }
+  refresh();
+  setInterval(refresh, 700);
+})();
+</script>
+</body>
+</html>

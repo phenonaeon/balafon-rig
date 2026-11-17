@@ -282,6 +282,16 @@ class Hub:
     def refresh(self):
         self.pieces = self.lib.names()
 
+    def forget(self, name):
+        """A library piece was deleted: if it was the selected one, nothing is selected now.
+        (The player keeps its copy until another piece is chosen.)"""
+        if name and name == self.piece_name:
+            self.piece_name = ""
+            self.piece = None
+            self.lines = None
+            self.upload = None
+            self._set("piece", "")
+
     def _choose(self, name):
         """Make a library piece the selected one. Returns an error text or ""."""
         text = self.lib.read(name)

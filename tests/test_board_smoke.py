@@ -15,7 +15,6 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD = os.path.abspath(os.path.join(HERE, "..", "board"))
 FRAME_MS = 20
-TMP = os.path.realpath(__import__("tempfile").gettempdir())   # real files there are left alone
 
 
 class Stop(Exception):
@@ -334,7 +333,8 @@ class Rig:
                 if rig.chain is not None:
                     lines.append("chain: " + rig.chain)
                 return io.StringIO("\n".join(lines))
-            if isinstance(path, str) and path.startswith("/") and not path.startswith(TMP):
+            # only the board's own drive is faked: files in its root and in /pieces
+            if isinstance(path, str) and (os.path.dirname(path) == "/" or path.startswith("/pieces/")):
                 if path.startswith("/pieces/"):
                     path = "/pieces/kpanlogo.txt"   # every fake piece is Kpanlogo
                 path = os.path.join(BOARD, path.lstrip("/"))
