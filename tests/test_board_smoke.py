@@ -15,6 +15,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD = os.path.abspath(os.path.join(HERE, "..", "board"))
 FRAME_MS = 20
+TMP = os.path.realpath(__import__("tempfile").gettempdir())   # real files there are left alone
 
 
 class Stop(Exception):
@@ -50,6 +51,8 @@ class Rig:
         self.rx = []              # (t, body) for every valid line the board wrote
         self.rx_bad = 0           # lines from the board that failed the checksum
         self._rx_dec = None
+        self.on_write = None      # called with the raw bytes of every write (a real peer listens here)
+        self.every = None         # called on every clock tick, after the timed events
 
     # --- fake modules ------------------------------------------------------------------
     def modules(self):
@@ -100,6 +103,8 @@ class Rig:
             rig.t += FRAME_MS
             for at in sorted(k for k in rig.events if k <= rig.t):
                 rig.events.pop(at)()
+            if rig.every is not None:
+                rig.every()
             if rig.t > rig.end_ms:
                 raise Stop()
             return rig.t
@@ -263,6 +268,8 @@ class Rig:
                     for body in rig._rx_dec.feed(bytes(data)):
                         rig.rx.append((rig.t, body))
                     rig.rx_bad = rig._rx_dec.bad
+                    if rig.on_write is not None:
+                        rig.on_write(bytes(data))
                     return len(data)
 
             busio = types.ModuleType("busio")
@@ -327,7 +334,7 @@ class Rig:
                 if rig.chain is not None:
                     lines.append("chain: " + rig.chain)
                 return io.StringIO("\n".join(lines))
-            if isinstance(path, str) and path.startswith("/"):
+            if isinstance(path, str) and path.startswith("/") and not path.startswith(TMP):
                 if path.startswith("/pieces/"):
                     path = "/pieces/kpanlogo.txt"   # every fake piece is Kpanlogo
                 path = os.path.join(BOARD, path.lstrip("/"))
