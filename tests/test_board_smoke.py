@@ -25,7 +25,7 @@ class Rig:
     """Fake hardware. `events` maps a time in ms to a function run at that moment."""
 
     def __init__(self, end_ms, events=None, pieces=("kpanlogo.txt",), nvm=None,
-                 dial=True, oled=True, missing=(), bad_pins=(), chain="high-first"):
+                 dial=True, oled=True, missing=(), bad_pins=(), chain="high-first", link=False):
         self.t = 0
         self.chain = chain        # the balafon.txt `chain:` line served to the board; None = no line
         self.end_ms = end_ms
@@ -45,6 +45,11 @@ class Rig:
         self.lbo_low = False
         self.wifi_enabled = True
         self.screen = None        # the fake SSD1327, once code.py opens it
+        self.link = link          # True: a UART on TX/RX, with the test playing the CoreS3
+        self.to_board = b""       # bytes waiting for the board to read
+        self.rx = []              # (t, body) for every valid line the board wrote
+        self.rx_bad = 0           # lines from the board that failed the checksum
+        self._rx_dec = None
 
     # --- fake modules ------------------------------------------------------------------
     def modules(self):
@@ -233,7 +238,38 @@ class Rig:
         dt_label.Label = Label
         dt_pkg.label = dt_label
 
+        # --- link (busio.UART on TX/RX) -------------------------------------------------------
+        busio = None
+        if rig.link:
+            board.TX, board.RX = "TX", "RX"
+            sys.path.insert(0, BOARD)
+            import link as link_mod
+            sys.path.remove(BOARD)
+            rig._rx_dec = link_mod.Decoder()
+
+            class UART:
+                def __init__(self, tx, rx, baudrate=9600, receiver_buffer_size=64, timeout=1):
+                    assert (tx, rx, baudrate, timeout) == ("TX", "RX", 115200, 0)
+
+                @property
+                def in_waiting(self):
+                    return len(rig.to_board)
+
+                def read(self, n):
+                    data, rig.to_board = rig.to_board[:n], rig.to_board[n:]
+                    return data or None
+
+                def write(self, data):
+                    for body in rig._rx_dec.feed(bytes(data)):
+                        rig.rx.append((rig.t, body))
+                    rig.rx_bad = rig._rx_dec.bad
+                    return len(data)
+
+            busio = types.ModuleType("busio")
+            busio.UART = UART
+
         mods = {
+            "busio": busio,
             "board": board, "neopixel": neopixel, "microcontroller": microcontroller,
             "supervisor": supervisor, "adafruit_seesaw": ss_pkg,
             "adafruit_seesaw.seesaw": ss_mod, "adafruit_seesaw.rotaryio": rot_mod,
@@ -246,6 +282,21 @@ class Rig:
         for name in rig.missing:
             mods[name] = None     # None in sys.modules makes `import name` raise ImportError
         return mods
+
+    # --- link helpers for scripts --------------------------------------------------------------
+    def say(self, *bodies):
+        """The CoreS3 sends these lines."""
+        def go():
+            sys.path.insert(0, BOARD)
+            import link as link_mod
+            sys.path.remove(BOARD)
+            for body in bodies:
+                self.to_board += link_mod.encode(body)
+        return go
+
+    def got(self, prefix):
+        """Bodies the board sent that start with prefix."""
+        return [b for (t, b) in self.rx if b == prefix or b.startswith(prefix + " ")]
 
     # --- dial helpers for scripts ------------------------------------------------------------
     def turn(self, clicks):
@@ -289,8 +340,8 @@ class Rig:
 
         mods = self.modules()
         # board modules too, so each run imports a fresh ui/player against these fakes
-        saved = {k: sys.modules.get(k) for k in list(mods) + ["ui", "player", "piece"]}
-        for k in ("ui", "player", "piece"):
+        saved = {k: sys.modules.get(k) for k in list(mods) + ["ui", "player", "piece", "link", "judge"]}
+        for k in ("ui", "player", "piece", "link", "judge"):
             sys.modules.pop(k, None)
         sys.modules.update(mods)
         sys.path.insert(0, BOARD)

@@ -75,12 +75,16 @@ class Player:
 
     def advance(self, seconds, speed):
         """Move on; returns the beats crossed as [(beat in bar, is downbeat)], for the click."""
+        return self.advance_cells(seconds * self.cells_per_second(speed))
+
+    def advance_cells(self, cells):
+        """Move on by a number of cells; returns the beats crossed, like advance()."""
         if not self.playing:
             return []
         lo, hi = self.loop_range()
         beats = []
         p = self.pos
-        target = p + seconds * self.cells_per_second(speed)
+        target = p + cells
         while target >= hi:                  # each wrap shortens target by a whole loop, so this ends
             self._beats_in(p, hi, beats)
             target -= hi - lo
@@ -117,6 +121,19 @@ class Player:
 
     def restart(self):
         self.pos = 0.0
+
+    def loop_strokes(self):
+        """The strokes of the current loop as [(cell from the loop start, blade, hand)], in time order."""
+        lo, hi = self.loop_range()
+        out = []
+        for k, sec in enumerate(self.piece.sections):
+            base = self.starts[k] - lo
+            if base < 0 or base >= hi - lo:
+                continue
+            for s in sec.strokes:
+                out.append((base + s.t, s.blade, s.hand))
+        out.sort()
+        return out
 
     # --- rendering --------------------------------------------------------------
     def frame(self):

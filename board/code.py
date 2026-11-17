@@ -3,6 +3,10 @@
 # D33 is unused. The pods' chain order comes from the `chain:` line in balafon.txt; everything
 # below works in blade order (0 = lowest) and show() alone maps blades to pods.
 #
+# Optional CoreS3 on the UART (TX/RX pads): see link.py for the messages. The CoreS3 can set
+# everything the dial sets, load a piece, and report struck blades (score and wait modes). The
+# rig plays on alone whenever the CoreS3 is silent for LINK_TIMEOUT_MS.
+#
 # Dial:  turn                = speed (5% steps, 40-120%)
 #        hold + turn         = choose the piece (piece N lights blade N, counted from the lowest),
 #                              starts when released
@@ -18,8 +22,11 @@ import microcontroller
 import neopixel
 import supervisor
 
+import link
+from judge import Judge
 from piece import PieceError, blade_count, parse_balafon, parse_piece, pod_blades
-from player import GUIDE_MODES, LOOP_MODES, Player, bar_display, ladder_speed
+from player import (GUIDE_MODES, HAND_COLORS, LADDER_STEP, LADDER_TOP, LOOP_MODES, Player,
+                    bar_display, ladder_speed, limit_current)
 from ui import Gestures, open_screen, release_displays, ticks_diff
 
 PODS_PIN = board.D32
@@ -43,6 +50,18 @@ WIFI_OFF_MS = 10 * 60 * 1000   # saves an expected 20-40 mA (to be measured)
 OLED_DIM_MS = 60 * 1000
 NVM_MAGIC = 0xBA
 NVM_SAVE_DELAY_MS = 3000
+LINK_BAUD = 115200
+LINK_TIMEOUT_MS = 3000   # no valid line for this long: the CoreS3 is gone, play on alone
+STATE_MS = 100           # state goes to the CoreS3 this often, and at once after a change
+INFO_MS = 5000           # loop rate and worst pass gap go to the CoreS3 this often
+HIT_WINDOW_MS = 150      # a strike this close to its stroke counts as that stroke
+FLASH_MS = 150           # how long a hit / wrong / miss colour stays on a pod
+CLEAN_PASS = 0.9         # ladder with listening on: speed up after a pass at least this accurate
+OK_COLOR = (0, 160, 0)
+WRONG_COLOR = (160, 0, 0)
+MISS_COLOR = (60, 0, 0)
+CAL_COLOR = (80, 80, 80)
+LISTEN_NAMES = ("off", "score", "wait")
 
 
 # --- load files -------------------------------------------------------------------------
@@ -150,6 +169,14 @@ try:
 except Exception as e:
     print("no low-battery input:", e)
 
+uart = None
+try:
+    import busio
+
+    uart = busio.UART(board.TX, board.RX, baudrate=LINK_BAUD, receiver_buffer_size=4096, timeout=0)
+except Exception as e:  # no UART on this build, or the pins are taken
+    print("no link:", e)
+
 radio = None
 try:
     import wifi
@@ -167,26 +194,47 @@ except Exception as e:  # no OLED plugged in, or libraries missing
     print("no screen:", e)
 
 
+link_piece = None      # (name, Piece) loaded over the link; None = the chosen piece from /pieces
+pending_piece = None   # a loaded piece waiting for the next bar start
+
+
+def cur():
+    return link_piece if link_piece is not None else pieces[state["piece"]]
+
+
 def new_player():
-    p = Player(pieces[state["piece"]][1], blade_notes)
+    p = Player(cur()[1], blade_notes)
     p.mode = GUIDE_MODES[state["mode"]]
     return p
 
 
-def piece_name(k):
-    name, piece = pieces[k]
-    return piece.title or name[:-4]
+def cur_title():
+    name, piece = cur()
+    if piece.title:
+        return piece.title
+    return name if link_piece is not None else name[:-4]
+
+
+def send(body):
+    """One line to the CoreS3, if it is there. Never raises."""
+    if uart is not None and peer_at is not None:
+        try:
+            uart.write(link.encode(body))
+        except Exception as e:
+            print("link write:", e)
 
 
 def status_lines():
     if low_battery:
         last = "LOW BATTERY"
+    elif listen:
+        last = "%s ok%d x%d" % (LISTEN_NAMES[listen], totals[0], totals[1] + totals[2])
     else:
         # 21 characters fit: the loop is named only when it's on ("click: earbud section")
         loop = player.loop_name()
         last = "click: " + state["click"] if loop == LOOP_MODES[0] else "click: %-6s %s" % (state["click"], loop)
-    return (piece_name(state["piece"])[:21],
-            "%d bpm x %d%%" % (int(pieces[state["piece"]][1].bpm + 0.5), state["speed"]),
+    return (cur_title()[:21],
+            "%d bpm x %d%%" % (int(cur()[1].bpm + 0.5), state["speed"]),
             "guide: " + GUIDE_MODES[state["mode"]],
             last)
 
@@ -204,6 +252,28 @@ low_since = None
 low_battery = False
 last = boot
 
+# --- link and listening state --------------------------------------------------------------
+decoder = link.Decoder()
+loader = link.Loader()
+load_reply = None        # the answer to the last finished load, repeated if E comes again
+peer_at = None           # when the last valid line arrived; None = no CoreS3
+listen = 0               # 0 off, 1 score (timing), 2 wait (the clock holds at each stroke)
+grab = False             # dial events go to the CoreS3
+notify = False           # send an N line for every stroke as it falls due
+cal = -1                 # blade lit alone for calibration, -1 = none
+seq = 0
+state_at = boot
+sent_key = None          # the state fields last sent, to send at once when one changes
+judge = None             # rebuilt whenever the player or its loop changes
+judge_rng = None
+abs_pos = 0.0            # position in cells that never wraps (see judge.py)
+score = [0, 0, 0]        # ok, miss, wrong in the current pass
+totals = [0, 0, 0]       # the same since listening was switched on
+flashes = {}             # blade -> (colour, until)
+loops = 0
+worst_ms = 0
+info_at = boot
+
 while True:
     now = supervisor.ticks_ms()
     dt = ticks_diff(now, last) / 1000.0
@@ -217,6 +287,13 @@ while True:
         events = gestures.update(now, down, delta)
         if screen and (events or down):
             screen.wake(now)
+        if grab:
+            for ev in events:
+                if ev[0] == "speed":
+                    send("DL %d" % ev[1])
+                elif ev[0] == "toggle":
+                    send("DP")
+            events = ()
         for ev in events:
             kind = ev[0]
             if kind == "speed":
@@ -229,7 +306,9 @@ while True:
                 show_frame = bar_display(n_blades, 0)
                 show_frame[state["piece"]] = (60, 60, 60)
             elif kind == "piece_done":
+                link_piece = pending_piece = None
                 player = new_player()
+                judge = None
                 print("playing", pieces[state["piece"]][0])
                 show_frame = None
             elif kind == "toggle":
@@ -242,6 +321,7 @@ while True:
                 print("guide", player.mode)
             elif kind == "loop":
                 name = player.cycle_loop()
+                judge = None
                 show_frame = bar_display(n_blades, 1 + LOOP_MODES.index(name))
                 print("loop", name)
             elif kind == "click":
@@ -276,30 +356,236 @@ while True:
         radio = None
         print("wifi off (reload or power-cycle to upload)")
 
+    # --- link: read and act on the CoreS3's lines -------------------------------------------
+    lines = ()
+    if uart is not None:
+        try:
+            n = uart.in_waiting
+            if n:
+                lines = decoder.feed(uart.read(n) or b"")
+        except Exception as e:
+            print("link read:", e)
+    for body in lines:
+        peer_at = now
+        cmd, arg = link.split(body)
+        v = link.ints(arg, 1)
+        try:
+            if cmd == "HI":
+                send("HI %d %d" % (link.PROTO, n_blades))
+                sent_key = None
+            elif cmd == "T" and v:
+                state["speed"] = max(SPEED_MIN, min(SPEED_MAX, v[0]))
+                dirty_since = now
+            elif cmd == "P" and v:
+                player.playing = bool(v[0])
+            elif cmd == "R":
+                player.restart()
+                judge = None
+            elif cmd == "M" and v and 0 <= v[0] < len(GUIDE_MODES):
+                state["mode"] = v[0]
+                player.mode = GUIDE_MODES[v[0]]
+                dirty_since = now
+            elif cmd == "O" and v and 0 <= v[0] < len(LOOP_MODES):
+                player.loop_section = v[0] >= 1
+                player.ladder = v[0] == 2
+                player.passes = 0
+                judge = None
+            elif cmd == "K" and v:
+                state["click"] = "earbud" if v[0] and earbud is not None else "off"
+                dirty_since = now
+            elif cmd == "W" and v and 0 <= v[0] < len(LISTEN_NAMES):
+                if v[0] != listen:
+                    listen = v[0]
+                    score = [0, 0, 0]
+                    totals = [0, 0, 0]
+                    flashes = {}
+                    if judge is not None:
+                        judge.forget()
+            elif cmd == "H":
+                v = link.ints(arg, 2)
+                if v and listen and player.playing and judge is not None and 0 <= v[0] < n_blades:
+                    cps = player.cells_per_second(state["speed"] / 100.0)
+                    window = HIT_WINDOW_MS / 1000.0 * cps
+                    late = None
+                    if listen == 2:
+                        if judge.hit_wait(v[0], abs_pos, window):
+                            late = 0
+                    else:
+                        d = judge.hit_timed(v[0], abs_pos - max(0, v[1]) / 1000.0 * cps, window)
+                        if d is not None:
+                            late = int(d / cps * 1000)
+                    if late is None:
+                        score[2] += 1
+                        totals[2] += 1
+                        flashes[v[0]] = (WRONG_COLOR, now + FLASH_MS)
+                        send("J %d wrong 0" % v[0])
+                    else:
+                        score[0] += 1
+                        totals[0] += 1
+                        flashes[v[0]] = (OK_COLOR, now + FLASH_MS)
+                        send("J %d ok %d" % (v[0], late))
+            elif cmd == "C" and v and -1 <= v[0] < n_blades:
+                cal = v[0]
+            elif cmd == "G" and v:
+                grab = bool(v[0])
+            elif cmd == "B" and v:
+                notify = bool(v[0])
+            elif cmd == "L":
+                load_reply = None
+                if not loader.begin(arg):
+                    send("LE bad load request")
+            elif cmd == "D":
+                i = loader.data(arg)
+                if i is not None:
+                    send("A %d" % i)
+            elif cmd == "E":
+                if loader.name is None and load_reply is not None:
+                    send(load_reply)   # a repeated E: our answer was lost, say it again
+                else:
+                    loaded = loader.end()
+                    if loaded is None:
+                        load_reply = "LE lines missing"
+                    else:
+                        try:
+                            pending_piece = (loaded[0], parse_piece(loaded[1], blade_of))
+                            load_reply = "LK"
+                        except PieceError as e:
+                            why = "".join([c if " " <= c <= "~" else "?" for c in e.errors[0]])
+                            load_reply = "LE " + why[:150]
+                    send(load_reply)
+        except Exception as e:  # nothing the CoreS3 sends may stop the player
+            print("link:", body, e)
+
+    if peer_at is not None and ticks_diff(now, peer_at) > LINK_TIMEOUT_MS:
+        # The CoreS3 went quiet: drop everything that depends on it, keep playing.
+        peer_at = None
+        listen = 0
+        grab = notify = False
+        cal = -1
+        flashes = {}
+        loader.reset()
+        if judge is not None:
+            judge.forget()
+        print("link lost")
+
     if beep_at is not None and ticks_diff(now, beep_at) >= CLICK_MS:
         earbud.duty_cycle = 0
         beep_at = None
 
+    # --- move the clock ----------------------------------------------------------------------
+    rng = player.loop_range()
+    if judge is None or rng != judge_rng:
+        judge_rng = rng
+        judge = Judge(player.loop_strokes(), rng[1] - rng[0])
+        abs_pos = player.pos - rng[0]
+        judge.start(abs_pos)
+        score = [0, 0, 0]
+    span = rng[1] - rng[0]
+    cps = player.cells_per_second(state["speed"] / 100.0)
     passes = player.passes
-    beats = player.advance(dt, state["speed"] / 100.0)
-    if player.ladder and player.passes != passes:
-        faster = ladder_speed(state["speed"], player.passes)
-        if faster != state["speed"]:
-            state["speed"] = faster
-            print("ladder speed", faster, "%")
+    beats = []
+    if player.playing:
+        cells = dt * cps
+        if listen == 2:
+            stop = judge.hold(abs_pos + cells)   # wait mode: the clock may not pass an unhit stroke
+            if stop is not None:
+                cells = max(0.0, stop - abs_pos)
+        if cells > 0:
+            beats = player.advance_cells(cells)
+            abs_pos += cells
+            rel = player.pos - rng[0]            # re-seat abs_pos on the player: no drift
+            abs_pos = int((abs_pos - rel) / span + 0.5) * span + rel
+        for k in judge.reached(abs_pos + 1e-6):   # a hair past, so a held stroke counts as reached
+            if notify:
+                send("N %d" % judge.blade(k))
+        if listen == 1:
+            for b in judge.misses(abs_pos, HIT_WINDOW_MS / 1000.0 * cps):
+                score[1] += 1
+                totals[1] += 1
+                flashes[b] = (MISS_COLOR, now + FLASH_MS)
+                send("J %d miss 0" % b)
+        elif listen == 0:
+            judge.forget()
+    if player.passes != passes:
+        if player.ladder:
+            if listen:   # speed up after a clean pass, not after a fixed number of passes
+                total = score[0] + score[1] + score[2]
+                clean = total > 0 and score[0] >= CLEAN_PASS * total
+                faster = state["speed"]
+                if clean and faster < LADDER_TOP:
+                    faster = min(LADDER_TOP, faster + LADDER_STEP)
+            else:
+                faster = ladder_speed(state["speed"], player.passes)
+            if faster != state["speed"]:
+                state["speed"] = faster
+                print("ladder speed", faster, "%")
+        score = [0, 0, 0]
     if beats and state["click"] == "earbud":
         earbud.frequency = ACCENT_HZ if beats[-1][1] else CLICK_HZ   # frequency first, then duty
         earbud.duty_cycle = EARBUD_ON
         beep_at = now
 
-    if gestures.choosing:
+    if pending_piece is not None and (not player.playing or [b for b in beats if b[1]]):
+        # A loaded piece starts while paused or on a bar start, never mid-bar.
+        was_playing = player.playing
+        link_piece = pending_piece
+        pending_piece = None
+        player = new_player()
+        player.playing = was_playing
+        judge = None
+        print("playing link piece", link_piece[0])
+
+    # --- pods --------------------------------------------------------------------------------
+    if cal >= 0:
+        frame = [(0, 0, 0)] * n_blades
+        frame[cal] = CAL_COLOR
+        show(frame)
+    elif gestures.choosing and show_frame is not None:
         show(show_frame)
     elif show_frame is not None and ticks_diff(now, show_until) < SHOW_MS:
         show(show_frame)
     elif low_battery:
         show(player.stickers)
+    elif listen and player.playing and judge is not None:
+        frame = list(player.frame())
+        if listen == 2 and player.mode != "off":
+            for k in judge.pending():            # the stroke the clock is waiting for stays lit
+                frame[judge.blade(k)] = HAND_COLORS[judge.hand(k)]
+        for b in list(flashes):
+            if ticks_diff(flashes[b][1], now) > 0:
+                frame[b] = flashes[b][0]
+            else:
+                del flashes[b]
+        show(limit_current(frame))
     else:
         show(player.frame())
+
+    # --- link: state and loop figures to the CoreS3 -------------------------------------------
+    loops += 1
+    if int(dt * 1000) > worst_ms:
+        worst_ms = int(dt * 1000)
+    if peer_at is not None:
+        key = (player.playing, state["speed"], state["mode"], player.loop_name(), state["click"],
+               listen, low_battery, grab, link_piece is None, state["piece"])
+        if key != sent_key or ticks_diff(now, state_at) >= STATE_MS:
+            sent_key = key
+            state_at = now
+            seq = (seq + 1) % 10000
+            cell = int(player.pos)
+            per_bar = player.piece.cells_per_bar
+            name = cur()[0] if link_piece is None else "link:" + link_piece[0]
+            send(link.state_line(
+                (seq, player.playing, state["speed"], state["mode"],
+                 LOOP_MODES.index(player.loop_name()), state["click"] == "earbud", listen,
+                 low_battery, grab, cell // per_bar + 1,
+                 cell % per_bar // player.piece.cells_per_beat + 1, player.length // per_bar,
+                 player.passes), link.clip(name, 80)))
+        if ticks_diff(now, info_at) >= INFO_MS:
+            send("I %d %d" % (loops * 1000 // INFO_MS, worst_ms))
+    if ticks_diff(now, info_at) >= INFO_MS:
+        info_at = now
+        loops = 0
+        worst_ms = 0
 
     if screen:
         screen.show(status_lines())   # sends only lines that changed
